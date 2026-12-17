@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Notifications\Channels;
+
+use App\Models\User;
+use App\Services\Telegram\TelegramClient;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Notifications\Notification;
+
+/** Notification channel "telegram": the notification's toTelegram() returns ['text' => html, 'buttons' => [[...]]]. */
+class TelegramChannel
+{
+    public function __construct(private readonly TelegramClient $telegram) {}
+
+    public function send(object $notifiable, Notification $notification): void
+    {
+        $chatId = $notifiable->routeNotificationFor('telegram', $notification);
+
+        if (! $chatId || ! $this->telegram->isConfigured() || ! method_exists($notification, 'toTelegram')) {
+            return;
+        }
+
+        $message = $notification->toTelegram($notifiable);
+
+        try {
+            $this->telegram->sendMessage(
+                (string) $chatId,
+                $message['text'],
+                empty($message['buttons']) ? null : ['inline_keyboard' => $message['buttons']],
+            );
+        } catch (RequestException $e) {
+            // 403 = the user blocked the bot or deleted the chat: unlink instead of retrying forever.
+            if ($e->response->status() === 403 && $notifiable instanceof User) {
+                $notifiable->forceFill(['telegram_chat_id' => null])->save();
+
+                return;
+            }
+
+            throw $e;
+        }
+    }
+}

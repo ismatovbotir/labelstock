@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabelStock — Surplus &amp; overstock label inventory marketplace</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+/* page-local: home */
+.hero { background: var(--surface); border-bottom: 1px solid var(--line); position: relative; overflow: hidden; }
+.hero::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 38px 38px; opacity: .5; -webkit-mask-image: radial-gradient(circle at 78% 30%, #000, transparent 62%);
+            mask-image: radial-gradient(circle at 78% 30%, #000, transparent 62%);
+}
+.hero .container { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; padding-top: 64px; padding-bottom: 64px; }
+.hero h1 { font-size: 52px; font-weight: 800; letter-spacing: -.025em; line-height: 1.02; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero .lede { font-size: 18px; color: var(--ink-2); margin: 20px 0 28px; max-width: 46ch; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-stats { display: flex; gap: 30px; margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+.hero-stats .n { font-family: var(--font-display); font-weight: 800; font-size: 26px; }
+.hero-stats .l { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+
+.hero-card { background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-lg); padding: 7px; box-shadow: var(--shadow); }
+.hero-card .bar { display: flex; align-items: center; gap: 7px; padding: 9px 11px; }
+.hero-card .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); display: inline-block; }
+.hero-card .bar .t { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-left: 6px; }
+.hero-card .inner { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.mini-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.mini-row:last-child { border-bottom: 0; }
+.mini-row .ic { width: 42px; height: 42px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
+.mini-row .ic .roll { width: 24px; height: 24px; border-radius: 50%; border: 5px solid #ececdf; background: #fff; }
+.mini-row .ic .roll.amber { border-color: #efe0c2; }
+.mini-row .ic .roll.blue { border-color: #d8e2ea; }
+.mini-row .nm { font-weight: 600; font-size: 13.5px; }
+.mini-row .sp { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.mini-row .pr { margin-left: auto; font-family: var(--font-display); font-weight: 800; font-size: 14px; text-align: right; }
+
+.cat-tile { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color .15s, transform .15s, box-shadow .15s; }
+.cat-tile:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.cat-tile .ic { width: 46px; height: 46px; border-radius: var(--r); background: var(--accent-wash); display: grid; place-items: center; font-size: 24px; }
+.cat-tile h3 { font-size: 17px; font-weight: 700; }
+.cat-tile .ct { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: auto; }
+.cat-tile .arrow { color: var(--accent); font-weight: 700; }
+
+.value { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.value .container { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding: 52px 0; }
+.value-card { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px; background: var(--surface-2); }
+.value-card.sell { background: var(--ink); color: #cfd3d7; border-color: var(--ink); }
+.value-card.sell h3, .value-card.sell .num { color: #fff; }
+.value-card h3 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.value-card .step { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.value-card.sell .step { border-color: #2a2e32; }
+.value-card .num { font-family: var(--font-display); font-weight: 800; font-size: 15px; color: var(--accent); width: 26px; flex: none; }
+.value-card .step b { display: block; color: var(--ink); }
+.value-card.sell .step b { color: #fff; }
+.value-card .step p { margin: 2px 0 0; font-size: 13.5px; }
+
+.cta-band { background: var(--accent); color: #fff; }
+.cta-band .container { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 40px 0; flex-wrap: wrap; }
+.cta-band h2 { font-size: 28px; font-weight: 800; }
+.cta-band p { margin: 6px 0 0; opacity: .92; }
+.cta-band .btn-dark { background: var(--ink); }
+
+@media (max-width: 900px) { .hero .container { grid-template-columns: 1fr; } .hero h1 { font-size: 40px; } .value .container { grid-template-columns: 1fr; } .hero-card { order: -1; } }
+</style>
+</head>
+<body>
+
+<!-- top utility bar -->
+<div class="topbar">
+  <div class="container">
+    <div class="topbar-left">B2B SURPLUS &amp; OVERSTOCK · LABELS · RIBBONS · PRINTERS · SCANNERS</div>
+    <div class="topbar-right hide-sm">
+      <a href="#">Help</a><span class="sep">·</span>
+      <a href="#">Sell on LabelStock</a><span class="sep">·</span>
+      <span class="lang" data-lang-switch><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></span>
+    </div>
+  </div>
+</div>
+
+<!-- header -->
+<header class="header">
+  <div class="container">
+    <a class="logo" href="index.html"><span class="mark"></span>Label<b>Stock</b></a>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input placeholder="Search by material, size, core, brand…">
+      <span class="kbd">/</span>
+    </label>
+    <div class="header-actions">
+      <a class="btn btn-ghost btn-sm hide-sm" href="#">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="#">List your stock</a>
+    </div>
+  </div>
+</header>
+
+<!-- nav -->
+<nav class="nav">
+  <div class="container">
+    <a class="active" href="index.html">Home</a>
+    <a href="category.html">Thermal labels</a>
+    <a href="catalog.html">Blank labels</a>
+    <a href="catalog.html">Ribbons</a>
+    <a href="catalog.html">Printers</a>
+    <a href="catalog.html">Scanners</a>
+    <a href="catalog.html">Accessories</a>
+    <span class="spacer"></span>
+    <span class="nav-tag hide-sm">2,410 active lots</span>
+  </div>
+</nav>
+
+<!-- hero -->
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow">The surplus label marketplace</span>
+      <h1 style="margin-top:14px">Move overstock.<br>Source labels<br><em>at surplus prices.</em></h1>
+      <p class="lede">A B2B vitrin where producers and resellers clear surplus adhesive-label inventory — and buyers find exact stock by filtering on type, liner, core size, adhesive and width.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="catalog.html">Browse the catalog →</a>
+        <a class="btn btn-ghost" href="#">How selling works</a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="n">2,410</div><div class="l">Active lots</div></div>
+        <div><div class="n">180+</div><div class="l">Verified sellers</div></div>
+        <div><div class="n">€0.004</div><div class="l">From / label</div></div>
+      </div>
+    </div>
+    <div class="hero-card">
+      <div class="bar"><i></i><i></i><i></i><span class="t">labelstock.io/catalog?core=76mm</span></div>
+      <div class="inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="eyebrow">Fresh lots</span><span class="badge badge-ok"><span class="dot"></span>Live</span>
+        </div>
+        <div class="mini-row">
+          <div class="ic"><div class="roll"></div></div>
+          <div><div class="nm">Thermal transfer, 100×150 mm</div><div class="sp">76 mm core · glassine · 240 rolls</div></div>
+          <div class="pr">€0.011<small class="muted" style="font-weight:500">/label</small></div>
+        </div>
+        <div class="mini-row">
+          <div class="ic"><div class="roll amber"></div></div>
+          <div><div class="nm">Wax/resin ribbon, 110 mm × 300 m</div><div class="sp">1″ core · out-side · 60 rolls</div></div>
+          <div class="pr">€4.20<small class="muted" style="font-weight:500">/roll</small></div>
+        </div>
+        <div class="mini-row">
+          <div class="ic"><div class="roll blue"></div></div>
+          <div><div class="nm">Direct thermal, 58×40 mm</div><div class="sp">40 mm core · PE liner · 500 rolls</div></div>
+          <div class="pr" style="color:var(--info)">Quote</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- categories -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Browse by category</span>
+        <h2 style="margin-top:8px">Everything around the label</h2>
+        <p>One attribute model spans very different products — so filters stay relevant whether you're buying a label or a barcode scanner.</p>
+      </div>
+      <a class="link hide-sm" href="catalog.html">View all →</a>
+    </div>
+    <div class="grid grid-4">
+      <a class="cat-tile" href="category.html">
+        <div class="ic">🏷️</div>
+        <h3>Thermal labels</h3>
+        <p class="muted" style="margin:0;font-size:13.5px">Transfer &amp; direct thermal, in every size and liner.</p>
+        <span class="ct">1,180 lots <span class="arrow">→</span></span>
+      </a>
+      <a class="cat-tile" href="catalog.html">
+        <div class="ic">⬜</div>
+        <h3>Blank &amp; colored</h3>
+        <p class="muted" style="margin:0;font-size:13.5px">Paper, PP, PE and PET facestocks, plain or tinted.</p>
+        <span class="ct">640 lots <span class="arrow">→</span></span>
+      </a>
+      <a class="cat-tile" href="catalog.html">
+        <div class="ic">🎞️</div>
+        <h3>Ribbons</h3>
+        <p class="muted" style="margin:0;font-size:13.5px">Wax, resin and wax/resin TTR, in/out wound.</p>
+        <span class="ct">320 lots <span class="arrow">→</span></span>
+      </a>
+      <a class="cat-tile" href="catalog.html">
+        <div class="ic">🖨️</div>
+        <h3>Printers</h3>
+        <p class="muted" style="margin:0;font-size:13.5px">Desktop, industrial and mobile label printers.</p>
+        <span class="ct">140 lots <span class="arrow">→</span></span>
+      </a>
+      <a class="cat-tile" href="catalog.html">
+        <div class="ic">📟</div>
+        <h3>Scanners</h3>
+        <p class="muted" style="margin:0;font-size:13.5px">1D/2D handheld and fixed-mount barcode readers.</p>
+        <span class="ct">90 lots <span class="arrow">→</span></span>
+      </a>
+      <a class="cat-tile" href="catalog.html">
+        <div class="ic">🧩</div>
+        <h3>Cores &amp; cores</h3>
+        <p class="muted" style="margin:0;font-size:13.5px">Cardboard cores, adapters and rewind shafts.</p>
+        <span class="ct">70 lots <span class="arrow">→</span></span>
+      </a>
+      <a class="cat-tile" href="catalog.html">
+        <div class="ic">🔧</div>
+        <h3>Accessories</h3>
+        <p class="muted" style="margin:0;font-size:13.5px">Printheads, platen rollers, cleaning kits.</p>
+        <span class="ct">240 lots <span class="arrow">→</span></span>
+      </a>
+      <a class="cat-tile" href="catalog.html" style="background:var(--ink);border-color:var(--ink);color:#fff">
+        <div class="ic" style="background:#2a2e32">📦</div>
+        <h3 style="color:#fff">All surplus</h3>
+        <p style="margin:0;font-size:13.5px;color:#b9bdc1">Browse every active lot with full filtering.</p>
+        <span class="ct" style="color:#fff">2,410 lots <span class="arrow">→</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- featured listings -->
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Fresh overstock</span>
+        <h2 style="margin-top:8px">Recently listed lots</h2>
+      </div>
+      <a class="link" href="catalog.html">Open catalog →</a>
+    </div>
+    <div class="grid grid-4">
+
+      <article class="listing">
+        <div class="listing-thumb"><div class="swatch"></div>
+          <div class="listing-flags"><span class="badge badge-accent">Featured</span></div>
+          <div class="listing-fav">♡</div><div class="roll"></div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-cat">Thermal transfer</div>
+          <div class="listing-title"><a href="listing.html">Premium TT labels — 100 × 150 mm</a></div>
+          <div class="spec-grid">
+            <div><div class="k">Core</div><div class="v">76 mm</div></div>
+            <div><div class="k">Liner</div><div class="v">Glassine</div></div>
+            <div><div class="k">Per roll</div><div class="v">500 lbl</div></div>
+            <div><div class="k">Available</div><div class="v">240 rolls</div></div>
+          </div>
+          <div class="listing-foot">
+            <div class="price">€0.011<small>per label · MOQ 10 rolls</small></div>
+            <div class="seller-mini"><span class="av">EP</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="listing">
+        <div class="listing-thumb"><div class="swatch"></div>
+          <div class="listing-flags"><span class="badge badge-warn">Low stock</span></div>
+          <div class="listing-fav">♡</div><div class="roll amber"></div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-cat">Wax/resin ribbon</div>
+          <div class="listing-title"><a href="listing.html">TTR ribbon 110 mm × 300 m</a></div>
+          <div class="spec-grid">
+            <div><div class="k">Core</div><div class="v">1″ / 25.4</div></div>
+            <div><div class="k">Wound</div><div class="v">Out-side</div></div>
+            <div><div class="k">Type</div><div class="v">Wax/resin</div></div>
+            <div><div class="k">Available</div><div class="v">60 rolls</div></div>
+          </div>
+          <div class="listing-foot">
+            <div class="price">€4.20<small>per roll · MOQ 12</small></div>
+            <div class="seller-mini"><span class="av">RB</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="listing">
+        <div class="listing-thumb"><div class="swatch"></div>
+          <div class="listing-flags"><span class="badge badge-ok"><span class="dot"></span>In stock</span></div>
+          <div class="listing-fav">♡</div><div class="roll blue"></div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-cat">Direct thermal</div>
+          <div class="listing-title"><a href="listing.html">DT labels 58 × 40 mm — BPA-free</a></div>
+          <div class="spec-grid">
+            <div><div class="k">Core</div><div class="v">40 mm</div></div>
+            <div><div class="k">Liner</div><div class="v">PE</div></div>
+            <div><div class="k">Per roll</div><div class="v">700 lbl</div></div>
+            <div><div class="k">Available</div><div class="v">500 rolls</div></div>
+          </div>
+          <div class="listing-foot">
+            <div class="price quote">Request quote<small>MOQ 50 rolls</small></div>
+            <div class="seller-mini"><span class="av">NL</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="listing">
+        <div class="listing-thumb"><div class="swatch"></div>
+          <div class="listing-flags"><span class="badge badge-line">Open box</span></div>
+          <div class="listing-fav">♡</div><div class="device">🖨️</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-cat">Industrial printer</div>
+          <div class="listing-title"><a href="listing.html">203 dpi industrial label printer</a></div>
+          <div class="spec-grid">
+            <div><div class="k">Print</div><div class="v">203 dpi</div></div>
+            <div><div class="k">Width</div><div class="v">104 mm</div></div>
+            <div><div class="k">Iface</div><div class="v">USB/LAN</div></div>
+            <div><div class="k">Units</div><div class="v">8 pcs</div></div>
+          </div>
+          <div class="listing-foot">
+            <div class="price">€640<small>per unit · ex-VAT</small></div>
+            <div class="seller-mini"><span class="av">TK</span></div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- value props -->
+<section class="value">
+  <div class="container">
+    <div class="value-card">
+      <span class="eyebrow">For buyers</span>
+      <h3 style="margin-top:8px">Find exact stock, fast</h3>
+      <div class="step"><span class="num">01</span><div><b>Filter on real specs</b><p class="muted">Type, liner, core, adhesive, width, labels-per-roll — facets that match how the industry actually buys.</p></div></div>
+      <div class="step"><span class="num">02</span><div><b>Compare lots side by side</b><p class="muted">Quantities, MOQ, condition and manufacture date on every listing.</p></div></div>
+      <div class="step"><span class="num">03</span><div><b>Contact the seller or request a quote</b><p class="muted">Negotiate B2B terms directly — no forced checkout.</p></div></div>
+    </div>
+    <div class="value-card sell">
+      <span class="eyebrow" style="color:#9aa0a6">For sellers</span>
+      <h3 style="margin-top:8px">Turn dead stock into cash</h3>
+      <div class="step"><span class="num">01</span><div><b>Register your company</b><p>Self-serve seller account — multiple staff logins per company.</p></div></div>
+      <div class="step"><span class="num">02</span><div><b>List surplus in minutes</b><p>Pick a category, fill the spec form, set quantity and price or "request quote".</p></div></div>
+      <div class="step"><span class="num">03</span><div><b>Reach verified buyers</b><p>Listings are moderated, then surfaced to buyers filtering for exactly your stock.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA band -->
+<section class="cta-band">
+  <div class="container">
+    <div>
+      <h2>Sitting on surplus label inventory?</h2>
+      <p>List it on LabelStock and reach buyers searching by your exact specs.</p>
+    </div>
+    <a class="btn btn-dark" href="#">List your stock →</a>
+  </div>
+</section>
+
+<!-- footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html"><span class="mark"></span>Label<b style="color:var(--accent)">Stock</b></a>
+        <p class="blurb">The B2B vitrin for surplus and overstock adhesive-label inventory and related equipment.</p>
+      </div>
+      <div><h4>Catalog</h4><ul><li><a href="category.html">Thermal labels</a></li><li><a href="catalog.html">Blank labels</a></li><li><a href="catalog.html">Ribbons</a></li><li><a href="catalog.html">Printers &amp; scanners</a></li></ul></div>
+      <div><h4>Sellers</h4><ul><li><a href="#">How it works</a></li><li><a href="#">List your stock</a></li><li><a href="#">Seller dashboard</a></li><li><a href="#">Pricing</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Contact</a></li><li><a href="#">Terms</a></li><li><a href="#">Privacy</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 LABELSTOCK · MOCKUP</span>
+      <span>PHASE 1 VITRIN · STATIC SAMPLE</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/i18n.js"></script>
+</body>
+</html>

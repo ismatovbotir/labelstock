@@ -1,0 +1,56 @@
+<?php
+
+// Validation messages (field names come from each form's attributes).
+return [
+    'accepted' => 'Нужно принять :attribute.',
+    'array' => 'Поле «:attribute» заполнено неверно.',
+    'boolean' => 'Поле «:attribute» должно быть «да» или «нет».',
+    'date' => 'Поле «:attribute» — не дата.',
+    'digits' => 'Поле «:attribute» должно содержать :digits цифр.',
+    'email' => 'Укажите правильный email.',
+    'exists' => 'Выбранное значение «:attribute» неверно.',
+    'image' => '«:attribute» должно быть изображением.',
+    'in' => 'Выбранное значение «:attribute» неверно.',
+    'integer' => 'Поле «:attribute» должно быть целым числом.',
+    'mimes' => '«:attribute»: допустимые форматы — :values.',
+    'numeric' => 'Поле «:attribute» должно быть числом.',
+    'regex' => 'Поле «:attribute» заполнено неверно.',
+    'required' => 'Заполните поле «:attribute».',
+    'required_if' => 'Заполните поле «:attribute».',
+    'required_with' => 'Заполните поле «:attribute».',
+    'string' => 'Поле «:attribute» должно быть текстом.',
+    'unique' => 'Такое значение «:attribute» уже занято.',
+    'url' => 'Поле «:attribute» должно быть ссылкой (https://…).',
+    'confirmed' => 'Поле «:attribute» не совпадает с подтверждением.',
+    'date_format' => 'Поле «:attribute» не в формате :format.',
+    'after_or_equal' => 'Поле «:attribute» должно быть не раньше :date.',
+    'before_or_equal' => 'Поле «:attribute» должно быть не позже :date.',
+    'prohibited' => 'Поле «:attribute» здесь не нужно.',
+    'min' => [
+        'numeric' => 'Поле «:attribute» должно быть не меньше :min.',
+        'string' => 'Поле «:attribute»: минимум :min символов.',
+        'array' => 'Поле «:attribute»: минимум :min.',
+        'file' => '«:attribute»: минимум :min КБ.',
+    ],
+    'max' => [
+        'numeric' => 'Поле «:attribute» должно быть не больше :max.',
+        'string' => 'Поле «:attribute»: не больше :max символов.',
+        'array' => 'Поле «:attribute»: не больше :max.',
+        'file' => '«:attribute»: не больше :max КБ.',
+    ],
+    'between' => [
+        'numeric' => 'Поле «:attribute» должно быть от :min до :max.',
+        'string' => 'Поле «:attribute»: от :min до :max символов.',
+        'array' => 'Поле «:attribute»: от :min до :max.',
+        'file' => '«:attribute»: от :min до :max КБ.',
+    ],
+    'password' => [
+        'letters' => 'Пароль должен содержать букву.',
+        'mixed' => 'Пароль должен содержать строчную и заглавную буквы.',
+        'numbers' => 'Пароль должен содержать цифру.',
+        'symbols' => 'Пароль должен содержать символ.',
+        'uncompromised' => 'Этот пароль встречался в утечках, выберите другой.',
+    ],
+    'attributes' => [
+    ],
+];

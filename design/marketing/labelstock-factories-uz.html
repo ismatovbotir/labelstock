@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=block" rel="stylesheet">
+<style>
+@page { size: 297mm 210mm; margin: 0 }
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root { --ink:#15181B; --paper:#F5F4EF; --acc:#E8531B; --muted:#6b6f72; --line:#dcd8cc }
+body { font-family: 'IBM Plex Sans', sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.page { width: 297mm; height: 210mm; position: relative; overflow: hidden; page-break-after: always; background: var(--paper); padding: 16mm 18mm }
+.page:last-child { page-break-after: auto }
+h1,h2,h3 { font-family: Archivo, sans-serif; letter-spacing: -.02em }
+.mono { font-family: 'IBM Plex Mono', monospace }
+.brand { display:flex; align-items:center; gap:3mm; font: 800 7mm Archivo }
+.brand svg { width: 9mm; height: 9mm }
+.brand b { color: var(--acc) }
+.kicker { font: 600 3.2mm 'IBM Plex Mono'; letter-spacing: .14em; text-transform: uppercase; color: var(--acc) }
+.foot { position:absolute; left:18mm; right:18mm; bottom:9mm; display:flex; justify-content:space-between; font: 500 2.8mm 'IBM Plex Mono'; color: var(--muted); border-top: .3mm solid var(--line); padding-top: 3mm }
+/* drawings */
+.label-layout, .label-roll { width:100%; height:100%; overflow:visible }
+.label-layout .liner { fill:#f3f1e8; stroke:#cfcabb; stroke-width:1; vector-effect:non-scaling-stroke }
+.label-layout .die { fill:#fff; stroke:var(--acc); stroke-width:1.4; vector-effect:non-scaling-stroke }
+.label-layout .dim, .label-roll .dim { fill:var(--muted); font-family:'IBM Plex Mono' }
+.dimline line { stroke:var(--muted); stroke-width:.8; vector-effect:non-scaling-stroke }
+.label-roll .body { stroke-width:1.2; vector-effect:non-scaling-stroke }
+.label-roll .ring { fill:none; stroke:rgba(0,0,0,.08); stroke-width:.8; vector-effect:non-scaling-stroke }
+.label-roll .core { fill:#d8b483; stroke:#a9824f; stroke-width:1.2; vector-effect:non-scaling-stroke }
+.label-roll .hole { fill:var(--paper); stroke:#a9824f; stroke-width:1; vector-effect:non-scaling-stroke }
+.label-roll .tail-liner { stroke-width:1; vector-effect:non-scaling-stroke }
+.label-roll .tail-label { fill:#fff; stroke:var(--acc); stroke-width:1.2; vector-effect:non-scaling-stroke }
+
+/* 1 cover */
+.cover { background: var(--ink); color: #fff; display:grid; grid-template-columns: 1.15fr 1fr; gap: 12mm; padding: 16mm 18mm 20mm }
+.cover .brand { color:#fff }
+.cover h1 { font-size: 15.5mm; line-height: 1.02; font-weight: 900; margin: 16mm 0 7mm }
+.cover h1 em { font-style: normal; color: var(--acc) }
+.cover p.lead { font-size: 5mm; line-height: 1.45; color: #c9cccf; max-width: 140mm }
+.cover .chips { display:flex; gap:2.5mm; flex-wrap:wrap; margin-top: 6mm }
+.cover .chip { border: .35mm solid #3a3f44; border-radius: 20mm; padding: 2.2mm 4.5mm; font: 600 3.4mm 'IBM Plex Mono'; color:#e9e9e6 }
+.cover .chip b { color: var(--acc) }
+.cover .art { position: relative; background: var(--paper); border-radius: 5mm; padding: 9mm; display:grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 5mm }
+.cover .art .cell { background:#fff; border-radius: 3mm; padding: 4mm; display:flex; align-items:center; justify-content:center; border: .3mm solid var(--line) }
+.cover .art .tag { position:absolute; right: 7mm; top: -5mm; background: var(--acc); color:#fff; font: 800 4.4mm Archivo; padding: 3mm 5mm; border-radius: 2mm; transform: rotate(-3deg) }
+.cover .foot { border-color:#2c3135; color:#8d9296 }
+
+/* 2 */
+.split { display:grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 8mm }
+h2 { font-size: 10mm; line-height: 1.05; font-weight: 900; margin-top: 3mm }
+h2 em { font-style:normal; color: var(--acc) }
+.pains { margin-top: 7mm; display:flex; flex-direction:column; gap: 3.2mm }
+.pain { display:flex; gap: 4mm; align-items:flex-start; background:#fff; border: .3mm solid var(--line); border-radius: 3mm; padding: 4mm 5mm }
+.pain i { flex:none; width: 8mm; height: 8mm; border-radius: 50%; background: #fbe3d8; color: var(--acc); font: 800 4mm Archivo; display:grid; place-items:center; font-style: normal }
+.pain b { display:block; font: 700 4.3mm Archivo; margin-bottom: 1mm }
+.pain span { font-size: 3.6mm; color: #45494c; line-height: 1.4 }
+.answer { background: var(--ink); color:#fff; border-radius: 5mm; padding: 10mm; display:flex; flex-direction:column }
+.answer h3 { font-size: 7.5mm; line-height: 1.1; font-weight: 800 }
+.answer h3 em { font-style:normal; color: var(--acc) }
+.answer p { color:#c9cccf; font-size: 4mm; line-height: 1.5; margin-top: 4mm }
+.steps { margin-top: auto; display:flex; flex-direction:column; gap: 3.5mm }
+.step { display:flex; gap: 4mm; align-items:center; border-top: .3mm solid #2f3439; padding-top: 3.5mm }
+.step b { font: 800 7mm Archivo; color: var(--acc); width: 9mm }
+.step span { font-size: 3.9mm; line-height: 1.4 }
+.step span strong { color:#fff }
+
+/* 3 features */
+.feat-head { display:flex; justify-content:space-between; align-items:flex-end; margin-top: 6mm }
+.grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 8mm }
+.f { background:#fff; border: .3mm solid var(--line); border-radius: 3.5mm; padding: 6mm; min-height: 47mm; display:flex; flex-direction:column; gap: 2.5mm }
+.f .n { font: 600 3mm 'IBM Plex Mono'; color: var(--acc); letter-spacing: .1em }
+.f h4 { font: 800 5.2mm Archivo; line-height: 1.15 }
+.f p { font-size: 3.6mm; line-height: 1.45; color: #45494c }
+.f.hl { background: var(--acc); border-color: var(--acc); color:#fff }
+.f.hl .n { color:#fff; opacity:.8 } .f.hl p { color:#fff }
+
+/* 4 */
+.final { display:grid; grid-template-columns: 1.35fr 1fr; gap: 12mm; margin-top: 10mm; height: 150mm }
+.shot { border-radius: 3.5mm; overflow:hidden; border: .3mm solid var(--line); box-shadow: 0 3mm 8mm rgba(0,0,0,.08) }
+.shot img { width: 100%; display:block }
+.shot-cap { font: 500 3.1mm 'IBM Plex Mono'; color: var(--muted); margin-top: 3mm }
+.cta { background: var(--ink); color:#fff; border-radius: 5mm; padding: 10mm; display:flex; flex-direction:column; gap: 4mm }
+.cta h3 { font: 900 8.5mm Archivo; line-height: 1.05 }
+.cta h3 em { font-style:normal; color: var(--acc) }
+.cta ol { list-style:none; display:flex; flex-direction:column; gap: 2.5mm; margin-top: 2mm }
+.cta li { font-size: 3.9mm; line-height: 1.4; color:#d9dbdd; padding-left: 7mm; position: relative }
+.cta li::before { content: '→'; position:absolute; left:0; color: var(--acc); font-weight: 700 }
+.contacts { margin-top: auto; border-top: .3mm solid #2f3439; padding-top: 5mm; display:flex; flex-direction:column; gap: 2.5mm }
+.contacts div { font-size: 5mm; display:flex; justify-content:space-between; font: 600 4.4mm 'IBM Plex Mono' }
+.contacts div span { color:#8d9296; font-weight:500; font-size: 3.4mm }
+</style></head><body>
+
+<section class="page cover">
+  <div style="display:flex;flex-direction:column">
+    <div class="brand"><svg viewBox="0 0 120 120" fill="none"><path d="M20 14V100H100V57H50V16H100" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Label<b>Stock</b></span></div>
+    <div class="kicker" style="margin-top:16mm">Etiketka ishlab chiqaruvchilar uchun</div>
+    <h1 style="margin-top:5mm">Ombordagi ortiqcha etiketkani <em>pulga</em> aylantiring</h1>
+    <p class="lead">LabelStock — ortiqcha va sotilmay qolgan etiketka zaxiralari uchun B2B vitrina. Partiyani joylaysiz, xaridor o'lcham, vtulka va material bo'yicha topadi va so'rovni to'g'ridan-to'g'ri sizga yuboradi.</p>
+    <div class="chips">
+      <span class="chip"><b>0</b> so'm — etiketka va kassa lentasi bepul</span>
+      <span class="chip"><b>Ro'yxatdan o'tmasdan</b></span>
+      <span class="chip">INN bo'yicha tekshiruv</span>
+      <span class="chip">So'rovlar Telegramda</span>
+    </div>
+  </div>
+  <div class="art">
+    <div class="cell"><svg viewBox="-7 -7.7 71.8 84.7" role="img" class="label-layout"
+     aria-label="rectangle 58×40 mm, 1 across, gap 3 mm">
+                    <defs><clipPath id="lcbd6371c"><path d="M0 0 L3.875 1.744 L7.75 0 L11.625 1.744 L15.5 0 L19.375 1.744 L23.25 0 L27.125 1.744 L31 0 L34.875 1.744 L38.75 0 L42.625 1.744 L46.5 0 L50.375 1.744 L54.25 0 L58.125 1.744 L62 0 L62 68.256 L58.125 70 L54.25 68.256 L50.375 70 L46.5 68.256 L42.625 70 L38.75 68.256 L34.875 70 L31 68.256 L27.125 70 L23.25 68.256 L19.375 70 L15.5 68.256 L11.625 70 L7.75 68.256 L3.875 70 L0 68.256 Z" /></clipPath></defs>
+      <path class="liner" d="M0 0 L3.875 1.744 L7.75 0 L11.625 1.744 L15.5 0 L19.375 1.744 L23.25 0 L27.125 1.744 L31 0 L34.875 1.744 L38.75 0 L42.625 1.744 L46.5 0 L50.375 1.744 L54.25 0 L58.125 1.744 L62 0 L62 68.256 L58.125 70 L54.25 68.256 L50.375 70 L46.5 68.256 L42.625 70 L38.75 68.256 L34.875 70 L31 68.256 L27.125 70 L23.25 68.256 L19.375 70 L15.5 68.256 L11.625 70 L7.75 68.256 L3.875 70 L0 68.256 Z" stroke-linejoin="round"  style="fill:#f4dc6a;stroke:#c9a92f"  />
+        <g  clip-path="url(#lcbd6371c)" >
+                            <rect class="die"  x="2" y="-28" width="58" height="40" rx="0" />
+                                      <rect class="die"  x="2" y="15" width="58" height="40" rx="0" />
+                                      <rect class="die"  x="2" y="58" width="58" height="40" rx="0" />
+              </g>
+      
+    <g class="dimline">
+      <line x1="0" y1="-3.465" x2="62" y2="-3.465" />
+      <line x1="0" y1="-5.005" x2="0" y2="-1.54" />
+      <line x1="62" y1="-5.005" x2="62" y2="-1.54" />
+    </g>
+    <text class="dim" x="31" y="-4.62" font-size="3.15" text-anchor="middle">podlojka 62 mm</text>
+        <text class="dim" x="31" y="74.9" font-size="3.15" text-anchor="middle">58</text>
+          <text class="dim" x="-2.8" y="35" font-size="3.15" text-anchor="middle" transform="rotate(-90 -2.8 35)">40</text>
+      </svg></div>
+    <div class="cell"><svg viewBox="0 0 179.04618829734 172.99148627763" class="label-roll" role="img"
+     aria-label="Rulon yon tomondan: vtulka 76 mm · rulon Ø ≈ 124 mm · 1 000 ta · eni 62 mm · etiketkalar tashqarida">
+  <defs>
+    <pattern id="clear-r5a5822" width="3" height="3" patternUnits="userSpaceOnUse">
+      <rect width="3" height="3" fill="#f4f7f9" /><rect width="1.5" height="1.5" fill="#e3e9ed" /><rect x="1.5" y="1.5" width="1.5" height="1.5" fill="#e3e9ed" />
+    </pattern>
+  </defs>
+  
+  <circle class="body" cx="81.553129245166" cy="89.461311475001" r="61.782673670581"
+          fill="#f4dc6a" stroke="#c9a92f" />
+      <circle class="ring" cx="81.553129245166" cy="89.461311475001" r="45.956534734116" />
+      <circle class="ring" cx="81.553129245166" cy="89.461311475001" r="49.913069468232" />
+      <circle class="ring" cx="81.553129245166" cy="89.461311475001" r="53.869604202348" />
+      <circle class="ring" cx="81.553129245166" cy="89.461311475001" r="57.826138936464" />
+    
+  <circle class="core" cx="81.553129245166" cy="89.461311475001" r="42" />
+  <circle class="hole" cx="81.553129245166" cy="89.461311475001" r="38" />
+
+  
+  <rect class="tail-liner" x="84.642262928695" y="149.08159156711" width="77.228342088226" height="2.1623935784703"
+        fill="#f4dc6a" stroke="#c9a92f" />
+      <rect class="tail-label" x="99.692262928695" y="151.24398514558" width="40" height="2.1623935784703" />
+  
+  
+  <g class="dimline">
+    <line x1="43.553129245166" y1="89.461311475001" x2="119.55312924517" y2="89.461311475001" />
+    <line x1="43.553129245166" y1="86.001481749448" x2="43.553129245166" y2="92.921141200553" />
+    <line x1="119.55312924517" y1="86.001481749448" x2="119.55312924517" y2="92.921141200553" />
+          <line x1="19.770455574586" y1="18.781932795856" x2="143.33580291575" y2="18.781932795856" />
+      <line x1="19.770455574586" y1="13.83931890221" x2="19.770455574586" y2="23.724546689503" />
+      <line x1="143.33580291575" y1="13.83931890221" x2="143.33580291575" y2="23.724546689503" />
+      </g>
+  <text class="dim" x="81.553129245166" y="84.271566886672" font-size="8.6495743138813" text-anchor="middle">
+    Ø76</text>
+      <text class="dim" x="81.553129245166" y="14.827841680939" font-size="8.6495743138813" text-anchor="middle">Ø≈124 mm</text>
+    <text class="dim" x="161.87060501692" y="164.6508253321" font-size="7.3521381667991" text-anchor="end">
+    etiketkalar tashqarida</text>
+</svg></div>
+    <div class="cell"><svg viewBox="-6.2 -6.82 70.68 67.5075" role="img" class="label-layout"
+     aria-label="custom 58×13 mm, 1 across, gap 3 mm">
+            <defs><pattern id="lc6388f7" width="3" height="3" patternUnits="userSpaceOnUse">
+        <rect width="3" height="3" fill="#f4f7f9" /><rect width="1.5" height="1.5" fill="#e3e9ed" /><rect x="1.5" y="1.5" width="1.5" height="1.5" fill="#e3e9ed" />
+      </pattern></defs>
+                  <defs><clipPath id="lc6388f7c"><path d="M0 0 L3.875 1.744 L7.75 0 L11.625 1.744 L15.5 0 L19.375 1.744 L23.25 0 L27.125 1.744 L31 0 L34.875 1.744 L38.75 0 L42.625 1.744 L46.5 0 L50.375 1.744 L54.25 0 L58.125 1.744 L62 0 L62 52.744 L58.125 54.488 L54.25 52.744 L50.375 54.488 L46.5 52.744 L42.625 54.488 L38.75 52.744 L34.875 54.488 L31 52.744 L27.125 54.488 L23.25 52.744 L19.375 54.488 L15.5 52.744 L11.625 54.488 L7.75 52.744 L3.875 54.488 L0 52.744 Z" /></clipPath></defs>
+      <path class="liner" d="M0 0 L3.875 1.744 L7.75 0 L11.625 1.744 L15.5 0 L19.375 1.744 L23.25 0 L27.125 1.744 L31 0 L34.875 1.744 L38.75 0 L42.625 1.744 L46.5 0 L50.375 1.744 L54.25 0 L58.125 1.744 L62 0 L62 52.744 L58.125 54.488 L54.25 52.744 L50.375 54.488 L46.5 52.744 L42.625 54.488 L38.75 52.744 L34.875 54.488 L31 52.744 L27.125 54.488 L23.25 52.744 L19.375 54.488 L15.5 52.744 L11.625 54.488 L7.75 52.744 L3.875 54.488 L0 52.744 Z" stroke-linejoin="round"  style="fill:url(#lc6388f7);stroke:#9fb3c0"  />
+        <g  clip-path="url(#lc6388f7c)" >
+                                        <path class="die"  fill-rule="evenodd" d="M0 0 L22 0 L22 5 L36 5 L36 0 L58 0 L58 13 L36 13 L36 8 L22 8 L22 13 L0 13 L0 0 Z" transform="translate(2 4.74375) scale(1 1)" />
+                                                                <path class="die"  fill-rule="evenodd" d="M0 0 L22 0 L22 5 L36 5 L36 0 L58 0 L58 13 L36 13 L36 8 L22 8 L22 13 L0 13 L0 0 Z" transform="translate(2 20.74375) scale(1 1)" />
+                                                                <path class="die"  fill-rule="evenodd" d="M0 0 L22 0 L22 5 L36 5 L36 0 L58 0 L58 13 L36 13 L36 8 L22 8 L22 13 L0 13 L0 0 Z" transform="translate(2 36.74375) scale(1 1)" />
+                            </g>
+      
+    <g class="dimline">
+      <line x1="0" y1="-3.069" x2="62" y2="-3.069" />
+      <line x1="0" y1="-4.433" x2="0" y2="-1.364" />
+      <line x1="62" y1="-4.433" x2="62" y2="-1.364" />
+    </g>
+    <text class="dim" x="31" y="-4.092" font-size="2.79" text-anchor="middle">podlojka 62 mm</text>
+        <text class="dim" x="31" y="58.8275" font-size="2.79" text-anchor="middle">58</text>
+          <text class="dim" x="-2.48" y="11.24375" font-size="2.79" text-anchor="middle" transform="rotate(-90 -2.48 11.24375)">13</text>
+      </svg></div>
+    <div class="cell"><svg viewBox="-15.96 -17.556 126.344 193.116" role="img" class="label-layout"
+     aria-label="rectangle 100×150 mm, 1 across, gap 3 mm">
+                    <defs><clipPath id="lc81a0afc"><path d="M0 0 L4 1.8 L8 0 L12 1.8 L16 0 L20 1.8 L24 0 L28 1.8 L32 0 L36 1.8 L40 0 L44 1.8 L48 0 L52 1.8 L56 0 L60 1.8 L64 0 L68 1.8 L72 0 L76 1.8 L80 0 L84 1.8 L88 0 L92 1.8 L96 0 L100 1.8 L104 0 L104 157.8 L100 159.6 L96 157.8 L92 159.6 L88 157.8 L84 159.6 L80 157.8 L76 159.6 L72 157.8 L68 159.6 L64 157.8 L60 159.6 L56 157.8 L52 159.6 L48 157.8 L44 159.6 L40 157.8 L36 159.6 L32 157.8 L28 159.6 L24 157.8 L20 159.6 L16 157.8 L12 159.6 L8 157.8 L4 159.6 L0 157.8 Z" /></clipPath></defs>
+      <path class="liner" d="M0 0 L4 1.8 L8 0 L12 1.8 L16 0 L20 1.8 L24 0 L28 1.8 L32 0 L36 1.8 L40 0 L44 1.8 L48 0 L52 1.8 L56 0 L60 1.8 L64 0 L68 1.8 L72 0 L76 1.8 L80 0 L84 1.8 L88 0 L92 1.8 L96 0 L100 1.8 L104 0 L104 157.8 L100 159.6 L96 157.8 L92 159.6 L88 157.8 L84 159.6 L80 157.8 L76 159.6 L72 157.8 L68 159.6 L64 157.8 L60 159.6 L56 157.8 L52 159.6 L48 157.8 L44 159.6 L40 157.8 L36 159.6 L32 157.8 L28 159.6 L24 157.8 L20 159.6 L16 157.8 L12 159.6 L8 157.8 L4 159.6 L0 157.8 Z" stroke-linejoin="round"  style="fill:#ffffff;stroke:#cfcabb"  />
+        <g  clip-path="url(#lc81a0afc)" >
+                            <rect class="die"  x="2" y="4.8" width="100" height="150" rx="0" />
+              </g>
+      
+    <g class="dimline">
+      <line x1="0" y1="-7.9002" x2="104" y2="-7.9002" />
+      <line x1="0" y1="-11.4114" x2="0" y2="-3.5112" />
+      <line x1="104" y1="-11.4114" x2="104" y2="-3.5112" />
+    </g>
+    <text class="dim" x="52" y="-10.5336" font-size="7.182" text-anchor="middle">podlojka 104 mm</text>
+        <text class="dim" x="52" y="170.772" font-size="7.182" text-anchor="middle">100</text>
+          <text class="dim" x="-6.384" y="79.8" font-size="7.182" text-anchor="middle" transform="rotate(-90 -6.384 79.8)">150</text>
+      </svg></div>
+    <div class="tag">Ortiqcha zaxira → savdo</div>
+  </div>
+  <div class="foot"><span>LabelStock · uz / en / ru / 中文</span><span>01 / 04</span></div>
+</section>
+
+<section class="page">
+  <div class="brand"><svg viewBox="0 0 120 120" fill="none"><path d="M20 14V100H100V57H50V16H100" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Label<b>Stock</b></span></div>
+  <div class="split">
+    <div>
+      <div class="kicker">Tanish holat</div>
+      <h2>Har bir etiketka sexida <em>bunday rollar</em> bor</h2>
+      <div class="pains">
+        <div class="pain"><i>1</i><div><b>Ortiqcha tiraj</b><span>Buyurtmadan ko'proq chop etilgan yoki zaxiraga qilingan rollar yillab omborda turadi.</span></div></div>
+        <div class="pain"><i>2</i><div><b>Olib ketilmagan partiya</b><span>Buyurtmachi o'lcham yoki mahsulotini o'zgartirdi — tayyor etiketkalar qoldi.</span></div></div>
+        <div class="pain"><i>3</i><div><b>Muddat yaqinlashmoqda</b><span>Termo va yopishqoq qatlam vaqt o'tishi bilan eskiradi: qancha tez sotilsa, shuncha qimmat sotiladi.</span></div></div>
+        <div class="pain"><i>4</i><div><b>Xaridor qayerda?</b><span>Aynan shu o'lcham va vtulka kerak bo'lgan kompaniyalar bor, lekin ular sizning omboringizni ko'rmaydi.</span></div></div>
+      </div>
+    </div>
+    <div class="answer">
+      <div class="kicker">Yechim</div>
+      <h3 style="margin-top:3mm">LabelStock zaxirangizni <em>xaridorga ko'rsatadi</em></h3>
+      <p>Har bir partiya aniq parametrlar bilan joylanadi: o'lcham, vtulka, material, rulondagi soni, rang. Xaridor kerakli etiketkani filtrlar orqali bir necha soniyada topadi.</p>
+      <div class="steps">
+        <div class="step"><b>1</b><span><strong>Joylang — ro'yxatdan o'tmasdan.</strong> O'lcham, miqdor va butun partiya narxini kiriting, xolos.</span></div>
+        <div class="step"><b>2</b><span><strong>Tekshiruv.</strong> Kompaniya INN bo'yicha, har bir partiya moderator tomonidan tekshiriladi.</span></div>
+        <div class="step"><b>3</b><span><strong>So'rov oling.</strong> Xaridor so'rovi Telegram'ga keladi — narx va yetkazishni o'zingiz kelishasiz.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Ortiqcha zaxira — muammo emas, savdo imkoniyati</span><span>02 / 04</span></div>
+</section>
+
+<section class="page">
+  <div class="brand"><svg viewBox="0 0 120 120" fill="none"><path d="M20 14V100H100V57H50V16H100" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Label<b>Stock</b></span></div>
+  <div class="feat-head">
+    <div><div class="kicker">Nima uchun LabelStock</div><h2>Etiketka uchun <em>maxsus</em> qurilgan vitrina</h2></div>
+    <div style="width:70mm;height:40mm"><svg viewBox="-15.96 -17.556 126.344 193.116" role="img" class="label-layout"
+     aria-label="rectangle 100×150 mm, 1 across, gap 3 mm">
+                    <defs><clipPath id="lc81a0afc"><path d="M0 0 L4 1.8 L8 0 L12 1.8 L16 0 L20 1.8 L24 0 L28 1.8 L32 0 L36 1.8 L40 0 L44 1.8 L48 0 L52 1.8 L56 0 L60 1.8 L64 0 L68 1.8 L72 0 L76 1.8 L80 0 L84 1.8 L88 0 L92 1.8 L96 0 L100 1.8 L104 0 L104 157.8 L100 159.6 L96 157.8 L92 159.6 L88 157.8 L84 159.6 L80 157.8 L76 159.6 L72 157.8 L68 159.6 L64 157.8 L60 159.6 L56 157.8 L52 159.6 L48 157.8 L44 159.6 L40 157.8 L36 159.6 L32 157.8 L28 159.6 L24 157.8 L20 159.6 L16 157.8 L12 159.6 L8 157.8 L4 159.6 L0 157.8 Z" /></clipPath></defs>
+      <path class="liner" d="M0 0 L4 1.8 L8 0 L12 1.8 L16 0 L20 1.8 L24 0 L28 1.8 L32 0 L36 1.8 L40 0 L44 1.8 L48 0 L52 1.8 L56 0 L60 1.8 L64 0 L68 1.8 L72 0 L76 1.8 L80 0 L84 1.8 L88 0 L92 1.8 L96 0 L100 1.8 L104 0 L104 157.8 L100 159.6 L96 157.8 L92 159.6 L88 157.8 L84 159.6 L80 157.8 L76 159.6 L72 157.8 L68 159.6 L64 157.8 L60 159.6 L56 157.8 L52 159.6 L48 157.8 L44 159.6 L40 157.8 L36 159.6 L32 157.8 L28 159.6 L24 157.8 L20 159.6 L16 157.8 L12 159.6 L8 157.8 L4 159.6 L0 157.8 Z" stroke-linejoin="round"  style="fill:#ffffff;stroke:#cfcabb"  />
+        <g  clip-path="url(#lc81a0afc)" >
+                            <rect class="die"  x="2" y="4.8" width="100" height="150" rx="0" />
+              </g>
+      
+    <g class="dimline">
+      <line x1="0" y1="-7.9002" x2="104" y2="-7.9002" />
+      <line x1="0" y1="-11.4114" x2="0" y2="-3.5112" />
+      <line x1="104" y1="-11.4114" x2="104" y2="-3.5112" />
+    </g>
+    <text class="dim" x="52" y="-10.5336" font-size="7.182" text-anchor="middle">podlojka 104 mm</text>
+        <text class="dim" x="52" y="170.772" font-size="7.182" text-anchor="middle">100</text>
+          <text class="dim" x="-6.384" y="79.8" font-size="7.182" text-anchor="middle" transform="rotate(-90 -6.384 79.8)">150</text>
+      </svg></div>
+  </div>
+  <div class="grid">
+    <div class="f hl"><span class="n">01 · BEPUL</span><h4>Hamma partiyalar bepul</h4><p>Etiketka, RFID, VOID plombalar, kassa lentalari va termo qog'ozni istalgancha joylang — har bir partiya bepul, cheklovsiz.</p></div>
+    <div class="f"><span class="n">02 · FILTRLAR</span><h4>Xaridor parametr bo'yicha qidiradi</h4><p>O'lcham, vtulka, material, rang, rulondagi soni — xaridor aynan sizning partiyangizni topadi.</p></div>
+    <div class="f"><span class="n">03 · CHIZMA</span><h4>Rasm o'rniga aniq chizma</h4><p>Etiketka podlojkada va rulon yon tomondan avtomatik chiziladi — o'lchamlar bilan, rangda.</p></div>
+    <div class="f"><span class="n">04 · ISHONCH</span><h4>«Tekshirilgan kompaniya» belgisi</h4><p>INN davlat reyestri (hippo.uz) orqali tekshiriladi; QQS to'lovchisi ekani ham ko'rsatiladi.</p></div>
+    <div class="f"><span class="n">05 · TELEGRAM</span><h4>So'rovlar darhol telefoningizga</h4><p>Yangi so'rov LabelStock botiga keladi; holatini bitta tugma bilan belgilaysiz.</p></div>
+    <div class="f"><span class="n">06 · 4 TIL</span><h4>O'zbek, rus, ingliz, xitoy</h4><p>Sayt va e'lonlar to'rt tilda: mahalliy va xorijiy xaridorlar uchun.</p></div>
+  </div>
+  <div class="foot"><span>Narx va shartlarni xaridor bilan o'zingiz kelishasiz</span><span>03 / 04</span></div>
+</section>
+
+<section class="page">
+  <div class="brand"><svg viewBox="0 0 120 120" fill="none"><path d="M20 14V100H100V57H50V16H100" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Label<b>Stock</b></span></div>
+  <div class="final">
+    <div>
+      <div class="kicker">2 daqiqalik forma · parol kerak emas</div>
+      <h2 style="margin-bottom:8mm;font-size:12mm">«Etiketka sotish» — <em>ro'yxatdan o'tmasdan</em></h2>
+      <div class="shot"><img src="ad-form.png"></div>
+      <div class="shot-cap">Mahsulotni kiriting → «Ro'yxatga qo'shish» → kompaniya ma'lumotlari → yuborildi</div>
+    </div>
+    <div class="cta">
+      <div class="kicker">Bugun boshlang</div>
+      <h3>Etiketka va kassa lentalari — <em>doim bepul</em></h3>
+      <ol>
+        <li>Saytda «Etiketka sotish» bo'limini oching — ro'yxatdan o'tish shart emas</li>
+        <li>Barcha partiyalaringizni qo'shing: o'lcham, miqdor, narx — hammasi bepul</li>
+        <li>INN va telefon raqamingizni kiriting</li>
+        <li>Telegram'ni ulang — so'rovlar shu yerga keladi</li>
+      </ol>
+      <div class="contacts">
+        <div><span>Telefon</span>+998 90 175 40 01</div>
+        <div><span>Telegram</span>@posuz</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>LabelStock — ortiqcha etiketka zaxiralari bozori</span><span>04 / 04</span></div>
+</section>
+</body></html>

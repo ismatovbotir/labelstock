@@ -1,0 +1,56 @@
+<?php
+
+// Validation messages (field names come from each form's attributes).
+return [
+    'accepted' => '必须接受:attribute。',
+    'array' => ':attribute 格式不正确。',
+    'boolean' => ':attribute 必须为是或否。',
+    'date' => ':attribute 不是有效日期。',
+    'digits' => ':attribute 必须是 :digits 位数字。',
+    'email' => '请输入有效的邮箱。',
+    'exists' => '所选 :attribute 无效。',
+    'image' => ':attribute 必须是图片。',
+    'in' => '所选 :attribute 无效。',
+    'integer' => ':attribute 必须是整数。',
+    'mimes' => ':attribute 格式须为：:values。',
+    'numeric' => ':attribute 必须是数字。',
+    'regex' => ':attribute 格式不正确。',
+    'required' => '请填写 :attribute。',
+    'required_if' => '请填写 :attribute。',
+    'required_with' => '请填写 :attribute。',
+    'string' => ':attribute 必须是文本。',
+    'unique' => ':attribute 已被使用。',
+    'url' => ':attribute 必须是链接（https://…）。',
+    'confirmed' => ':attribute 与确认不一致。',
+    'date_format' => ':attribute 格式须为 :format。',
+    'after_or_equal' => ':attribute 不能早于 :date。',
+    'before_or_equal' => ':attribute 不能晚于 :date。',
+    'prohibited' => '此处不需要 :attribute。',
+    'min' => [
+        'numeric' => ':attribute 不能小于 :min。',
+        'string' => ':attribute 至少 :min 个字符。',
+        'array' => ':attribute 至少 :min 项。',
+        'file' => ':attribute 至少 :min KB。',
+    ],
+    'max' => [
+        'numeric' => ':attribute 不能大于 :max。',
+        'string' => ':attribute 不能超过 :max 个字符。',
+        'array' => ':attribute 不能超过 :max 项。',
+        'file' => ':attribute 不能超过 :max KB。',
+    ],
+    'between' => [
+        'numeric' => ':attribute 须在 :min 到 :max 之间。',
+        'string' => ':attribute 须为 :min–:max 个字符。',
+        'array' => ':attribute 须为 :min–:max 项。',
+        'file' => ':attribute 须为 :min–:max KB。',
+    ],
+    'password' => [
+        'letters' => '密码须包含字母。',
+        'mixed' => '密码须包含大小写字母。',
+        'numbers' => '密码须包含数字。',
+        'symbols' => '密码须包含符号。',
+        'uncompromised' => '该密码已泄露，请换一个。',
+    ],
+    'attributes' => [
+    ],
+];

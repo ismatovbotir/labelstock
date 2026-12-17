@@ -1,0 +1,56 @@
+<?php
+
+// Validation messages (field names come from each form's attributes).
+return [
+    'accepted' => ':attribute qabul qilinishi kerak.',
+    'array' => ':attribute noto\'g\'ri to\'ldirilgan.',
+    'boolean' => ':attribute «ha» yoki «yo\'q» bo\'lishi kerak.',
+    'date' => ':attribute sana emas.',
+    'digits' => ':attribute :digits ta raqamdan iborat bo\'lishi kerak.',
+    'email' => 'To\'g\'ri email kiriting.',
+    'exists' => 'Tanlangan :attribute noto\'g\'ri.',
+    'image' => ':attribute rasm bo\'lishi kerak.',
+    'in' => 'Tanlangan :attribute noto\'g\'ri.',
+    'integer' => ':attribute butun son bo\'lishi kerak.',
+    'mimes' => ':attribute formati: :values.',
+    'numeric' => ':attribute son bo\'lishi kerak.',
+    'regex' => ':attribute noto\'g\'ri to\'ldirilgan.',
+    'required' => ':attribute maydonini to\'ldiring.',
+    'required_if' => ':attribute maydonini to\'ldiring.',
+    'required_with' => ':attribute maydonini to\'ldiring.',
+    'string' => ':attribute matn bo\'lishi kerak.',
+    'unique' => 'Bunday :attribute allaqachon mavjud.',
+    'url' => ':attribute havola bo\'lishi kerak (https://…).',
+    'confirmed' => ':attribute tasdiqlash bilan mos emas.',
+    'date_format' => ':attribute :format formatida emas.',
+    'after_or_equal' => ':attribute :date dan oldin bo\'lmasin.',
+    'before_or_equal' => ':attribute :date dan keyin bo\'lmasin.',
+    'prohibited' => ':attribute bu yerda kerak emas.',
+    'min' => [
+        'numeric' => ':attribute kamida :min bo\'lishi kerak.',
+        'string' => ':attribute kamida :min belgi.',
+        'array' => ':attribute kamida :min ta.',
+        'file' => ':attribute kamida :min KB.',
+    ],
+    'max' => [
+        'numeric' => ':attribute :max dan oshmasin.',
+        'string' => ':attribute :max belgidan oshmasin.',
+        'array' => ':attribute :max tadan oshmasin.',
+        'file' => ':attribute :max KB dan oshmasin.',
+    ],
+    'between' => [
+        'numeric' => ':attribute :min va :max orasida bo\'lsin.',
+        'string' => ':attribute :min–:max belgi.',
+        'array' => ':attribute :min–:max ta.',
+        'file' => ':attribute :min–:max KB.',
+    ],
+    'password' => [
+        'letters' => 'Parolda harf bo\'lsin.',
+        'mixed' => 'Parolda katta va kichik harf bo\'lsin.',
+        'numbers' => 'Parolda raqam bo\'lsin.',
+        'symbols' => 'Parolda belgi bo\'lsin.',
+        'uncompromised' => 'Bu parol sizib chiqqan, boshqasini tanlang.',
+    ],
+    'attributes' => [
+    ],
+];

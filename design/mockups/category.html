@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermal labels — Category · LabelStock</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+/* page-local: category landing */
+.cat-hero { background: var(--ink); color: #fff; position: relative; overflow: hidden; }
+.cat-hero::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.cat-hero .container { position: relative; padding: 46px 0; display: grid; grid-template-columns: 1.4fr 1fr; gap: 30px; align-items: center; }
+.cat-hero h1 { font-size: 40px; font-weight: 800; letter-spacing: -.025em; }
+.cat-hero p { color: #b9bdc1; margin: 14px 0 0; max-width: 50ch; font-size: 15.5px; }
+.cat-hero .stat-row { display: flex; gap: 28px; margin-top: 26px; }
+.cat-hero .stat-row .n { font-family: var(--font-display); font-weight: 800; font-size: 24px; }
+.cat-hero .stat-row .l { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: #80868c; }
+.cat-hero .panel { background: rgba(255,255,255,.04); border: 1px solid #2a2e32; border-radius: var(--r-lg); padding: 18px; }
+.cat-hero .panel .eyebrow { color: #80868c; }
+.popfilter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.popfilter a { font-family: var(--font-mono); font-size: 12px; padding: 6px 11px; border: 1px solid #2a2e32; border-radius: 100px; color: #d7d9db; }
+.popfilter a:hover { border-color: var(--accent); color: #fff; }
+
+.subcat { padding: 48px 0 12px; }
+.subcat-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+.subcat-card { display: flex; gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color .15s, transform .15s, box-shadow .15s; }
+.subcat-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.subcat-card .ic { width: 54px; height: 54px; flex: none; border-radius: var(--r); background: var(--accent-wash); display: grid; place-items: center; font-size: 26px; }
+.subcat-card h3 { font-size: 17px; font-weight: 700; }
+.subcat-card p { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
+.subcat-card .ct { font-family: var(--font-mono); font-size: 11px; color: var(--accent-ink); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+
+.spec-explainer { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: 36px; }
+.spec-explainer .container { padding: 40px 0; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.spec-explainer .col h4 { font-size: 14px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 500; margin-bottom: 12px; }
+.spec-explainer .col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.spec-explainer .col li { display: flex; justify-content: space-between; font-size: 13.5px; border-bottom: 1px dashed var(--line); padding-bottom: 8px; }
+.spec-explainer .col li span { font-family: var(--font-mono); color: var(--muted); font-size: 12px; }
+
+@media (max-width: 900px) { .cat-hero .container { grid-template-columns: 1fr; } .subcat-grid { grid-template-columns: 1fr; } .spec-explainer .container { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="container">
+    <div class="topbar-left">B2B SURPLUS &amp; OVERSTOCK · LABELS · RIBBONS · PRINTERS · SCANNERS</div>
+    <div class="topbar-right hide-sm"><a href="#">Help</a><span class="sep">·</span><a href="#">Sell on LabelStock</a><span class="sep">·</span><span class="lang" data-lang-switch><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></span></div>
+  </div>
+</div>
+
+<header class="header">
+  <div class="container">
+    <a class="logo" href="index.html"><span class="mark"></span>Label<b>Stock</b></a>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input placeholder="Search by material, size, core, brand…">
+      <span class="kbd">/</span>
+    </label>
+    <div class="header-actions">
+      <a class="btn btn-ghost btn-sm hide-sm" href="#">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="#">List your stock</a>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="container">
+    <a href="index.html">Home</a><a class="active" href="category.html">Thermal labels</a><a href="catalog.html">Blank labels</a>
+    <a href="catalog.html">Ribbons</a><a href="catalog.html">Printers</a><a href="catalog.html">Scanners</a><a href="catalog.html">Accessories</a>
+    <span class="spacer"></span><span class="nav-tag hide-sm">2,410 active lots</span>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="crumb"><a href="index.html">Home</a><span class="arr">/</span><span>Thermal labels</span></div>
+</div>
+
+<!-- category hero -->
+<section class="cat-hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow" style="color:#80868c">Category</span>
+      <h1 style="margin-top:10px">Thermal labels</h1>
+      <p>Surplus and overstock thermal-transfer and direct-thermal labels from producers and resellers across the EU. Filter by core, liner, adhesive and exact dimensions to find a drop-in match for your line.</p>
+      <div class="stat-row">
+        <div><div class="n">1,180</div><div class="l">Active lots</div></div>
+        <div><div class="n">96</div><div class="l">Sellers</div></div>
+        <div><div class="n">€0.006</div><div class="l">From / label</div></div>
+      </div>
+      <a class="btn btn-primary" style="margin-top:24px" href="catalog.html">Browse all thermal labels →</a>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">Popular filters</span>
+      <div class="popfilter">
+        <a href="catalog.html">76 mm core</a><a href="catalog.html">1″ core</a><a href="catalog.html">Glassine liner</a>
+        <a href="catalog.html">100 × 150 mm</a><a href="catalog.html">Permanent</a><a href="catalog.html">Freezer-grade</a>
+        <a href="catalog.html">58 × 40 mm</a><a href="catalog.html">PP facestock</a><a href="catalog.html">Removable</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- subcategories -->
+<section class="subcat">
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">Sub-categories</span><h2 style="margin-top:8px;font-size:26px">Choose a type to start filtering</h2></div>
+    </div>
+    <div class="subcat-grid">
+      <a class="subcat-card" href="catalog.html">
+        <div class="ic">🏷️</div>
+        <div><h3>Thermal transfer</h3><p>Printed with a ribbon — durable, for logistics, asset &amp; cold-chain labels.</p><span class="ct">740 lots →</span></div>
+      </a>
+      <a class="subcat-card" href="catalog.html">
+        <div class="ic">🔥</div>
+        <div><h3>Direct thermal</h3><p>Ribbon-free, heat-activated — shipping &amp; receipt labels with shorter life.</p><span class="ct">440 lots →</span></div>
+      </a>
+      <a class="subcat-card" href="catalog.html">
+        <div class="ic">❄️</div>
+        <div><h3>Freezer &amp; deep-freeze</h3><p>Adhesives rated for cold and condensation, down to −40 °C.</p><span class="ct">96 lots →</span></div>
+      </a>
+      <a class="subcat-card" href="catalog.html">
+        <div class="ic">🧴</div>
+        <div><h3>Synthetic / PP &amp; PET</h3><p>Water- and tear-resistant facestocks for harsh environments.</p><span class="ct">214 lots →</span></div>
+      </a>
+      <a class="subcat-card" href="catalog.html">
+        <div class="ic">🎨</div>
+        <div><h3>Colored thermal</h3><p>Pre-tinted stock for colour-coding and zoning.</p><span class="ct">63 lots →</span></div>
+      </a>
+      <a class="subcat-card" href="catalog.html">
+        <div class="ic">📐</div>
+        <div><h3>Special shapes</h3><p>Round, oval and jewellery / butterfly die-cuts.</p><span class="ct">88 lots →</span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- spec explainer -->
+<section class="spec-explainer">
+  <div class="container">
+    <div class="col">
+      <h4>Filter on core size</h4>
+      <ul>
+        <li>76 mm / 3″ <span>512 lots</span></li>
+        <li>25.4 mm / 1″ <span>388 lots</span></li>
+        <li>40 mm <span>156 lots</span></li>
+        <li>38 mm <span>74 lots</span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Filter on liner</h4>
+      <ul>
+        <li>Glassine <span>620 lots</span></li>
+        <li>PET <span>198 lots</span></li>
+        <li>PE <span>141 lots</span></li>
+        <li>Kraft <span>96 lots</span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h4>Filter on adhesive</h4>
+      <ul>
+        <li>Permanent <span>820 lots</span></li>
+        <li>Removable <span>210 lots</span></li>
+        <li>Freezer <span>96 lots</span></li>
+        <li>High-tack <span>58 lots</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- top lots in category -->
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div><span class="eyebrow">In this category</span><h2 style="margin-top:8px">Top thermal-label lots</h2></div>
+      <a class="link" href="catalog.html">Open full catalog →</a>
+    </div>
+    <div class="grid grid-4">
+      <article class="listing"><div class="listing-thumb"><div class="swatch"></div><div class="listing-flags"><span class="badge badge-accent">Featured</span></div><div class="listing-fav">♡</div><div class="roll"></div></div>
+        <div class="listing-body"><div class="listing-cat">Thermal transfer</div><div class="listing-title"><a href="listing.html">Premium TT — 100 × 150 mm</a></div>
+          <div class="spec-grid"><div><div class="k">Core</div><div class="v">76 mm</div></div><div><div class="k">Liner</div><div class="v">Glassine</div></div><div><div class="k">Avail</div><div class="v">240 rolls</div></div><div><div class="k">MOQ</div><div class="v">10 rolls</div></div></div>
+          <div class="listing-foot"><div class="price">€0.011<small>per label</small></div><div class="seller-mini"><span class="av">EP</span></div></div></div></article>
+      <article class="listing"><div class="listing-thumb"><div class="swatch"></div><div class="listing-flags"><span class="badge badge-ok"><span class="dot"></span>In stock</span></div><div class="listing-fav">♡</div><div class="roll blue"></div></div>
+        <div class="listing-body"><div class="listing-cat">Direct thermal</div><div class="listing-title"><a href="listing.html">DT labels 58 × 40 mm</a></div>
+          <div class="spec-grid"><div><div class="k">Core</div><div class="v">40 mm</div></div><div><div class="k">Liner</div><div class="v">PE</div></div><div><div class="k">Avail</div><div class="v">500 rolls</div></div><div><div class="k">MOQ</div><div class="v">50 rolls</div></div></div>
+          <div class="listing-foot"><div class="price quote">Request quote</div><div class="seller-mini"><span class="av">NL</span></div></div></div></article>
+      <article class="listing"><div class="listing-thumb"><div class="swatch"></div><div class="listing-flags"><span class="badge badge-info">New</span></div><div class="listing-fav">♡</div><div class="roll"></div></div>
+        <div class="listing-body"><div class="listing-cat">Freezer-grade</div><div class="listing-title"><a href="listing.html">Freezer TT — 80 × 60 mm</a></div>
+          <div class="spec-grid"><div><div class="k">Core</div><div class="v">76 mm</div></div><div><div class="k">Adh.</div><div class="v">Freezer</div></div><div><div class="k">Avail</div><div class="v">120 rolls</div></div><div><div class="k">MOQ</div><div class="v">24 rolls</div></div></div>
+          <div class="listing-foot"><div class="price">€0.017<small>per label</small></div><div class="seller-mini"><span class="av">SC</span></div></div></div></article>
+      <article class="listing"><div class="listing-thumb"><div class="swatch"></div><div class="listing-flags"><span class="badge badge-warn">Low stock</span></div><div class="listing-fav">♡</div><div class="roll"></div></div>
+        <div class="listing-body"><div class="listing-cat">Synthetic PP</div><div class="listing-title"><a href="listing.html">Gloss PP TT — 60 × 40 mm</a></div>
+          <div class="spec-grid"><div><div class="k">Core</div><div class="v">76 mm</div></div><div><div class="k">Liner</div><div class="v">PET</div></div><div><div class="k">Avail</div><div class="v">38 rolls</div></div><div><div class="k">MOQ</div><div class="v">6 rolls</div></div></div>
+          <div class="listing-foot"><div class="price">€0.019<small>per label</small></div><div class="seller-mini"><span class="av">PL</span></div></div></div></article>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="index.html"><span class="mark"></span>Label<b style="color:var(--accent)">Stock</b></a>
+        <p class="blurb">The B2B vitrin for surplus and overstock adhesive-label inventory and related equipment.</p>
+      </div>
+      <div><h4>Catalog</h4><ul><li><a href="category.html">Thermal labels</a></li><li><a href="catalog.html">Blank labels</a></li><li><a href="catalog.html">Ribbons</a></li><li><a href="catalog.html">Printers &amp; scanners</a></li></ul></div>
+      <div><h4>Sellers</h4><ul><li><a href="#">How it works</a></li><li><a href="#">List your stock</a></li><li><a href="#">Seller dashboard</a></li><li><a href="#">Pricing</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Contact</a></li><li><a href="#">Terms</a></li><li><a href="#">Privacy</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 LABELSTOCK · MOCKUP</span><span>PHASE 1 VITRIN · STATIC SAMPLE</span></div>
+  </div>
+</footer>
+
+<script src="assets/i18n.js"></script>
+</body>
+</html>

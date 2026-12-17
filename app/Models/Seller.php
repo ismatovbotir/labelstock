@@ -1,0 +1,161 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Seller extends Model
+{
+    use HasFactory;
+
+    /** Bot credentials never leave the server. */
+    protected $hidden = ['offer_token_hash', 'tg_bot_token', 'tg_bot_secret'];
+
+    protected $fillable = ['name', 'slug', 'email', 'phone', 'city', 'status', 'inn', 'vat_payer', 'mobile_phone', 'address', 'about', 'website', 'telegram', 'brand'];
+
+    /** The INN was confirmed by the business register (hippo.uz): verified without the super admin. */
+    public function verifyByRegistry(\App\Support\Company\CompanyInfo $info): void
+    {
+        $this->forceFill([
+            'status' => 'verified',
+            'verified_at' => now(),
+            'verified_by' => null,
+            'vat_payer' => $info->vatPayer ?? $this->vat_payer,
+            'verification_note' => 'hippo.uz',
+        ])->save();
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'trial_ends_at' => 'datetime',
+            'paid_until' => 'datetime',
+            'vat_payer' => 'boolean',
+            'verified_at' => 'datetime',
+            'profile_completed_at' => 'datetime',
+            'quick_offer' => 'boolean',
+            'tg_bot_token' => 'encrypted',
+            'tg_bot_secret' => 'encrypted',
+            'tg_bot_connected_at' => 'datetime',
+        ];
+    }
+
+    /** Every new seller starts with the free trial; new unverified sellers are announced to the super admins. */
+    /** By its public id (ulid), or by its old slug for links made before ulids. */
+    public static function findForShop(?string $key): ?self
+    {
+        if ($key === null || $key === '') {
+            return null;
+        }
+
+        return static::where('ulid', strtolower($key))->first() ?? static::where('slug', $key)->first();
+    }
+
+    protected static function booted(): void
+    {
+        // Name, logo, verification or paid period change what the web apps show.
+        static::updated(fn (Seller $seller) => $seller->wasChanged(['name', 'logo_path', 'status', 'verified_at', 'paid_until'])
+            && \App\Jobs\RefreshTelegramCatalog::after($seller->id));
+        static::created(function (Seller $seller): void {
+            if ($seller->status === 'pending') {
+                app(\App\Services\AdminAlerts::class)->send('seller_pending', ['seller' => $seller->name], route('admin.sellers'));
+            }
+        });
+
+        static::creating(function (Seller $seller): void {
+            // Permanent public id for links (the web app /tg/shop/{ulid}); the name and slug may change.
+            $seller->ulid ??= strtolower((string) \Illuminate\Support\Str::ulid());
+            if ($seller->paid_until === null) {
+                $end = now()->addMonths((int) config('labelstock.subscription.trial_months'));
+                $seller->trial_ends_at = $end;
+                $seller->paid_until = $end;
+            }
+        });
+    }
+
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
+    }
+
+    public function quoteRequests(): HasMany
+    {
+        return $this->hasMany(QuoteRequest::class)->latest();
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class)->latest('period_end');
+    }
+
+    public function hasActiveSubscription(): bool
+    {
+        return $this->paid_until !== null && $this->paid_until->isFuture();
+    }
+
+    public function isOnTrial(): bool
+    {
+        return $this->hasActiveSubscription()
+            && $this->trial_ends_at !== null
+            && $this->paid_until->equalTo($this->trial_ends_at);
+    }
+
+    /** trial | active | expired */
+    public function subscriptionState(): string
+    {
+        return match (true) {
+            ! $this->hasActiveSubscription() => 'expired',
+            $this->isOnTrial() => 'trial',
+            default => 'active',
+        };
+    }
+
+    /** Sellers whose listings may appear on the storefront. */
+    /** Verified and paid: all of the seller's listings can be shown. */
+    public function scopeVisibleOnStorefront(Builder $query): void
+    {
+        $query->verified()->where('paid_until', '>', now());
+    }
+
+    /** Checked and accepted by the super admin (INN and VAT status recorded). Not pending, not blocked. */
+    public function scopeVerified(Builder $query): void
+    {
+        $query->where('status', 'verified');
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->logo_path) : null;
+    }
+
+    /** Sellers fill in their company profile before the rest of the cabinet opens. */
+    public function hasCompleteProfile(): bool
+    {
+        return $this->profile_completed_at !== null;
+    }
+
+    public function hasOwnBot(): bool
+    {
+        return $this->tg_bot_username !== null && $this->tg_bot_token !== null;
+    }
+
+    public function isVerified(): bool
+    {
+        return $this->status === 'verified';
+    }
+
+    public function verifier(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+}

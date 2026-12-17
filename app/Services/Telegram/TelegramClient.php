@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Telegram;
+
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+/** Thin wrapper over the Telegram Bot API (https://core.telegram.org/bots/api). */
+class TelegramClient
+{
+    public function __construct(private readonly ?string $token) {}
+
+    public function isConfigured(): bool
+    {
+        return filled($this->token);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $replyMarkup
+     * @return array<string, mixed>
+     */
+    public function sendMessage(string $chatId, string $html, ?array $replyMarkup = null): array
+    {
+        return $this->call('sendMessage', array_filter([
+            'chat_id' => $chatId,
+            'text' => $html,
+            'parse_mode' => 'HTML',
+            'link_preview_options' => ['is_disabled' => true],
+            'reply_markup' => $replyMarkup,
+        ], fn ($v) => $v !== null));
+    }
+
+    public function answerCallbackQuery(string $callbackQueryId, ?string $text = null): void
+    {
+        $this->call('answerCallbackQuery', array_filter(['callback_query_id' => $callbackQueryId, 'text' => $text]));
+    }
+
+    /** Replace a sent message's buttons (empty array removes them). */
+    public function editReplyMarkup(string $chatId, int $messageId, array $inlineKeyboard): void
+    {
+        $this->call('editMessageReplyMarkup', [
+            'chat_id' => $chatId,
+            'message_id' => $messageId,
+            'reply_markup' => ['inline_keyboard' => $inlineKeyboard],
+        ]);
+    }
+
+    /** @return array<string, mixed> the bot's own account: id, username, first_name… */
+    public function getMe(): array
+    {
+        return $this->call('getMe', []);
+    }
+
+    /** @return array<string, mixed> url, pending_update_count, last_error_date, last_error_message… */
+    public function getWebhookInfo(): array
+    {
+        return $this->call('getWebhookInfo', []);
+    }
+
+    public function deleteWebhook(): void
+    {
+        $this->call('deleteWebhook', []);
+    }
+
+    /**
+     * The command menu shown next to the message box.
+     *
+     * @param  list<array{command: string, description: string}>  $commands
+     * @param  string|null  $languageCode  null = default for every language without its own list
+     */
+    public function setMyCommands(array $commands, ?string $languageCode = null): void
+    {
+        $this->call('setMyCommands', array_filter(['commands' => $commands, 'language_code' => $languageCode]));
+    }
+
+    /** Text on the empty chat screen ("What can this bot do?"), up to 512 chars. */
+    public function setMyDescription(string $description, ?string $languageCode = null): void
+    {
+        $this->call('setMyDescription', array_filter(['description' => $description, 'language_code' => $languageCode]) + ['description' => '']);
+    }
+
+    /** Text on the bot's profile page and in shared links, up to 120 chars. */
+    public function setMyShortDescription(string $short, ?string $languageCode = null): void
+    {
+        $this->call('setMyShortDescription', array_filter(['short_description' => $short, 'language_code' => $languageCode]) + ['short_description' => '']);
+    }
+
+    /** The button next to the message field opens a web app (or goes back to the command list). */
+    public function setMenuButton(?string $text, ?string $url): void
+    {
+        $this->call('setChatMenuButton', ['menu_button' => $url
+            ? ['type' => 'web_app', 'text' => $text, 'web_app' => ['url' => $url]]
+            : ['type' => 'commands']]);
+    }
+
+    public function setWebhook(string $url, string $secret): void
+    {
+        $this->call('setWebhook', [
+            'url' => $url,
+            'secret_token' => $secret,
+            'allowed_updates' => ['message', 'callback_query'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
+     *
+     * @throws RequestException when Telegram answers with an error (e.g. 403: user blocked the bot)
+     */
+    private function call(string $method, array $params): array
+    {
+        if (! $this->isConfigured()) {
+            throw new RuntimeException('TELEGRAM_BOT_TOKEN is not set.');
+        }
+
+        /** @var Response $response */
+        $response = Http::baseUrl("https://api.telegram.org/bot{$this->token}/")
+            ->asJson()->acceptJson()->timeout(10)
+            ->post($method, $params)
+            ->throw();
+
+        return (array) $response->json('result');
+    }
+}

@@ -1,0 +1,62 @@
+@props(['shop' => null, 'title' => 'LabelStock', 'back' => null])
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ $title }}</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/storefront.css') }}?v={{ filemtime(public_path('css/storefront.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/telegram.css') }}?v={{ filemtime(public_path('css/telegram.css')) }}">
+<script>
+  // Telegram web app setup: full height, Telegram's colours, the user's language, back button.
+  (function () {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (!tg || !tg.initData) return;
+    tg.ready(); tg.expand();
+    document.documentElement.dataset.scheme = tg.colorScheme;
+    tg.onEvent('themeChanged', function () { document.documentElement.dataset.scheme = tg.colorScheme; });
+    var lang = ((tg.initDataUnsafe.user || {}).language_code || '').slice(0, 2);
+    var supported = @json(array_keys(config('labelstock.locales')));
+    @if (! session('tg_lang_set'))
+      if (supported.indexOf(lang) !== -1 && lang !== document.documentElement.lang) {
+        var u = new URL(location.href); u.searchParams.set('lang', lang); location.replace(u); return;
+      }
+    @endif
+  })();
+</script>
+@livewireStyles
+</head>
+<body class="tg">
+  <header class="tg-head">
+    @if ($back)
+      <a class="tg-back" href="{{ $back }}" wire:navigate aria-label="{{ __('Back') }}">←</a>
+    @endif
+    @if ($shop)
+      {{-- The seller's own logo; without one, the LabelStock mark. --}}
+      @if ($shop->logoUrl())<img class="tg-logo" src="{{ $shop->logoUrl() }}" alt="{{ $shop->name }}">@else<x-logo-mark />@endif
+      <div class="tg-brand"><b>{{ $shop->name }}</b><small>{{ __('on LabelStock') }}</small></div>
+    @else
+      <x-logo-mark /><div class="tg-brand"><b>Label<span>Stock</span></b><small>{{ __('Surplus labels & equipment') }}</small></div>
+    @endif
+  </header>
+
+  {{ $slot }}
+
+  <script>
+    // Telegram's own back button mirrors the in-page one.
+    document.addEventListener('livewire:navigated', function () {
+      var tg = window.Telegram && window.Telegram.WebApp; if (!tg || !tg.initData) return;
+      var back = document.querySelector('.tg-back');
+      tg.BackButton.offClick(window.__tgBack || function () {});
+      if (back) { window.__tgBack = function () { back.click(); }; tg.BackButton.onClick(window.__tgBack); tg.BackButton.show(); }
+      else { tg.BackButton.hide(); }
+    });
+  </script>
+  @livewireScripts
+</body>
+</html>

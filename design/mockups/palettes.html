@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabelStock — Color options</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+body { background: #eceae4; padding: 32px 28px 60px; }
+.wrap { max-width: 1280px; margin: 0 auto; }
+.intro h1 { font-size: 28px; }
+.intro p { color: var(--muted); max-width: 760px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 24px; }
+@media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+
+.opt { background: var(--o-bg); border-radius: 8px; overflow: hidden; box-shadow: 0 6px 18px rgba(0,0,0,.08); color: var(--o-ink); }
+.opt-head { padding: 14px 16px; background: #fff; border-bottom: 1px solid #e4e1d8; }
+.opt-head h2 { font-size: 18px; }
+.opt-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.opt-head .tag { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--o-accent); font-weight: 600; }
+
+.mini { display: flex; height: 330px; }
+.mside { width: 150px; background: var(--o-side); color: var(--o-side-txt); padding: 12px 8px; font-size: 12px; flex: none; }
+.mside .logo { color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 14px; padding: 0 6px 10px; }
+.mside .sw { display: flex; border: 1px solid rgba(255,255,255,.12); border-radius: 4px; padding: 2px; margin: 0 4px 10px; }
+.mside .sw span { flex: 1; text-align: center; font-family: var(--font-mono); font-size: 9.5px; padding: 4px 0; border-radius: 3px; }
+.mside .sw .on-super { background: var(--o-super); color: #fff; }
+.mside .sw .on-seller { background: var(--o-seller); color: #fff; }
+.mside .grp { font-family: var(--font-mono); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; padding: 8px 6px 4px; }
+.mside .it { padding: 5px 6px; border-radius: 3px; position: relative; }
+.mside .it.act { background: color-mix(in srgb, var(--o-accent) 18%, transparent); color: #fff; }
+.mside .it.act::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--o-accent); border-radius: 2px; }
+
+.mmain { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.kp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.kp div { background: #fff; border: 1px solid var(--o-line); border-radius: 5px; padding: 8px 10px; }
+.kp .k { font-family: var(--font-mono); font-size: 9px; text-transform: uppercase; color: var(--muted); letter-spacing: .08em; }
+.kp .n { font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+.kp .n em { font-style: normal; color: var(--o-accent); }
+.rows { background: #fff; border: 1px solid var(--o-line); border-radius: 5px; font-size: 11.5px; }
+.rows div { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-bottom: 1px solid var(--o-line); }
+.rows div:last-child { border-bottom: 0; }
+.btn-p { align-self: flex-start; background: var(--o-accent); color: #fff; border: 0; border-radius: 4px; padding: 7px 12px; font-weight: 600; font-size: 12px; font-family: var(--font-body); }
+
+.swatches { display: flex; gap: 0; }
+.swatches div { flex: 1; height: 40px; font-family: var(--font-mono); font-size: 9.5px; display: flex; align-items: flex-end; padding: 4px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,.4); }
+
+/* status badges: same in every option */
+.badge { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; }
+.s-draft { background: #eceef0; color: #555c63; }
+.s-pending { background: #f8efd9; color: #9a6a06; }
+.s-approved { background: #e6f3ec; color: #1f7a4d; }
+.s-sold { background: #e6eef5; color: #1c5c8c; }
+.s-expired { background: #fbe7e7; color: #a12a2a; }
+
+.legend { margin-top: 30px; background: #fff; border-radius: 8px; padding: 18px 20px; }
+.legend h3 { font-size: 16px; margin-bottom: 10px; }
+.legend .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <h1>LabelStock: color options</h1>
+    <p>Each option shows the admin sidebar, role switcher, KPI cards and listing statuses.
+       The role switcher uses one color per role (<b>Super admin</b> and <b>Seller</b>), so you can always tell which role you're viewing.
+       Status colors stay the same in every option.</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- A -->
+    <div class="opt" style="--o-bg:#f5f4ef; --o-side:#15181b; --o-side-txt:#b9bdc1; --o-accent:#e8531b; --o-super:#e8531b; --o-seller:#1c5c8c; --o-line:#e4e1d8; --o-ink:#15181b;">
+      <div class="opt-head">
+        <div class="tag">Option A · current</div>
+        <h2>Industrial Orange</h2>
+        <p>Warm paper background, near-black sidebar, safety-orange accent. Feels like a print shop or warehouse. Already used in the mockups.</p>
+      </div>
+      <div class="swatches"><div style="background:#15181b">#15181B</div><div style="background:#e8531b">#E8531B</div><div style="background:#1c5c8c">#1C5C8C</div><div style="background:#f5f4ef;color:#15181b;text-shadow:none">#F5F4EF</div></div>
+      <div class="mini">
+        <div class="mside">
+          <div class="logo">LabelStock</div>
+          <div class="sw"><span class="on-super">SUPER</span><span>SELLER</span></div>
+          <div class="grp">Categories</div>
+          <div class="it act">Labels</div><div class="it">Ribbons</div><div class="it">Printers</div><div class="it">PDAs</div><div class="it">Scanners</div><div class="it">Accessories</div>
+          <div class="grp">Tools</div><div class="it">Label shapes</div>
+        </div>
+        <div class="mmain">
+          <div class="kp"><div><div class="k">Pending</div><div class="n"><em>14</em></div></div><div><div class="k">Live lots</div><div class="n">382</div></div></div>
+          <div class="rows">
+            <div>Thermal 58×40 · 3″ <span class="badge s-pending">pending</span></div>
+            <div>Ribbon 110×300 wax <span class="badge s-approved">approved</span></div>
+            <div>Zebra TC21 PDA <span class="badge s-sold">sold</span></div>
+            <div>Round Ø40 · 1″ <span class="badge s-expired">expired</span></div>
+          </div>
+          <button class="btn-p">+ Add attribute</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- B -->
+    <div class="opt" style="--o-bg:#f3f5f8; --o-side:#0f1b2d; --o-side-txt:#aab4c3; --o-accent:#2563eb; --o-super:#2563eb; --o-seller:#0f8a6a; --o-line:#e2e7ee; --o-ink:#0f1b2d;">
+      <div class="opt-head">
+        <div class="tag">Option B</div>
+        <h2>Corporate Navy</h2>
+        <p>Cool gray background, navy sidebar, bright blue accent. A calm, trustworthy SaaS look that's familiar to B2B buyers.</p>
+      </div>
+      <div class="swatches"><div style="background:#0f1b2d">#0F1B2D</div><div style="background:#2563eb">#2563EB</div><div style="background:#0f8a6a">#0F8A6A</div><div style="background:#f3f5f8;color:#0f1b2d;text-shadow:none">#F3F5F8</div></div>
+      <div class="mini">
+        <div class="mside">
+          <div class="logo">LabelStock</div>
+          <div class="sw"><span class="on-super">SUPER</span><span>SELLER</span></div>
+          <div class="grp">Categories</div>
+          <div class="it act">Labels</div><div class="it">Ribbons</div><div class="it">Printers</div><div class="it">PDAs</div><div class="it">Scanners</div><div class="it">Accessories</div>
+          <div class="grp">Tools</div><div class="it">Label shapes</div>
+        </div>
+        <div class="mmain">
+          <div class="kp"><div><div class="k">Pending</div><div class="n"><em>14</em></div></div><div><div class="k">Live lots</div><div class="n">382</div></div></div>
+          <div class="rows">
+            <div>Thermal 58×40 · 3″ <span class="badge s-pending">pending</span></div>
+            <div>Ribbon 110×300 wax <span class="badge s-approved">approved</span></div>
+            <div>Zebra TC21 PDA <span class="badge s-sold">sold</span></div>
+            <div>Round Ø40 · 1″ <span class="badge s-expired">expired</span></div>
+          </div>
+          <button class="btn-p">+ Add attribute</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- C -->
+    <div class="opt" style="--o-bg:#f3f4f1; --o-side:#13201c; --o-side-txt:#a9b8b2; --o-accent:#0f8a6a; --o-super:#0f8a6a; --o-seller:#c27c0e; --o-line:#e0e5e1; --o-ink:#13201c;">
+      <div class="opt-head">
+        <div class="tag">Option C</div>
+        <h2>Thermal Green</h2>
+        <p>Off-white background, deep green sidebar, teal-green accent with amber for sellers. Fresh and "eco", which suits surplus stock that would otherwise be wasted.</p>
+      </div>
+      <div class="swatches"><div style="background:#13201c">#13201C</div><div style="background:#0f8a6a">#0F8A6A</div><div style="background:#c27c0e">#C27C0E</div><div style="background:#f3f4f1;color:#13201c;text-shadow:none">#F3F4F1</div></div>
+      <div class="mini">
+        <div class="mside">
+          <div class="logo">LabelStock</div>
+          <div class="sw"><span class="on-super">SUPER</span><span>SELLER</span></div>
+          <div class="grp">Categories</div>
+          <div class="it act">Labels</div><div class="it">Ribbons</div><div class="it">Printers</div><div class="it">PDAs</div><div class="it">Scanners</div><div class="it">Accessories</div>
+          <div class="grp">Tools</div><div class="it">Label shapes</div>
+        </div>
+        <div class="mmain">
+          <div class="kp"><div><div class="k">Pending</div><div class="n"><em>14</em></div></div><div><div class="k">Live lots</div><div class="n">382</div></div></div>
+          <div class="rows">
+            <div>Thermal 58×40 · 3″ <span class="badge s-pending">pending</span></div>
+            <div>Ribbon 110×300 wax <span class="badge s-approved">approved</span></div>
+            <div>Zebra TC21 PDA <span class="badge s-sold">sold</span></div>
+            <div>Round Ø40 · 1″ <span class="badge s-expired">expired</span></div>
+          </div>
+          <button class="btn-p">+ Add attribute</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <h3>Listing status colors (same in every option)</h3>
+    <div class="row">
+      <span class="badge s-draft">draft</span> gray: being written
+      <span class="badge s-pending">pending</span> amber: waiting for moderation
+      <span class="badge s-approved">approved</span> green: live on the site
+      <span class="badge s-sold">sold</span> blue: closed deal
+      <span class="badge s-expired">expired</span> red: past expiry date, auto-archived
+    </div>
+  </div>
+</div>
+</body>
+</html>

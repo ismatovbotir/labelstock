@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LabelStock — Admin panel</title>
+<link rel="stylesheet" href="assets/app.css">
+<style>
+/* page-local: admin panel
+   Two roles demoed via the switcher in the sidebar:
+   · super_admin — moderates the marketplace (queue, sellers, catalog structure, platform)
+   · admin       — operates the shop (places items, manages orders & quote requests)
+   Menu items are tagged data-role="super|admin"; untagged = visible to both. */
+
+body { background: var(--paper); }
+body[data-role="super"] [data-role="admin"] { display: none !important; }
+body[data-role="admin"] [data-role="super"] { display: none !important; }
+
+.admin { display: flex; min-height: 100vh; }
+
+/* ---------- Sidebar ---------- */
+.side {
+    width: 250px; flex: none; background: var(--ink); color: #b9bdc1;
+    display: flex; flex-direction: column; position: sticky; top: 0;
+    height: 100vh; overflow-y: auto;
+}
+.side-top { padding: 18px 18px 14px; border-bottom: 1px solid #2a2e32; }
+.side-top .logo { color: #fff; font-size: 19px; }
+.side-top .panel-tag { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #80868c; margin-top: 7px; }
+
+/* role switcher */
+.role-box { padding: 14px 18px; border-bottom: 1px solid #2a2e32; }
+.role-box .lbl { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #80868c; margin-bottom: 8px; }
+.role-switch { display: flex; gap: 1px; border: 1px solid #2f3439; border-radius: 4px; padding: 2px; background: rgba(255,255,255,.03); }
+.role-switch button {
+    flex: 1; font-family: var(--font-mono); font-size: 11px; font-weight: 500; letter-spacing: .03em;
+    background: transparent; color: #9aa0a6; border: 0; padding: 6px 4px; border-radius: 3px;
+    cursor: pointer; line-height: 1.2; transition: background .12s, color .12s;
+}
+.role-switch button:hover { color: #fff; }
+.role-switch button.on { background: var(--accent); color: #fff; }
+
+/* menu */
+.menu { flex: 1; padding: 12px 10px 18px; }
+.menu .group { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .13em; text-transform: uppercase; color: #6c727a; padding: 16px 10px 7px; }
+.menu a {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13.5px; font-weight: 500; color: #b9bdc1;
+    padding: 8px 10px; border-radius: var(--r); position: relative;
+}
+.menu a:hover { background: rgba(255,255,255,.05); color: #fff; }
+.menu a.active { background: rgba(232,83,27,.14); color: #fff; }
+.menu a.active::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px; border-radius: 2px; background: var(--accent); }
+.menu a svg { width: 16px; height: 16px; flex: none; opacity: .75; }
+.menu a.active svg { opacity: 1; color: var(--accent); }
+.menu .count { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; background: var(--accent); color: #fff; border-radius: 9px; padding: 1px 7px; }
+.menu .count.dim { background: #2f3439; color: #9aa0a6; }
+.menu .soon { margin-left: auto; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: #80868c; border: 1px solid #2f3439; border-radius: 3px; padding: 1px 5px; }
+
+/* sidebar footer */
+.side-foot { border-top: 1px solid #2a2e32; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.who { display: flex; align-items: center; gap: 10px; }
+.who .av { width: 32px; height: 32px; border-radius: 4px; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 13px; flex: none; }
+.who .nm { font-size: 13px; font-weight: 600; color: #fff; line-height: 1.2; }
+.who .rl { font-family: var(--font-mono); font-size: 10.5px; color: #80868c; text-transform: uppercase; letter-spacing: .07em; }
+.side-foot .links { display: flex; justify-content: space-between; font-size: 12.5px; }
+.side-foot .links a { color: #9aa0a6; }
+.side-foot .links a:hover { color: #fff; }
+
+/* ---------- Main ---------- */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.admin-topbar {
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 18px; padding: 0 28px; height: 66px;
+    position: sticky; top: 0; z-index: 40;
+}
+.admin-topbar h1 { font-size: 19px; font-weight: 700; }
+.admin-topbar .search { max-width: 340px; height: 38px; margin-left: auto; }
+.admin-topbar .lang { border-color: var(--line-strong); background: var(--surface-2); }
+.admin-topbar .lang button { color: var(--muted); }
+.admin-topbar .lang button:hover { color: var(--ink); }
+.admin-topbar .lang button.on { color: #fff; }
+
+.content { padding: 26px 28px 40px; display: flex; flex-direction: column; gap: 22px; }
+
+/* KPI cards */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 18px; }
+.kpi .k { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.kpi .n { font-family: var(--font-display); font-weight: 800; font-size: 30px; margin-top: 6px; line-height: 1; }
+.kpi .n em { font-style: normal; color: var(--accent); }
+.kpi .d { font-family: var(--font-mono); font-size: 11px; color: var(--faint); margin-top: 7px; }
+.kpi .d b { color: var(--ok); font-weight: 600; }
+.kpi .d b.warn { color: var(--warn); }
+
+/* table card */
+.tcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.tcard-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 16px 18px 14px; border-bottom: 1px solid var(--line); }
+.tcard-head h2 { font-size: 17px; font-weight: 700; }
+.tcard-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.tcard-head .link { font-weight: 600; color: var(--accent-ink); font-size: 13.5px; white-space: nowrap; }
+.tcard-head .link:hover { text-decoration: underline; }
+
+table.adm { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.adm th {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; text-transform: uppercase;
+    letter-spacing: .08em; color: var(--muted); text-align: left;
+    padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+}
+table.adm td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.adm tr:last-child td { border-bottom: 0; }
+table.adm tr:hover td { background: var(--surface-2); }
+.lot { display: flex; align-items: center; gap: 11px; }
+.lot .ic { width: 34px; height: 34px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
+.lot .ic .roll { width: 18px; height: 18px; border-radius: 50%; border: 4px solid #ececdf; background: #fff; }
+.lot .ic .roll.amber { border-color: #efe0c2; }
+.lot .ic .roll.blue { border-color: #d8e2ea; }
+.lot .ic .roll.dark { border-color: #2b2f33; }
+.lot .nm { font-weight: 600; line-height: 1.25; }
+.lot .sp { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+td .mono, .num { font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); }
+.acts { display: flex; gap: 6px; justify-content: flex-end; }
+.act {
+    font-family: var(--font-body); font-size: 12.5px; font-weight: 600; cursor: pointer;
+    border-radius: var(--r); padding: 5px 11px; border: 1px solid transparent; background: transparent;
+    transition: background .12s, border-color .12s;
+}
+.act-ok { background: var(--ok-wash); color: var(--ok); }
+.act-ok:hover { background: #d4ebde; }
+.act-no { color: var(--ink-2); border-color: var(--line-strong); }
+.act-no:hover { background: var(--surface-2); border-color: var(--ink-2); }
+.act-view { color: var(--accent-ink); }
+.act-view:hover { background: var(--accent-wash); }
+
+.content-foot { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11.5px; color: var(--faint); padding-top: 4px; }
+
+@media (max-width: 1024px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .th-hide { display: none; }
+    table.adm td:nth-child(3), table.adm th:nth-child(3) { display: none; }
+}
+@media (max-width: 860px) {
+    .admin { flex-direction: column; }
+    .side { width: 100%; height: auto; position: static; }
+    .menu { padding-bottom: 8px; }
+    .admin-topbar { padding: 0 18px; }
+    .content { padding: 20px 18px 32px; }
+    .admin-topbar .search { display: none; }
+}
+@media (max-width: 560px) {
+    .kpis { grid-template-columns: 1fr; }
+    table.adm td:nth-child(4), table.adm th:nth-child(4) { display: none; }
+    .acts { flex-direction: column; align-items: flex-end; }
+}
+</style>
+</head>
+<body data-role="super">
+
+<div class="admin">
+
+  <!-- ============ Sidebar ============ -->
+  <aside class="side">
+    <div class="side-top">
+      <a class="logo" href="index.html"><span class="mark"></span>Label<b>Stock</b></a>
+      <div class="panel-tag">Admin panel</div>
+    </div>
+
+    <div class="role-box">
+      <div class="lbl">Viewing as</div>
+      <div class="role-switch" id="roleSwitch">
+        <button type="button" data-set-role="super">Super-admin</button>
+        <button type="button" data-set-role="admin">Admin</button>
+      </div>
+    </div>
+
+    <nav class="menu">
+      <a href="#" class="active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Dashboard
+      </a>
+
+      <!-- super_admin: moderates the marketplace -->
+      <div class="group" data-role="super">Moderation</div>
+      <a href="#" data-role="super">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="m9 12 2 2 4-4"/></svg>
+        Moderation queue <span class="count">12</span>
+      </a>
+      <a href="#" data-role="super">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        All listings
+      </a>
+
+      <div class="group" data-role="super">Marketplace</div>
+      <a href="#" data-role="super">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/></svg>
+        Sellers
+      </a>
+      <a href="#" data-role="super">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.3 3.4-5 6.5-5s5.7 1.7 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 15.2c2.7.2 4.8 1.7 5.5 4.3"/></svg>
+        Users &amp; admins
+      </a>
+      <a href="#" data-role="super">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h6M4 12h10M4 17h7"/><circle cx="17" cy="7" r="2.5"/><circle cx="19" cy="17" r="2.5"/></svg>
+        Categories &amp; attributes
+      </a>
+
+      <div class="group" data-role="super">Platform</div>
+      <a href="#" data-role="super">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 6.5c-1-1.5-3-2-5-2s-4.5.8-4.5 3 2.2 2.8 4.5 3.3 5 1 5 3.4-2.4 3.3-5 3.3-4.4-.7-5.4-2.2"/></svg>
+        Monetization <span class="soon">Soon</span>
+      </a>
+      <a href="#" data-role="super">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.15-1.4l2.1-1.6-2-3.4-2.5 1a7 7 0 0 0-2.4-1.4L13.6 2h-3.2l-.45 2.6a7 7 0 0 0-2.4 1.4l-2.5-1-2 3.4 2.1 1.6A7 7 0 0 0 5 12c0 .5.05.9.15 1.4l-2.1 1.6 2 3.4 2.5-1a7 7 0 0 0 2.4 1.4l.45 2.6h3.2l.45-2.6a7 7 0 0 0 2.4-1.4l2.5 1 2-3.4-2.1-1.6c.1-.5.15-.9.15-1.4z"/></svg>
+        Settings
+      </a>
+      <a href="#" data-role="super">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+        Activity log
+      </a>
+
+      <!-- admin: places items & manages orders -->
+      <div class="group" data-role="admin">Catalog</div>
+      <a href="#" data-role="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        Add listing
+      </a>
+      <a href="#" data-role="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        My listings <span class="count dim">86</span>
+      </a>
+
+      <div class="group" data-role="admin">Sales</div>
+      <a href="#" data-role="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 8.5H8z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>
+        Orders <span class="count">5</span>
+      </a>
+      <a href="#" data-role="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 1 0-3.1 6.3L21 19z"/><path d="M9.5 10.5a2.5 2.5 0 0 1 4.9.7c0 1.6-2.4 2-2.4 3.1"/><circle cx="12" cy="17" r=".5"/></svg>
+        Quote requests <span class="count">9</span>
+      </a>
+      <a href="#" data-role="admin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg>
+        Messages
+      </a>
+    </nav>
+
+    <div class="side-foot">
+      <div class="who" data-role="super">
+        <span class="av">BO</span>
+        <span><span class="nm">Botir O.</span><br><span class="rl">Super-admin</span></span>
+      </div>
+      <div class="who" data-role="admin">
+        <span class="av" style="background:var(--info)">DA</span>
+        <span><span class="nm">Dilnoza A.</span><br><span class="rl">Admin</span></span>
+      </div>
+      <div class="links"><a href="index.html">Back to site</a><a href="#">Sign out</a></div>
+    </div>
+  </aside>
+
+  <!-- ============ Main ============ -->
+  <main class="main">
+    <div class="admin-topbar">
+      <h1>Dashboard</h1>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input placeholder="Search…">
+      </label>
+      <span class="lang" data-lang-switch><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="en">EN</button></span>
+    </div>
+
+    <div class="content">
+
+      <!-- ===== super_admin dashboard ===== -->
+      <div class="kpis" data-role="super">
+        <div class="kpi"><div class="k">Pending moderation</div><div class="n"><em>12</em></div><div class="d"><b class="warn">+4</b> · Today</div></div>
+        <div class="kpi"><div class="k">Active lots</div><div class="n">2,410</div><div class="d"><b>+38</b> · 7d</div></div>
+        <div class="kpi"><div class="k">Verified sellers</div><div class="n">148</div><div class="d"><b>+3</b> · 7d</div></div>
+        <div class="kpi"><div class="k">New sellers this week</div><div class="n">6</div><div class="d">2 · Pending review</div></div>
+      </div>
+
+      <div class="tcard" data-role="super">
+        <div class="tcard-head">
+          <div>
+            <h2>Moderation queue</h2>
+            <p>Awaiting your review before going live.</p>
+          </div>
+          <a class="link" href="#">View all →</a>
+        </div>
+        <table class="adm">
+          <thead>
+            <tr><th>Listing</th><th>Seller</th><th class="th-hide">Submitted</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="lot"><span class="ic"><span class="roll"></span></span><span><span class="nm">Thermal transfer 58 × 40 mm</span><br><span class="sp">GLASSINE · CORE 76 MM · 24 ROLLS</span></span></span></td>
+              <td>PolyPrint Toshkent</td>
+              <td class="mono"><span>Today</span> · 09:12</td>
+              <td><span class="badge badge-warn"><span class="dot"></span>Pending review</span></td>
+              <td><span class="acts"><button class="act act-ok">Approve</button><button class="act act-no">Reject</button><button class="act act-view">View</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="lot"><span class="ic"><span class="roll dark"></span></span><span><span class="nm">Wax/resin TTR 110 mm × 300 m</span><br><span class="sp">OUT WOUND · 1″ CORE · 48 PCS</span></span></span></td>
+              <td>RibbonTrade LLC <span class="badge badge-info">New seller</span></td>
+              <td class="mono"><span>Today</span> · 08:40</td>
+              <td><span class="badge badge-warn"><span class="dot"></span>Pending review</span></td>
+              <td><span class="acts"><button class="act act-ok">Approve</button><button class="act act-no">Reject</button><button class="act act-view">View</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="lot"><span class="ic"><span class="roll amber"></span></span><span><span class="nm">Direct thermal 100 × 150 mm</span><br><span class="sp">ECO · CORE 25 MM · 60 ROLLS</span></span></span></td>
+              <td>EtiketPro</td>
+              <td class="mono"><span>Yesterday</span> · 17:25</td>
+              <td><span class="badge badge-warn"><span class="dot"></span>Pending review</span></td>
+              <td><span class="acts"><button class="act act-ok">Approve</button><button class="act act-no">Reject</button><button class="act act-view">View</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="lot"><span class="ic">🖨</span><span><span class="nm">Zebra ZT411 · 300 dpi</span><br><span class="sp">INDUSTRIAL · OPEN BOX · 2 UNITS</span></span></span></td>
+              <td>ScanMarkt</td>
+              <td class="mono"><span>Yesterday</span> · 14:02</td>
+              <td><span class="badge badge-warn"><span class="dot"></span>Pending review</span></td>
+              <td><span class="acts"><button class="act act-ok">Approve</button><button class="act act-no">Reject</button><button class="act act-view">View</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="lot"><span class="ic"><span class="roll blue"></span></span><span><span class="nm">PP white 60 × 60 mm</span><br><span class="sp">REMOVABLE · CORE 40 MM · 110 ROLLS</span></span></span></td>
+              <td>Andijon Label</td>
+              <td class="mono">30 Jun · 11:48</td>
+              <td><span class="badge badge-warn"><span class="dot"></span>Pending review</span></td>
+              <td><span class="acts"><button class="act act-ok">Approve</button><button class="act act-no">Reject</button><button class="act act-view">View</button></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ===== admin dashboard ===== -->
+      <div class="kpis" data-role="admin">
+        <div class="kpi"><div class="k">My active lots</div><div class="n">86</div><div class="d"><b>+5</b> · 7d</div></div>
+        <div class="kpi"><div class="k">New orders</div><div class="n"><em>5</em></div><div class="d"><b class="warn">+2</b> · Today</div></div>
+        <div class="kpi"><div class="k">Open quote requests</div><div class="n">9</div><div class="d">3 · Today</div></div>
+        <div class="kpi"><div class="k">Low stock</div><div class="n">4</div><div class="d">&lt; 10 · Units</div></div>
+      </div>
+
+      <div class="tcard" data-role="admin">
+        <div class="tcard-head">
+          <div>
+            <h2>Recent orders</h2>
+            <p>New orders and quote requests to handle.</p>
+          </div>
+          <a class="link" href="#">View all →</a>
+        </div>
+        <table class="adm">
+          <thead>
+            <tr><th>Order</th><th>Buyer</th><th class="th-hide">Items</th><th>Total</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="mono">#ORD-1093</span><br><span class="mono" style="color:var(--faint)"><span>Today</span> · 10:05</span></td>
+              <td>Agro Pack MChJ</td>
+              <td class="num">3</td>
+              <td class="num" style="font-weight:600">€1,240</td>
+              <td><span class="badge badge-ok"><span class="dot"></span>Paid</span></td>
+              <td><span class="acts"><button class="act act-view">View</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="mono">#ORD-1092</span><br><span class="mono" style="color:var(--faint)"><span>Today</span> · 09:31</span></td>
+              <td>Samarqand Print</td>
+              <td class="num">1</td>
+              <td class="num" style="font-weight:600">€312</td>
+              <td><span class="badge badge-info"><span class="dot"></span>Processing</span></td>
+              <td><span class="acts"><button class="act act-view">View</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="mono">#QR-0457</span><br><span class="mono" style="color:var(--faint)"><span>Yesterday</span> · 16:12</span></td>
+              <td>Fergana Foods</td>
+              <td class="num">2</td>
+              <td class="num">Quote</td>
+              <td><span class="badge badge-warn"><span class="dot"></span>Awaiting reply</span></td>
+              <td><span class="acts"><button class="act act-view">View</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="mono">#ORD-1091</span><br><span class="mono" style="color:var(--faint)"><span>Yesterday</span> · 11:47</span></td>
+              <td>TexnoBar</td>
+              <td class="num">5</td>
+              <td class="num" style="font-weight:600">€2,088</td>
+              <td><span class="badge badge-line"><span class="dot"></span>Shipped</span></td>
+              <td><span class="acts"><button class="act act-view">View</button></span></td>
+            </tr>
+            <tr>
+              <td><span class="mono">#QR-0456</span><br><span class="mono" style="color:var(--faint)">30 Jun · 15:03</span></td>
+              <td>NavoiyAgro</td>
+              <td class="num">1</td>
+              <td class="num">Quote</td>
+              <td><span class="badge badge-warn"><span class="dot"></span>Awaiting reply</span></td>
+              <td><span class="acts"><button class="act act-view">View</button></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="content-foot"><span>© 2026 LABELSTOCK · MOCKUP</span><span>ADMIN PANEL · STATIC SAMPLE</span></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* role switcher — demo of the two admin roles */
+(function () {
+  var STORE = 'ls_admin_role';
+  var btns = document.querySelectorAll('[data-set-role]');
+  function setRole(r) {
+    document.body.setAttribute('data-role', r);
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-set-role') === r);
+    }
+    try { localStorage.setItem(STORE, r); } catch (e) {}
+  }
+  for (var i = 0; i < btns.length; i++) {
+    (function (b) {
+      b.addEventListener('click', function () { setRole(b.getAttribute('data-set-role')); });
+    })(btns[i]);
+  }
+  var r = 'super';
+  try { var s = localStorage.getItem(STORE); if (s === 'admin' || s === 'super') r = s; } catch (e) {}
+  setRole(r);
+})();
+</script>
+<script src="assets/i18n.js"></script>
+</body>
+</html>

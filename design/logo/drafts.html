@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#F5F4EF;font:14px sans-serif;padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.c{background:#fff;border:1px solid #e3dfd2;border-radius:12px;padding:14px;text-align:center}
+.c.dark{background:#15181B;color:#fff}
+svg{width:140px;height:140px}
+.icons svg{width:40px;height:40px;margin:4px}.icons svg.s{width:18px;height:18px}
+</style></head><body>
+<!-- S1: square corners, slightly rounded -->
+<div class="c"><svg viewBox="0 0 120 120" fill="none" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M20 14 V100 H100 V57 H50 V16 H100"/></svg><b>S1 · Square</b></div>
+<!-- S2: sharp miter corners, flat ends -->
+<div class="c"><svg viewBox="0 0 120 120" fill="none" stroke="#E8531B" stroke-width="15" stroke-linejoin="miter" stroke-linecap="square">
+ <path d="M20 14 V100 H100 V57 H50 V16 H100"/></svg><b>S2 · Sharp</b></div>
+<!-- S3: chamfered (die-cut) corners -->
+<div class="c"><svg viewBox="0 0 120 120" fill="none" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M20 14 V100 H90 L100 90 V67 L90 57 H60 L50 47 V26 L60 16 H100"/></svg><b>S3 · Chamfer</b></div>
+<!-- S4: rounded inner bends only -->
+<div class="c"><svg viewBox="0 0 120 120" fill="none" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M20 14 V100 H88 Q100 100 100 88 V69 Q100 57 88 57 H62 Q50 57 50 45 V28 Q50 16 62 16 H100"/></svg><b>S4 · Soft bends</b></div>
+<div class="c icons"><svg viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#E8531B"/><path d="M30 26 V92 H90 V60 H52 V30 H90" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/></svg><svg class="s" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#E8531B"/><path d="M30 26 V92 H90 V60 H52 V30 H90" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/></svg><br>S1 icon</div>
+<div class="c icons"><svg viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#E8531B"/><path d="M30 26 V92 H82 L90 84 V68 L82 60 H60 L52 52 V38 L60 30 H90" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/></svg><svg class="s" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#E8531B"/><path d="M30 26 V92 H82 L90 84 V68 L82 60 H60 L52 52 V38 L60 30 H90" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/></svg><br>S3 icon</div>
+<div class="c dark"><svg viewBox="0 0 120 120" fill="none" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"><path d="M20 14 V100 H100 V57 H50 V16 H100"/></svg></div>
+<div class="c dark"><svg viewBox="0 0 120 120" fill="none" stroke="#E8531B" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"><path d="M20 14 V100 H90 L100 90 V67 L90 57 H60 L50 47 V26 L60 16 H100"/></svg></div>
+</body></html>

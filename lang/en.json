@@ -1,0 +1,12 @@
+{
+    "price_tags": "price tags",
+    "unit.labels": "label",
+    "unit.price_tags": "price tag",
+    "unit.tags": "tag",
+    "unit.rolls": "roll",
+    "unit.boxes": "box",
+    "unit.cartons": "carton",
+    "unit.pcs": "piece",
+    "unit.sets": "set",
+    "unit.cases": "box"
+}
