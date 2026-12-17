@@ -117,6 +117,29 @@ final class ItemCatalog
         return $item;
     }
 
+    /**
+     * Find or create an approved item straight from item values (attribute id => raw): the master catalog the super
+     * admin and the production seeder start from, so sellers can pick a ready item in step 1. Null if a required item
+     * value is missing.
+     */
+    public function ensure(Category $category, array $values): ?Item
+    {
+        $key = $this->key($category, $values);
+        if ($key === null) {
+            return null;
+        }
+        $item = Item::firstWhere(['category_id' => $category->id, 'key' => $key]);
+        if (! $item) {
+            $item = new Item(['category_id' => $category->id, 'key' => $key, 'values' => $this->normalize($category, $values),
+                'status' => Item::APPROVED]);
+            $item->approved_at = now();
+            $this->name($item, $category, $values);
+            $item->save();
+        }
+
+        return $item;
+    }
+
     /** Approve a pending item together with its first batch. */
     public function approve(Item $item): void
     {

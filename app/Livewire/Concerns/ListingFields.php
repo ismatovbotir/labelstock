@@ -516,7 +516,11 @@ trait ListingFields
         $paidUntil = $seller?->paid_until;
         $until = $paidCategory && $paidUntil ? ($life ? $life->min($paidUntil) : $paidUntil) : $life;
 
-        return ['life' => $life, 'lifeFromApproval' => ! $live, 'paidUntil' => $paidUntil, 'paidCategory' => $paidCategory, 'until' => $until];
+        // Paid category, free period not used yet: approval of this batch starts it.
+        $trialStarts = $paidCategory && $seller && $seller->paid_until === null && $seller->trial_ends_at === null;
+
+        return ['life' => $life, 'lifeFromApproval' => ! $live, 'paidUntil' => $paidUntil, 'paidCategory' => $paidCategory, 'until' => $until,
+            'trialStarts' => $trialStarts];
     }
 
     /** The picked item, if it still belongs to this category and the seller may use it. */

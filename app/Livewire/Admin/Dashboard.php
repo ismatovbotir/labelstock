@@ -25,7 +25,7 @@ class Dashboard extends Component
                 'pending' => Listing::status(ListingStatus::Pending)->count(),
                 'live' => Listing::visibleOnStorefront()->count(),
                 'paidSellers' => Seller::where('paid_until', '>', now())->count(),
-                'unpaidSellers' => Seller::where(fn ($q) => $q->whereNull('paid_until')->orWhere('paid_until', '<=', now()))->count(),
+                'unpaidSellers' => Seller::where('paid_until', '<=', now())->count(), // ended; never started = not counted
                 'expiringSoon' => Seller::whereBetween('paid_until', [now(), now()->addDays(7)])->count(),
                 'categories' => Category::count(),
                 'shapes' => LabelShape::where('is_active', true)->count(),

@@ -153,4 +153,24 @@ class CatalogTest extends AdminTestCase
         $this->assertTrue($latest->contains($label));
         $this->assertFalse($latest->contains($printer));
     }
+
+    public function test_home_spec_finder_offers_only_sizes_in_stock_and_links_to_the_filtered_catalog(): void
+    {
+        $this->batch('Finder', 58, 40, 2, 0, 38000);
+
+        $page = $this->get('/')->assertOk();
+        $size = collect($page->viewData('finder'))->firstWhere('key', 'size');
+        $this->assertSame('58×40', $size['chips'][0]['label']);
+        $this->assertSame(1, $size['chips'][0]['count']);
+        $this->assertStringContainsString('r%5Bsize_w%5D%5Bmin%5D=58', $size['chips'][0]['url']);
+        // The link really filters: the catalog with it finds the batch.
+        $this->get($size['chips'][0]['url'])->assertOk()->assertSee('Finder');
+        // FAQ is on the page and in the JSON-LD.
+        $page->assertSee(__('Is LabelStock free?'))->assertSee('"@type":"FAQPage"', false);
+        // What LabelStock offers buyers and sellers is shown; the super admin side is not.
+        $page->assertSee(__('Everything in LabelStock'))->assertSee(__('Sell without a password'));
+        foreach (['Moderation', 'super admin', 'Super admin', 'Merge items', 'Claude', 'Admin alerts'] as $secret) {
+            $page->assertDontSee($secret);
+        }
+    }
 }

@@ -148,7 +148,11 @@
             <b>{{ $life['lifeFromApproval'] ? '≈ ' : '' }}{{ $life['life']->format('d.m.Y') }}</b>
             <small>{{ $life['lifeFromApproval'] ? __('counted from approval; we remind you in Telegram 3 days before, prolong in one tap') : __('prolong it from the list or the Telegram reminder') }}</small></li>
         @endif
-        @if ($life['paidCategory'])
+        @if ($life['trialStarts'] ?? false)
+        <li><span>{{ __('Free period') }}</span>
+          <b>{{ trans_choice(':count month|:count months', (int) config('labelstock.subscription.trial_months'), ['count' => (int) config('labelstock.subscription.trial_months')]) }}</b>
+          <small>{{ __('starts when this batch is approved; after it, :price so\'m a month', ['price' => number_format((int) config('labelstock.subscription.price'), 0, '.', ' ')]) }}</small></li>
+        @elseif ($life['paidCategory'])
         <li><span>{{ __('Your paid period') }}</span>
           <b>{{ $life['paidUntil']?->format('d.m.Y') ?? '—' }}</b>
           <small>{{ __('after it ends the batch is hidden until you pay') }}</small></li>

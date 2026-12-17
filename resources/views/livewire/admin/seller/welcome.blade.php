@@ -17,7 +17,7 @@
     <div class="tcard-head"><div><h2>{{ __('How LabelStock works') }}</h2></div></div>
     <div class="pad info-grid">
       <div><h3><x-cat-icon slug="labels" class="h-ic" /> {{ __('Labels are free') }}</h3><p>{{ __('Listing surplus labels costs nothing. Each batch is live for one month; we remind you in Telegram before it ends and you prolong it with one tap.') }}</p></div>
-      <div><h3><x-cat-icon slug="printers" class="h-ic" /> {{ __('Other categories') }}</h3><p>{{ __('Ribbons, printers, PDAs, scanners and accessories: first month free, then :price so\'m per month. Product photos come from the LabelStock gallery.', ['price' => $price]) }}</p></div>
+      <div><h3><x-cat-icon slug="printers" class="h-ic" /> {{ __('Other categories') }}</h3><p>{{ __('Ribbons, printers, PDAs, scanners and accessories: 3 months free from your first approved listing there, then :price so\'m per month. Product photos come from the LabelStock gallery.', ['price' => $price]) }}</p></div>
       <div><h3>✅ {{ __('Moderation') }}</h3><p>{{ __('Every new listing is checked before it goes live. Quantity, price and stock changes don\'t need a new check.') }}</p></div>
       <div><h3>📩 {{ __('Quote requests are leads') }}</h3><p>{{ __('Buyers send requests from the website or Telegram. Move each one to In progress, Agreed or Cancelled; every :days days the bot asks about open ones.', ['days' => $followUpDays]) }}</p></div>
     </div>

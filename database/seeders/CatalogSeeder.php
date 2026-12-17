@@ -306,6 +306,8 @@ class CatalogSeeder extends Seeder
             [ShapeType::Circle, ['Doira', 'Round', 'Круг', '圆形'], null, null, null, null],
             [ShapeType::Oval, ['Oval', 'Oval', 'Овал', '椭圆形'], null, null, null, null],
             [ShapeType::Rectangle, ['To\'rtburchak', 'Rectangle', 'Прямоугольник', '矩形'], null, null, null, null],
+            // Most roll labels have slightly rounded corners (2 mm), so this is a shape of its own.
+            [ShapeType::Rounded, ['Yumaloq burchakli to\'rtburchak', 'Rounded rectangle', 'Прямоугольник со скруглёнными углами', '圆角矩形'], 2, null, null, null],
 
             // Jewelry labels: two printable pads joined by a thin strip that folds around a ring or chain.
             $jewelry(['Zargarlik: shtanga', 'Jewelry: barbell', 'Ювелирная: гантель', '珠宝标签：哑铃形'],

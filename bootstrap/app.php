@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->web(append: [SetLocale::class]);
+        $middleware->web(append: [SetLocale::class, \App\Http\Middleware\HighlightStockWord::class]);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
         // Telegram authenticates with its secret header, not a CSRF token.

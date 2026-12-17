@@ -49,7 +49,8 @@ return [
     ],
 
     'subscription' => [
-        'trial_months' => 1,
+        // Free period for paid categories: starts when the seller's first batch in a paid category is approved, once.
+        'trial_months' => 3,
         'period_months' => 1,
         'price' => 500000,
         'currency' => 'UZS',

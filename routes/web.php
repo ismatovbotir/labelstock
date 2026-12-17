@@ -26,6 +26,9 @@ Route::middleware(App\Http\Middleware\UrlLocale::class)->group($storefront);
 Route::prefix('{locale}')->where(['locale' => implode('|', App\Support\Locales::prefixed())])
     ->name('l.')->middleware(App\Http\Middleware\UrlLocale::class)->group($storefront);
 
+// A banner click (counted, then redirected; robots.txt keeps crawlers out).
+Route::get('/b/{banner}', App\Http\Controllers\Storefront\BannerController::class)->middleware('throttle:120,1')->name('banner.go');
+
 Route::get('/robots.txt', [App\Http\Controllers\SeoController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [App\Http\Controllers\SeoController::class, 'sitemap'])->name('sitemap');
 
@@ -92,6 +95,7 @@ Route::prefix('admin')->name('admin.')->middleware([EnsureAdminPanelUser::class,
         Route::get('/telegram', Admin\Super\TelegramBot::class)->name('telegram');
         Route::get('/gallery', Admin\Super\Gallery::class)->name('gallery');
         Route::get('/news', Admin\Super\NewsManager::class)->name('news');
+        Route::get('/banners', Admin\Super\Banners::class)->name('banners');
     });
 
     // Seller (stock owner). Company is open to a new seller login before its company exists (it creates it there).

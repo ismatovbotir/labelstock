@@ -40,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Livewire updates keep the page's URL language (/ru/c/labels stays Russian).
         \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\UrlLocale::class]);
+        // "Stock" in bold orange inside Livewire components too (their updates skip the page middleware).
+        \Livewire\on('render', fn () => fn (string $html) => \App\Support\StockWord::highlight($html));
 
         // Super admin: categories, attributes, label shapes, moderation, sellers.
         Gate::define('manage-catalog', fn (User $user): bool => $user->isSuperAdmin());

@@ -73,6 +73,10 @@ final class ListingService
             'active_until' => $listing->hasLifetime() ? now()->addMonths($this->lifetimeMonths()) : null,
             'reminded_at' => null,
         ])->save();
+        // The first published batch in a paid category starts the seller's free period.
+        if ($listing->category?->requiresSubscription()) {
+            $listing->seller?->startTrial();
+        }
         // A new item goes live with its first approved batch.
         if ($listing->item && ! $listing->item->isApproved()) {
             app(ItemCatalog::class)->approve($listing->item);

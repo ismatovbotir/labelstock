@@ -42,7 +42,7 @@
 <div class="tcard">
   <div class="tcard-head">
     <div><h2>{{ __('Sellers') }}</h2>
-      <p>{{ __('Labels are free to list. Other categories: first month free, then :price so\'m per month; unpaid sellers keep those listings, but buyers can\'t see them.', ['price' => $price]) }}</p></div>
+      <p>{{ __('Labels are free to list. Other categories: 3 months free from the seller\'s first approved listing there, then :price so\'m per month; unpaid sellers keep those listings, but buyers can\'t see them.', ['price' => $price]) }}</p></div>
   </div>
   @if ($notice) <div class="pad"><div class="flash">{{ $notice }}</div></div> @endif
   <table class="adm">
@@ -59,11 +59,11 @@
           @if ($s->vat_payer !== null)<div class="mono" style="font-size:11px;color:var(--muted)">{{ $s->vat_payer ? __('VAT payer') : __('Not a VAT payer') }}</div>@endif
           @if ($s->verified_at)<div class="mono" style="font-size:10.5px;color:var(--faint)" title="{{ $s->verification_note }}">{{ $s->verified_at->translatedFormat('j M Y') }}@if ($s->verifier) · {{ $s->verifier->name }}@endif</div>@endif</td>
         <td>
-          <span @class(['st', 'st-sold' => $state === 'trial', 'st-approved' => $state === 'active', 'st-expired' => $state === 'expired'])>
-            {{ ['trial' => __('Free trial'), 'active' => __('Paid'), 'expired' => __('Unpaid')][$state] }}
+          <span @class(['st', 'st-draft' => $state === 'not_started', 'st-sold' => $state === 'trial', 'st-approved' => $state === 'active', 'st-expired' => $state === 'expired'])>
+            {{ ['not_started' => __('Free period not started'), 'trial' => __('Free trial'), 'active' => __('Paid'), 'expired' => __('Unpaid')][$state] }}
           </span>
           <div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px">
-            {{ $state === 'expired' ? __('ended') : __('until') }} {{ $s->paid_until?->translatedFormat('j M Y') ?? '—' }}
+            @if ($state === 'not_started'){{ __('no paid-category listing yet') }}@else{{ $state === 'expired' ? __('ended') : __('until') }} {{ $s->paid_until?->translatedFormat('j M Y') ?? '—' }}@endif
             @if ($s->payments->isNotEmpty()) · {{ trans_choice(':count payment|:count payments', $s->payments->count()) }} @endif
           </div>
         </td>

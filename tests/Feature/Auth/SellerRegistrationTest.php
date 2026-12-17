@@ -99,7 +99,8 @@ class SellerRegistrationTest extends TestCase
         $this->assertNull($seller->verified_by);
         $this->assertSame('hippo.uz', $seller->verification_note);
         $this->assertSame('+998931112233', $seller->mobile_phone);
-        $this->assertNotNull($seller->paid_until); // trial started
+        $this->assertNull($seller->paid_until); // free period starts with the first approved paid-category batch
+        $this->assertSame('not_started', $seller->subscriptionState());
         $this->assertTrue($seller->hasCompleteProfile());
 
         $this->actingAs($user->fresh())->get('/admin')->assertOk();

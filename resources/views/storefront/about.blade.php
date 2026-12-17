@@ -26,7 +26,7 @@
       <h2>{{ __('For sellers') }}</h2>
       <ul class="ticks">
         <li>{{ __('Producers, dealers and companies that use labels all sell here: if you have rolls you no longer need, you can list them.') }}</li>
-        <li>{{ __('Listing labels is free. Ribbons, printers, terminals, scanners and accessories: one month free, then a monthly subscription.') }}</li>
+        <li>{{ __('Listing labels is free. Ribbons, printers, terminals, scanners and accessories: 3 months free from the first approved listing, then a monthly subscription.') }}</li>
         <li>{{ __('You fill in structured specs instead of writing descriptions; the listing name is built for you.') }}</li>
         <li>{{ __('Quote requests arrive in Telegram, and the bot reminds you to follow them up.') }}</li>
       </ul>

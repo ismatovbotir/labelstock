@@ -101,7 +101,8 @@ class TelegramBotAdminTest extends AdminTestCase
     public function test_announcement_goes_to_the_chosen_audience(): void
     {
         Notification::fake();
-        $this->seller->forceFill(['telegram_chat_id' => '1'])->save();                    // paid (trial)
+        $this->seller->forceFill(['telegram_chat_id' => '1'])->save();
+        $this->seller->seller->startTrial();                                                // paid (free period)
         $lapsed = User::factory()->forSeller(Seller::factory()->create())->create();
         $lapsed->seller->forceFill(['paid_until' => now()->subDay()])->save();
         $lapsed->forceFill(['telegram_chat_id' => '2'])->save();                           // unpaid

@@ -44,6 +44,13 @@ final class Seo
                         'query-input' => 'required name=search_term_string',
                     ],
                 ],
+                [
+                    '@context' => 'https://schema.org', '@type' => 'FAQPage',
+                    'mainEntity' => array_map(fn ($f) => [
+                        '@type' => 'Question', 'name' => $f['q'],
+                        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+                    ], HomeFaq::items()),
+                ],
             ],
         );
     }

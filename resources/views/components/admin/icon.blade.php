@@ -10,6 +10,7 @@ $paths = [
     'money' => '<path d="M12 2v20M17 6.5c-1-1.5-3-2-5-2s-4.5.8-4.5 3 2.2 2.8 4.5 3.3 5 1 5 3.4-2.4 3.3-5 3.3-4.4-.7-5.4-2.2"/>',
     'plus' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
     'send' => '<path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/>',
+    'banner' => '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h7M6 13.5h4"/><circle cx="17" cy="12" r="2"/>',
     'news' => '<path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 12.5h7M7 16h4"/>',
     'list' => '<path d="M4 6h16M4 12h16M4 18h16"/>',
     'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',

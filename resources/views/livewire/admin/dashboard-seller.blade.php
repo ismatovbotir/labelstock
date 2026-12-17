@@ -7,7 +7,9 @@
   @endif
   <div class="sub-banner {{ $state }}">
     <span>
-      @if ($state === 'trial')
+      @if ($state === 'not_started')
+        {!! __('Labels and thermal paper are free. Other categories: <b>:months free months</b> start when your first listing there is approved, then :price so\'m per month.', ['months' => (int) config('labelstock.subscription.trial_months'), 'price' => e($price)]) !!}
+      @elseif ($state === 'trial')
         {!! __('Free trial until <b>:date</b>. After that: :price so\'m per month.', ['date' => e($until), 'price' => e($price)]) !!}
       @elseif ($state === 'active')
         {!! __('Subscription paid until <b>:date</b>.', ['date' => e($until)]) !!}
@@ -15,7 +17,7 @@
         {!! __('<b>Subscription ended :date.</b> Your listings in paid categories are hidden from buyers until you pay :price so\'m. Labels stay visible: listing them is free.', ['date' => e($until), 'price' => e($price)]) !!}
       @endif
     </span>
-    @if ($state !== 'active') <span class="mono" style="font-size:12px">{{ __('To pay, contact the LabelStock admin.') }}</span> @endif
+    @if (! in_array($state, ['active', 'not_started'], true)) <span class="mono" style="font-size:12px">{{ __('To pay, contact the LabelStock admin.') }}</span> @endif
   </div>
 
   <div class="kpis">

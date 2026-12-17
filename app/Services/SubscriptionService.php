@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Seller subscriptions: one free month on sign-up, then 500 000 UZS a month.
+ * Seller subscriptions for paid categories: 3 free months from the first approved batch there, then 500 000 UZS a month.
  * Payments are recorded by the super admin (bank transfer / invoice) for now.
  */
 final class SubscriptionService

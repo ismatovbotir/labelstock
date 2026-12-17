@@ -93,7 +93,7 @@ class LabelLayoutTest extends AdminTestCase
     public function test_default_library_has_basic_and_jewelry_shapes(): void
     {
         $this->assertSame(
-            ['square', 'round', 'oval', 'rectangle', 'jewelry-barbell', 'jewelry-rounded-barbell-dogbone', 'jewelry-butterfly', 'jewelry-rat-tail-horizontal', 'jewelry-rat-tail-vertical', 'jewelry-hang-tag-with-hole'],
+            ['square', 'round', 'oval', 'rectangle', 'rounded-rectangle', 'jewelry-barbell', 'jewelry-rounded-barbell-dogbone', 'jewelry-butterfly', 'jewelry-rat-tail-horizontal', 'jewelry-rat-tail-vertical', 'jewelry-hang-tag-with-hole'],
             LabelShape::orderBy('sort')->pluck('slug')->all(),
         );
         $this->assertSame('Ювелирная: бабочка', LabelShape::where('slug', 'jewelry-butterfly')->first()->t('name', 'ru'));

@@ -25,7 +25,9 @@ class DemoSeeder extends Seeder
         $other = Seller::create(['name' => 'Samarkand Label Co', 'slug' => 'samarkand-label', 'email' => 'info@samlabel.test', 'phone' => '+998 91 000 00 00', 'city' => 'Samarkand', 'status' => 'pending']);
         $other->forceFill(['address' => 'Registon 5, Samarkand', 'about' => 'Reseller of labels and ribbons in Samarkand region.', 'profile_completed_at' => now()])->save();
 
-        // Demo: one seller on the free trial, one whose subscription has lapsed (listings hidden from buyers).
+        // Demo: one seller in its free period (as if its first paid-category batch was approved), one whose period has
+        // lapsed (paid-category listings hidden from buyers).
+        $seller->startTrial();
         $other->forceFill(['trial_ends_at' => now()->subDays(33), 'paid_until' => now()->subDays(3)])->save();
 
         foreach ([[$seller, 'Seller Demo', 'seller@labelstock.test'], [$other, 'Other Seller', 'other@labelstock.test']] as [$company, $name, $email]) {

@@ -45,7 +45,6 @@ class Seller extends Model
         ];
     }
 
-    /** Every new seller starts with the free trial; new unverified sellers are announced to the super admins. */
     /** By its public id (ulid), or by its old slug for links made before ulids. */
     public static function findForShop(?string $key): ?self
     {
@@ -70,11 +69,7 @@ class Seller extends Model
         static::creating(function (Seller $seller): void {
             // Permanent public id for links (the web app /tg/shop/{ulid}); the name and slug may change.
             $seller->ulid ??= strtolower((string) \Illuminate\Support\Str::ulid());
-            if ($seller->paid_until === null) {
-                $end = now()->addMonths((int) config('labelstock.subscription.trial_months'));
-                $seller->trial_ends_at = $end;
-                $seller->paid_until = $end;
-            }
+            // No free period yet: it starts with the first approved batch in a paid category (startTrial).
         });
     }
 
@@ -103,6 +98,20 @@ class Seller extends Model
         return $this->paid_until !== null && $this->paid_until->isFuture();
     }
 
+    /**
+     * Start the free period (3 months) when the seller's first batch in a paid category is published. Only once, and
+     * not for a seller who already has a paid period. Returns whether it started now.
+     */
+    public function startTrial(): bool
+    {
+        if ($this->trial_ends_at !== null || $this->paid_until !== null) {
+            return false;
+        }
+        $end = now()->addMonths((int) config('labelstock.subscription.trial_months'));
+
+        return $this->forceFill(['trial_ends_at' => $end, 'paid_until' => $end])->save();
+    }
+
     public function isOnTrial(): bool
     {
         return $this->hasActiveSubscription()
@@ -110,10 +119,11 @@ class Seller extends Model
             && $this->paid_until->equalTo($this->trial_ends_at);
     }
 
-    /** trial | active | expired */
+    /** not_started (free period not used yet) | trial | active | expired */
     public function subscriptionState(): string
     {
         return match (true) {
+            $this->paid_until === null && $this->trial_ends_at === null => 'not_started',
             ! $this->hasActiveSubscription() => 'expired',
             $this->isOnTrial() => 'trial',
             default => 'active',

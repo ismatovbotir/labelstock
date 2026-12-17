@@ -23,6 +23,7 @@ class SeoController extends Controller
             'Disallow: /locale',
             'Disallow: /login',
             'Disallow: /offer/',
+            'Disallow: /b/',
             'Disallow: /forgot-password',
             'Disallow: /reset-password',
             'Disallow: /logout',

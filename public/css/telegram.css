@@ -115,3 +115,6 @@ body.tg [x-cloak] { display: none !important; }
 .spec-table .swatch, .tg-specs .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); vertical-align: -2px; margin-right: 6px; }
 .tg-related { margin-top: 18px; } .tg-related h2 { font-size: 15px; margin: 0 0 8px; }
 .tg-thumb .paper-roll { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); }
+
+/* "Stock" (App\Support\StockWord, styled in app.css): on orange buttons it keeps the text colour. */
+.tg-tabs button.on .stk, .tg-empty button .stk, .tg-show .stk, .tg-pages button .stk, .tg-pills button.on .stk { color: inherit; }

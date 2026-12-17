@@ -56,6 +56,10 @@ class Catalog extends Component
     #[Url(except: false)]
     public bool $stock = false;
 
+    /** One company's listings (its permanent ulid): where a seller banner leads. */
+    #[Url(except: '')]
+    public string $company = '';
+
     public const SORTS = ['new', 'price_asc', 'price_desc', 'qty_desc'];
 
     public function mount(?Category $category = null): void
@@ -92,9 +96,15 @@ class Catalog extends Component
         $this->resetPage();
     }
 
+    public function clearCompany(): void
+    {
+        $this->company = '';
+        $this->resetPage();
+    }
+
     public function clearAll(): void
     {
-        $this->reset(['f', 'r', 'sub', 'stock', 'q']);
+        $this->reset(['f', 'r', 'sub', 'stock', 'q', 'company']);
         $this->resetPage();
     }
 
@@ -131,6 +141,9 @@ class Catalog extends Component
     {
         $query = Listing::query()->visibleOnStorefront();
         $this->scope($query);
+        if ($this->company !== '') {
+            $query->whereHas('seller', fn (Builder $s) => $s->where('ulid', strtolower($this->company)));
+        }
 
         if ($this->category) {
             $ids = $this->category->children->pluck('id')->push($this->category->id);
@@ -256,6 +269,9 @@ class Catalog extends Component
     private function chips(array $facets): array
     {
         $chips = [];
+        if ($this->company !== '' && ($seller = \App\Models\Seller::where('ulid', strtolower($this->company))->first())) {
+            $chips[] = ['label' => __('Seller'), 'value' => $seller->name, 'action' => 'clearCompany'];
+        }
         foreach ($facets as $g) {
             if ($g['kind'] === 'options') {
                 foreach ($g['options']->where('on', true) as $o) {
@@ -364,7 +380,7 @@ class Catalog extends Component
             'subcategories' => $this->subcategories(),
             'presenter' => $presenter,
             'title' => $this->title(),
-            'filtered' => $this->f || $this->r || $this->sub !== '' || $this->stock || trim($this->q) !== '',
+            'filtered' => $this->f || $this->r || $this->sub !== '' || $this->stock || trim($this->q) !== '' || $this->company !== '',
         ];
     }
 

@@ -14,24 +14,48 @@ use Livewire\Livewire;
 
 class SubscriptionTest extends AdminTestCase
 {
-    public function test_new_sellers_get_one_free_month(): void
+    public function test_free_three_months_start_with_the_first_approved_batch_in_a_paid_category(): void
     {
         Carbon::setTestNow('2026-12-13 10:00:00');
-        $seller = Seller::factory()->create();
+        $user = \App\Models\User::factory()->forSeller(Seller::factory()->create())->create();
+        $seller = $user->seller;
+        $this->assertNull($seller->paid_until);
+        $this->assertSame('not_started', $seller->subscriptionState());
 
-        $this->assertSame('2027-01-13', $seller->paid_until->toDateString());
+        $service = app(\App\Services\ListingService::class);
+        // A free category (labels) doesn't start it.
+        $label = $service->save($seller, ['category_id' => $this->labels->id, 'quantity' => 5, 'unit' => 'rolls', 'price' => 1000], $this->labelValues());
+        $service->approve($label);
+        $this->assertSame('not_started', $seller->fresh()->subscriptionState());
+
+        // The first approved printer does: 3 months from that day.
+        Carbon::setTestNow('2027-02-01 09:00:00');
+        $printers = \App\Models\Category::where('slug', 'printers')->with('attributes.options')->first();
+        $attr = fn (string $code) => $printers->attributes->firstWhere('code', $code);
+        $printer = $service->save($seller, ['category_id' => $printers->id, 'quantity' => 1, 'unit' => 'pcs', 'price' => 9000000],
+            [$attr('brand')->id => $attr('brand')->options[0]->id, $attr('model')->id => 'ZD421', $attr('condition')->id => $attr('condition')->options[0]->id]);
+        $service->approve($printer);
+        $seller->refresh();
+        $this->assertSame('2027-05-01', $seller->paid_until->toDateString());
         $this->assertSame('trial', $seller->subscriptionState());
+        $this->assertTrue(Listing::visibleOnStorefront()->whereKey($printer->id)->exists());
+
+        // Only once: a later approval doesn't restart it.
+        Carbon::setTestNow('2027-03-01 09:00:00');
+        $service->approve($printer->fresh());
+        $this->assertSame('2027-05-01', $seller->fresh()->paid_until->toDateString());
     }
 
     public function test_payment_extends_from_current_end_and_records_amount(): void
     {
         Carbon::setTestNow('2026-12-13 10:00:00');
-        $seller = Seller::factory()->create(); // trial until 2027-01-13
+        $seller = Seller::factory()->create();
+        $seller->startTrial(); // free until 2027-03-13
 
         Livewire::actingAs($this->super)->test(Sellers::class)->call('recordPayment', $seller->id);
 
         $seller->refresh();
-        $this->assertSame('2027-02-13', $seller->paid_until->toDateString());
+        $this->assertSame('2027-04-13', $seller->paid_until->toDateString());
         $this->assertSame('active', $seller->subscriptionState());
         $this->assertSame(500000, $seller->payments()->sole()->amount);
         $this->assertSame($this->super->id, $seller->payments()->sole()->recorded_by);

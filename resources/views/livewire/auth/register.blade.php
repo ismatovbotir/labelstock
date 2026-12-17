@@ -1,7 +1,7 @@
 <main class="container auth-page">
   <div class="auth-intro">
     <h1>{{ __('Sell on LabelStock') }}</h1>
-    <p>{{ __('Printed too many, stocked too many or bought a size you no longer use? List your surplus labels for free and reach buyers across Uzbekistan. Other categories: first month free.') }}</p>
+    <p>{{ __('Printed too many, stocked too many or bought a size you no longer use? List your surplus labels for free and reach buyers across Uzbekistan. Other categories: 3 months free.') }}</p>
     <ol class="auth-steps">
       <li>{{ __('Create an account, then add your company by its INN.') }}</li>
       <li>{{ __('The LabelStock admin checks your company and VAT status, usually within one working day.') }}</li>
