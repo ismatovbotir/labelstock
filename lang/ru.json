@@ -1194,7 +1194,6 @@
     "Only sizes and specs that are in stock right now. A click opens the filtered catalog.": "Только размеры и параметры, которые сейчас есть в наличии. Нажмите — откроется каталог с фильтром.",
     "Edit banner": "Редактировать баннер",
     "New banner": "Новый баннер",
-    "Shown on the home page under the label strip. Write in Uzbek, then fill the other languages.": "Показывается на главной под лентой этикеток. Пишите на узбекском, затем заполните другие языки.",
     "Promo": "Промо",
     "Free text and a button: offers, news, events": "Свободный текст и кнопка: предложения, новости, события",
     "Brand": "Бренд",
@@ -1216,7 +1215,6 @@
     "Picture for phones": "Картинка для телефонов",
     "Link": "Ссылка",
     "or": "или",
-    "Empty: the catalog filtered by this brand.": "Пусто: каталог с фильтром по этому бренду.",
     "Empty: this company’s listings.": "Пусто: объявления этой компании.",
     "Empty: the banner is not clickable.": "Пусто: баннер не кликабелен.",
     "Starts": "Начало",
@@ -1225,9 +1223,7 @@
     "Empty: no end": "Пусто: без окончания",
     "Show on the site": "Показывать на сайте",
     "Preview": "Предпросмотр",
-    "Beside another banner": "Рядом с другим баннером",
     "Banners": "Баннеры",
-    "Home page banners: one fills the width, two or three stand side by side, more scroll sideways.": "Баннеры главной: один занимает всю ширину, два-три стоят рядом, больше — прокручиваются вбок.",
     "On the site": "На сайте",
     "Ended": "Завершён",
     "views": "показов",
@@ -1244,5 +1240,8 @@
     "Banner title": "Заголовок баннера",
     "Featured": "Рекомендуем",
     "Brands come from the producer and brand parameters of each category. Upload the brand logo below.": "Бренды берутся из параметров «производитель» и «бренд» каждой категории. Загрузите логотип бренда ниже.",
-    "A producer or brand: opens its category filtered by it": "Производитель или бренд: открывает категорию с фильтром по нему"
+    "A slide of the home page hero, after the main slide. Write in Uzbek, then fill the other languages.": "Слайд в верхнем слайдере главной, после основного. Пишите на узбекском, затем заполните другие языки.",
+    "Home page hero slides: the main slide comes first, then these in this order; they change every 7 seconds.": "Слайды верхней части главной: сначала основной слайд, затем эти по порядку; меняются каждые 7 секунд.",
+    "A producer or brand: opens all its products in every category": "Производитель или бренд: открывает все его товары во всех категориях",
+    "Empty: every product of this brand, all categories.": "Пусто: все товары этого бренда во всех категориях."
 }

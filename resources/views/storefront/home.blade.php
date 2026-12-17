@@ -1,6 +1,14 @@
 <x-layouts.storefront :seo="\App\Support\Seo::home()">
-{{-- 1 · Hero: the promise + search on the left, a spec finder built from real stock on the right. --}}
+{{-- 1 · Hero slides: slide 1 = the promise + search and the spec finder; then the super admin's banners (brands, sellers,
+     promos), as big as the hero. Fades every 7 s, pauses on hover/focus, still with reduced motion; without JS only slide 1. --}}
+@php $slides = 1 + $banners->count(); @endphp
 <section class="hx">
+  <div class="hx-slides" @if ($slides > 1) role="region" aria-roledescription="carousel" aria-label="{{ __('Featured') }}"
+    x-data="{ i: 0, n: {{ $slides }}, paused: false,
+      go(k) { this.i = (k + this.n) % this.n },
+      init() { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; setInterval(() => { if (! this.paused && ! document.hidden) this.go(this.i + 1) }, 7000) } }"
+    x-on:mouseenter="paused = true" x-on:mouseleave="paused = false" x-on:focusin="paused = true" x-on:focusout="paused = false" @endif>
+  <div class="hx-slide on" @if ($slides > 1) x-bind:class="{ on: i === 0 }" x-bind:inert="i !== 0" aria-roledescription="slide" aria-label="1 / {{ $slides }}" @endif>
   <div class="container hx-grid">
     <div class="hx-copy">
       <div class="eyebrow">{{ __('Surplus · overstock · end of run') }}</div>
@@ -45,6 +53,25 @@
       <p class="finder-note">{{ __('Only sizes and specs that are in stock right now. A click opens the filtered catalog.') }}</p>
     </div>
   </div>
+  </div>
+  @foreach ($banners as $n => $banner)
+    @php $pal = $banner->palette(); @endphp
+    <div class="hx-slide hx-bnr" inert x-bind:class="{ on: i === {{ $n + 1 }} }" x-bind:inert="i !== {{ $n + 1 }}"
+      style="--bn-bg: {{ $pal['bg'] }}; --bn-fg: {{ $pal['fg'] }}; --bn-ac: {{ $pal['accent'] }};"
+      aria-roledescription="slide" aria-label="{{ $n + 2 }} / {{ $slides }}">
+      <div class="container"><x-banner :banner="$banner" hero /></div>
+    </div>
+  @endforeach
+  @if ($slides > 1)
+    <div class="hx-nav">
+      <button type="button" class="hx-arrow" x-on:click="go(i - 1)" aria-label="{{ __('Previous') }}">‹</button>
+      @for ($k = 0; $k < $slides; $k++)
+        <button type="button" class="hx-dot" x-bind:class="{ on: i === {{ $k }} }" x-on:click="go({{ $k }})" aria-label="{{ $k + 1 }} / {{ $slides }}"></button>
+      @endfor
+      <button type="button" class="hx-arrow" x-on:click="go(i + 1)" aria-label="{{ __('Next') }}">›</button>
+    </div>
+  @endif
+  </div>
 
   {{-- 2 · The signature: a roll unwinding a strip of labels, each one a batch that was just listed. --}}
   @if ($heroRows->isNotEmpty())
@@ -85,17 +112,6 @@
     </div>
   @endif
 </section>
-
-{{-- Banners from the super admin (promo, brand, seller): 1 → full width, 2–3 side by side, more scroll sideways. --}}
-@if ($banners->isNotEmpty())
-  <section class="banners" aria-label="{{ __('Featured') }}">
-    <div class="container banner-row" data-count="{{ min($banners->count(), 4) }}">
-      @foreach ($banners as $banner)
-        <x-banner :banner="$banner" />
-      @endforeach
-    </div>
-  </section>
-@endif
 
 {{-- 3 · Categories --}}
 <section class="section">

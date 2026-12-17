@@ -173,4 +173,34 @@ class CatalogTest extends AdminTestCase
             $page->assertDontSee($secret);
         }
     }
+
+    public function test_brand_filter_finds_every_product_of_the_brand_in_every_category(): void
+    {
+        $this->seller->seller->startTrial(); // printers and ribbons are paid categories
+        $service = app(ListingService::class);
+        $make = function (string $slug, string $brandCode, string $brand, string $suffix) use ($service) {
+            $category = Category::where('slug', $slug)->with('attributes.options')->firstOrFail();
+            $values = [];
+            foreach ($category->fieldAttributes() as $a) {
+                if ($a->code === $brandCode) {
+                    $values[$a->id] = $a->options->firstOrFail(fn ($o) => $o->value === $brand)->id;
+                } elseif ($a->is_required) {
+                    $values[$a->id] = match ($a->type->value) {
+                        'select' => $a->options[0]->id, 'multiselect' => [$a->options[0]->id], 'number' => 1, default => 'X1',
+                    };
+                }
+            }
+            $listing = $service->save($this->seller->seller, ['category_id' => $category->id, 'name_suffix' => $suffix, 'quantity' => 2, 'unit' => 'pcs', 'price' => 1000], $values);
+            $service->approve($listing);
+
+            return $listing;
+        };
+        $make('printers', 'brand', 'Zebra', 'ZebraPrinterX');
+        $make('ribbons', 'ribbon_brand', 'Zebra', 'ZebraRibbonX');
+        $make('printers', 'brand', 'TSC', 'TscPrinterX');
+
+        Livewire::withQueryParams(['brand' => 'zebra'])->test(Catalog::class)
+            ->assertSee('ZebraPrinterX')->assertSee('ZebraRibbonX')->assertDontSee('TscPrinterX')
+            ->call('clearBrand')->assertSee('TscPrinterX');
+    }
 }

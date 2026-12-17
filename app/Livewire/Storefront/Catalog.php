@@ -56,6 +56,10 @@ class Catalog extends Component
     #[Url(except: false)]
     public bool $stock = false;
 
+    /** One brand across every category (printers, terminals, scanners, ribbons, accessories, producers): a brand banner. */
+    #[Url(except: '')]
+    public string $brand = '';
+
     /** One company's listings (its permanent ulid): where a seller banner leads. */
     #[Url(except: '')]
     public string $company = '';
@@ -102,9 +106,15 @@ class Catalog extends Component
         $this->resetPage();
     }
 
+    public function clearBrand(): void
+    {
+        $this->brand = '';
+        $this->resetPage();
+    }
+
     public function clearAll(): void
     {
-        $this->reset(['f', 'r', 'sub', 'stock', 'q', 'company']);
+        $this->reset(['f', 'r', 'sub', 'stock', 'q', 'company', 'brand']);
         $this->resetPage();
     }
 
@@ -143,6 +153,12 @@ class Catalog extends Component
         $this->scope($query);
         if ($this->company !== '') {
             $query->whereHas('seller', fn (Builder $s) => $s->where('ulid', strtolower($this->company)));
+        }
+        if (trim($this->brand) !== '') {
+            $name = mb_strtolower(trim($this->brand));
+            $query->whereHas('values', fn (Builder $v) => $v
+                ->whereHas('attribute', fn (Builder $a) => $a->whereIn('code', \App\Models\Banner::BRAND_CODES))
+                ->whereHas('option', fn (Builder $o) => $o->whereRaw('lower(value) = ?', [$name])));
         }
 
         if ($this->category) {
@@ -272,6 +288,9 @@ class Catalog extends Component
         if ($this->company !== '' && ($seller = \App\Models\Seller::where('ulid', strtolower($this->company))->first())) {
             $chips[] = ['label' => __('Seller'), 'value' => $seller->name, 'action' => 'clearCompany'];
         }
+        if (trim($this->brand) !== '') {
+            $chips[] = ['label' => __('Brand'), 'value' => trim($this->brand), 'action' => 'clearBrand'];
+        }
         foreach ($facets as $g) {
             if ($g['kind'] === 'options') {
                 foreach ($g['options']->where('on', true) as $o) {
@@ -380,7 +399,7 @@ class Catalog extends Component
             'subcategories' => $this->subcategories(),
             'presenter' => $presenter,
             'title' => $this->title(),
-            'filtered' => $this->f || $this->r || $this->sub !== '' || $this->stock || trim($this->q) !== '' || $this->company !== '',
+            'filtered' => $this->f || $this->r || $this->sub !== '' || $this->stock || trim($this->q) !== '' || $this->company !== '' || trim($this->brand) !== '',
         ];
     }
 

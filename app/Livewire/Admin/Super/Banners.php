@@ -100,6 +100,10 @@ class Banners extends Component
             'starts_at' => (string) $b->starts_at?->format('Y-m-d\TH:i'), 'ends_at' => (string) $b->ends_at?->format('Y-m-d\TH:i'),
         ]);
         [$this->bg_color, $this->fg_color, $this->accent_color] = array_values($b->palette());
+        // The picker lists each brand name once: point at that entry.
+        if ($b->brand && ($same = $this->brandOptions()->first(fn (AttributeOption $o) => mb_strtolower((string) $o->value) === mb_strtolower((string) $b->brand->value)))) {
+            $this->brand_option_id = $same->id;
+        }
         $this->title = $b->translationsOf('title');
         $this->text = $b->translationsOf('text');
         $this->button = $b->translationsOf('button');
@@ -307,8 +311,10 @@ class Banners extends Component
             'previewImage' => $tmp($this->image),
             'previewMobile' => $tmp($this->imageMobile),
             'sellers' => Seller::verified()->orderBy('name')->get(['id', 'name', 'city']),
+            // One entry per brand name (Zebra is a printer, terminal, scanner, ribbon and accessory brand): the banner
+            // opens every product of that name anyway.
             'brands' => $this->editing && $this->kind === 'brand'
-                ? $this->brandOptions()->groupBy(fn (AttributeOption $o) => $o->attribute->t('name').' · '.$o->attribute->category?->t('name'))
+                ? $this->brandOptions()->unique(fn (AttributeOption $o) => mb_strtolower((string) $o->value))->sortBy(fn (AttributeOption $o) => mb_strtolower((string) $o->value))->values()
                 : collect(),
             'locales' => config('labelstock.locales'),
             'themes' => Banner::THEMES,

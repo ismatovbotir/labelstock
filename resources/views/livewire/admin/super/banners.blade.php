@@ -5,11 +5,11 @@
     <div class="bn-editor">
       <form class="tcard" wire:submit="save">
         <div class="tcard-head"><div><h2>{{ $editingId ? __('Edit banner') : __('New banner') }}</h2>
-          <p>{{ __('Shown on the home page under the label strip. Write in Uzbek, then fill the other languages.') }}</p></div></div>
+          <p>{{ __('A slide of the home page hero, after the main slide. Write in Uzbek, then fill the other languages.') }}</p></div></div>
         <div class="pad form-grid">
           <div class="field full"><span>{{ __('Type') }} <em>*</em></span>
             <div class="bn-choice">
-              @foreach (['promo' => [__('Promo'), __('Free text and a button: offers, news, events')], 'brand' => [__('Brand'), __('A producer or brand: opens its category filtered by it')], 'seller' => [__('Seller'), __('A verified company: opens its listings')]] as $value => [$label, $hint])
+              @foreach (['promo' => [__('Promo'), __('Free text and a button: offers, news, events')], 'brand' => [__('Brand'), __('A producer or brand: opens all its products in every category')], 'seller' => [__('Seller'), __('A verified company: opens its listings')]] as $value => [$label, $hint])
                 <label @class(['on' => $kind === $value])><input type="radio" wire:model.live="kind" value="{{ $value }}"><b>{{ $label }}</b><small>{{ $hint }}</small></label>
               @endforeach
             </div></div>
@@ -26,11 +26,7 @@
             <label class="field full"><span>{{ __('Brand') }} <em>*</em></span>
               <select class="select" wire:model.live="brand_option_id">
                 <option value="">—</option>
-                @foreach ($brands as $group => $options)
-                  <optgroup label="{{ $group }}">
-                    @foreach ($options as $o)<option value="{{ $o->id }}">{{ $o->t('value') }}</option>@endforeach
-                  </optgroup>
-                @endforeach
+                @foreach ($brands as $o)<option value="{{ $o->id }}">{{ $o->t('value') }}</option>@endforeach
               </select>
               <small class="hint">{{ __('Brands come from the producer and brand parameters of each category. Upload the brand logo below.') }}</small>
               @error('brand_option_id') <span class="err">{{ $message }}</span> @enderror</label>
@@ -72,7 +68,7 @@
           <x-admin.translate-button :notice="$translateNotice" />
 
           <div class="field full"><span>
-            @if ($design === 'image') {{ __('Picture for computers') }} <em>*</em> <small class="hint">1200 × 400 px (3 : 1)</small>
+            @if ($design === 'image') {{ __('Picture for computers') }} <em>*</em> <small class="hint">1600 × 560 px</small>
             @elseif ($kind === 'promo') {{ __('Picture (optional)') }}
             @else {{ __('Logo (optional)') }} @endif</span>
             <div class="bn-upload">
@@ -97,7 +93,7 @@
           <label class="field full"><span>{{ __('Link') }}</span>
             <input class="input mono" wire:model="url" placeholder="https://… {{ __('or') }} /c/labels">
             <small class="hint">
-              @if ($kind === 'brand') {{ __('Empty: the catalog filtered by this brand.') }}
+              @if ($kind === 'brand') {{ __('Empty: every product of this brand, all categories.') }}
               @elseif ($kind === 'seller') {{ __('Empty: this company’s listings.') }}
               @else {{ __('Empty: the banner is not clickable.') }} @endif
             </small>
@@ -117,19 +113,16 @@
 
       <aside class="bn-preview">
         <div class="bn-preview-head">{{ __('Preview') }}</div>
-        <div class="bn-stage">
-          <div class="banner-row" data-count="1"><x-banner :banner="$preview" preview :image="$previewImage" :mobile="$previewMobile" /></div>
-        </div>
-        <div class="bn-preview-head">{{ __('Beside another banner') }}</div>
-        <div class="bn-stage bn-stage-half">
-          <div class="banner-row" data-count="half"><x-banner :banner="$preview" preview :image="$previewImage" :mobile="$previewMobile" /></div>
+        @php $pal = $preview->palette(); @endphp
+        <div class="bn-stage bn-stage-hero hx-bnr" style="--bn-bg: {{ $pal['bg'] }}; --bn-fg: {{ $pal['fg'] }}; --bn-ac: {{ $pal['accent'] }};">
+          <x-banner :banner="$preview" preview hero :image="$previewImage" :mobile="$previewMobile" />
         </div>
       </aside>
     </div>
   @else
     <div class="tcard">
       <div class="tcard-head"><div><h2>{{ __('Banners') }}</h2>
-        <p>{{ __('Home page banners: one fills the width, two or three stand side by side, more scroll sideways.') }}</p></div>
+        <p>{{ __('Home page hero slides: the main slide comes first, then these in this order; they change every 7 seconds.') }}</p></div>
         <div class="bn-new">
           <button class="btn btn-primary btn-sm" type="button" wire:click="create('promo')">+ {{ __('Promo') }}</button>
           <button class="btn btn-ghost btn-sm" type="button" wire:click="create('brand')">+ {{ __('Brand') }}</button>

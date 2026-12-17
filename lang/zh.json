@@ -1194,7 +1194,6 @@
     "Only sizes and specs that are in stock right now. A click opens the filtered catalog.": "仅显示目前有现货的尺寸和规格。点击即可打开筛选后的目录。",
     "Edit banner": "编辑横幅",
     "New banner": "新横幅",
-    "Shown on the home page under the label strip. Write in Uzbek, then fill the other languages.": "显示在首页标签带下方。先用乌兹别克语填写，再补全其他语言。",
     "Promo": "推广",
     "Free text and a button: offers, news, events": "自由文本和按钮：优惠、新闻、活动",
     "Brand": "品牌",
@@ -1216,7 +1215,6 @@
     "Picture for phones": "手机端图片",
     "Link": "链接",
     "or": "或",
-    "Empty: the catalog filtered by this brand.": "留空：按该品牌筛选的目录。",
     "Empty: this company’s listings.": "留空：该公司的商品。",
     "Empty: the banner is not clickable.": "留空：横幅不可点击。",
     "Starts": "开始",
@@ -1225,9 +1223,7 @@
     "Empty: no end": "留空：不结束",
     "Show on the site": "在网站上显示",
     "Preview": "预览",
-    "Beside another banner": "与其他横幅并排",
     "Banners": "横幅",
-    "Home page banners: one fills the width, two or three stand side by side, more scroll sideways.": "首页横幅：一个占满宽度，两三个并排，更多则横向滚动。",
     "On the site": "已上线",
     "Ended": "已结束",
     "views": "次展示",
@@ -1244,5 +1240,8 @@
     "Banner title": "横幅标题",
     "Featured": "精选",
     "Brands come from the producer and brand parameters of each category. Upload the brand logo below.": "品牌来自各分类的生产商和品牌参数。请在下方上传品牌标志。",
-    "A producer or brand: opens its category filtered by it": "生产商或品牌：打开按该品牌筛选的分类"
+    "A slide of the home page hero, after the main slide. Write in Uzbek, then fill the other languages.": "首页顶部轮播中的一张幻灯片，排在主幻灯片之后。先用乌兹别克语填写，再补全其他语言。",
+    "Home page hero slides: the main slide comes first, then these in this order; they change every 7 seconds.": "首页顶部幻灯片：先是主幻灯片，然后按此顺序显示这些；每 7 秒切换一次。",
+    "A producer or brand: opens all its products in every category": "生产商或品牌：打开其在所有分类中的全部产品",
+    "Empty: every product of this brand, all categories.": "留空：该品牌在所有分类中的全部产品。"
 }

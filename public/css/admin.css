@@ -689,3 +689,8 @@ table.merge-table td:nth-child(3), table.merge-table th:nth-child(3), table.merg
 .bn-state.scheduled { background: #fdf1d8; color: #8a5a00; }
 .bn-state.ended, .bn-state.off { background: #f1efe9; color: var(--muted); }
 .bn-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.bn-stage-hero { padding: 16px; border: 0; background: var(--bn-bg); color: var(--bn-fg); }
+.bn-stage-hero .bnr-hero .bnr-title { font-size: 34px; }
+.bn-stage-hero .bnr-hero .bnr-copy { padding: 22px 10px 22px 22px; }
+.bn-stage-hero .bnr-hero .bnr-logo, .bn-stage-hero .bnr-hero .bnr-roll { max-width: 150px; }
+.bn-stage-hero .bnr-hero .bnr-mono { font-size: 60px; }

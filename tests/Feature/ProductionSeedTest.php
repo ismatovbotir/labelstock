@@ -38,13 +38,12 @@ class ProductionSeedTest extends TestCase
         $item = Item::where('values->size', '58x40')->get()->first(fn (Item $i) => $i->t('name', 'en') === 'Label 58×40 mm · Direct thermal');
         $this->assertNotNull($item);
 
-        // Starting home banners: the promo, then Zebra and Godex printers.
+        // Hero slides after the built-in first one: Zebra, then Godex, each opening every product of the brand.
         $banners = \App\Models\Banner::orderBy('sort')->get();
-        $this->assertSame(['promo', 'brand', 'brand'], $banners->pluck('kind')->all());
-        $this->assertSame(['Zebra', 'Godex'], $banners->where('kind', 'brand')->map(fn ($b) => $b->brand->value)->values()->all());
-        $this->assertStringContainsString('/c/printers?', $banners[1]->target());
+        $this->assertSame(['Zebra', 'Godex'], $banners->map(fn ($b) => $b->brand->value)->all());
+        $this->assertStringEndsWith('/catalog?brand=Zebra', $banners[0]->target());
         $this->seed(\Database\Seeders\BannersSeeder::class);
-        $this->assertSame(3, \App\Models\Banner::count());
+        $this->assertSame(2, \App\Models\Banner::count());
 
         // Again: nothing is duplicated.
         $this->seed(StandardItemsSeeder::class);

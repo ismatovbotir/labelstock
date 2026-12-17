@@ -66,7 +66,7 @@ class BannersTest extends AdminTestCase
             ->set('brand_option_id', $option->id)->assertSet('title.uz', $option->value)
             ->call('save')->assertHasNoErrors();
         $brand = Banner::sole();
-        $this->assertStringContainsString('/c/ribbons?'.http_build_query(['f' => ['ribbon_brand' => [$option->id]]]), $brand->target());
+        $this->assertStringEndsWith('/catalog?brand='.urlencode($option->value), $brand->target());
 
         $company = $this->seller->seller;
         Livewire::test(Banners::class)->call('create', 'seller')

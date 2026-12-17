@@ -1194,7 +1194,6 @@
     "Only sizes and specs that are in stock right now. A click opens the filtered catalog.": "Faqat hozir Stockda bor o'lcham va parametrlar. Bosilsa, filtrlangan katalog ochiladi.",
     "Edit banner": "Bannerni tahrirlash",
     "New banner": "Yangi banner",
-    "Shown on the home page under the label strip. Write in Uzbek, then fill the other languages.": "Bosh sahifada etiketka lentasi ostida ko'rinadi. O'zbekcha yozing, so'ng boshqa tillarni to'ldiring.",
     "Promo": "Aksiya",
     "Free text and a button: offers, news, events": "Erkin matn va tugma: takliflar, yangiliklar, tadbirlar",
     "Brand": "Brend",
@@ -1216,7 +1215,6 @@
     "Picture for phones": "Telefon uchun rasm",
     "Link": "Havola",
     "or": "yoki",
-    "Empty: the catalog filtered by this brand.": "Bo'sh bo'lsa: shu brend bo'yicha filtrlangan katalog.",
     "Empty: this company’s listings.": "Bo'sh bo'lsa: shu kompaniyaning e'lonlari.",
     "Empty: the banner is not clickable.": "Bo'sh bo'lsa: bannerni bosib bo'lmaydi.",
     "Starts": "Boshlanishi",
@@ -1225,9 +1223,7 @@
     "Empty: no end": "Bo'sh bo'lsa: muddatsiz",
     "Show on the site": "Saytda ko'rsatish",
     "Preview": "Oldindan ko'rish",
-    "Beside another banner": "Boshqa banner yonida",
     "Banners": "Bannerlar",
-    "Home page banners: one fills the width, two or three stand side by side, more scroll sideways.": "Bosh sahifa bannerlari: bittasi butun kenglikni egallaydi, ikki-uchtasi yonma-yon turadi, ko'prog'i yon tomonga suriladi.",
     "On the site": "Saytda",
     "Ended": "Tugagan",
     "views": "ko'rish",
@@ -1244,5 +1240,8 @@
     "Banner title": "Banner sarlavhasi",
     "Featured": "Tavsiya etiladi",
     "Brands come from the producer and brand parameters of each category. Upload the brand logo below.": "Brendlar har bir kategoriyaning ishlab chiqaruvchi va brend parametrlaridan olinadi. Brend logotipini quyida yuklang.",
-    "A producer or brand: opens its category filtered by it": "Ishlab chiqaruvchi yoki brend: kategoriya shu brend bo'yicha filtrlanib ochiladi"
+    "A slide of the home page hero, after the main slide. Write in Uzbek, then fill the other languages.": "Bosh sahifa yuqori slayderidagi slayd, asosiy slayddan keyin. O'zbekcha yozing, so'ng boshqa tillarni to'ldiring.",
+    "Home page hero slides: the main slide comes first, then these in this order; they change every 7 seconds.": "Bosh sahifa yuqori slaydlari: avval asosiy slayd, keyin bular shu tartibda; har 7 soniyada almashadi.",
+    "A producer or brand: opens all its products in every category": "Ishlab chiqaruvchi yoki brend: uning barcha kategoriyalardagi mahsulotlari ochiladi",
+    "Empty: every product of this brand, all categories.": "Bo'sh bo'lsa: shu brendning barcha kategoriyalardagi mahsulotlari."
 }

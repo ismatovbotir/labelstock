@@ -319,3 +319,50 @@ a.bnr:hover .bnr-btn i { transform: translateX(3px); }
   .banner-row > * { scroll-snap-align: start; }
 }
 @media (prefers-reduced-motion: reduce) { .bnr, .bnr-btn i { transition: none; } }
+
+/* Hero slides (2026-12-17): slide 1 = promise + spec finder, then the super admin's banners at hero size. All slides share one
+   grid cell (the tallest sets the height) and fade; the belt stays below. */
+.hx-slides { position: relative; display: grid; }
+.hx-slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+.hx-slide.on { opacity: 1; visibility: visible; transition: opacity .6s ease; z-index: 1; }
+.hx-bnr { display: flex; align-items: stretch; background: var(--bn-bg); color: var(--bn-fg); }
+.hx-bnr > .container { display: flex; width: 100%; padding-top: 22px; padding-bottom: 46px; }
+.bnr-hero { flex: 1; min-height: 100%; background: transparent; box-shadow: none; border-radius: 0; }
+a.bnr-hero:hover { transform: none; box-shadow: none; }
+.bnr-hero::before { inset: 0; border-radius: 14px; }
+.bnr-hero .bnr-copy { justify-content: center; gap: 12px; padding: 28px 12px 28px 26px; }
+.bnr-hero .bnr-kick { font-size: 12px; }
+.bnr-hero .bnr-title { font-size: 38px; line-height: 1; letter-spacing: -.03em; }
+.bnr-hero .bnr-text { font-size: 16px; max-width: 46ch; }
+.bnr-hero .bnr-btn { margin-top: 10px; padding: 12px 20px; font-size: 15px; }
+.bnr-hero .bnr-media { width: 40%; max-width: 360px; padding: 20px 26px 20px 0; }
+.bnr-hero .bnr-logo { max-width: 240px; border-radius: 20px; padding: 22px; }
+.bnr-hero .bnr-mono { font-size: 92px; }
+.bnr-hero .bnr-roll { max-width: 240px; }
+.bnr-hero.bnr-image { display: flex; align-items: center; background: none; }
+.bnr-hero.bnr-image picture, .bnr-hero.bnr-image img { width: 100%; height: 100%; }
+.bnr-hero.bnr-image img { aspect-ratio: auto; max-height: 520px; object-fit: cover; border-radius: 14px; }
+.hx-nav { position: absolute; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border-radius: 99px; background: rgba(255,255,255,.86); box-shadow: 0 4px 14px -6px rgba(0,0,0,.35); backdrop-filter: blur(6px); }
+.hx-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 99px; background: var(--line-strong); cursor: pointer; transition: width .25s, background .25s; }
+.hx-dot.on { width: 26px; background: var(--accent); }
+.hx-arrow { width: 26px; height: 26px; border: 0; border-radius: 50%; background: none; font-size: 20px; line-height: 1; color: var(--ink); cursor: pointer; }
+.hx-arrow:hover { background: var(--paper); }
+.hx-slides:has(.hx-nav) .hx-slide:first-child .hx-grid { padding-bottom: 52px; }
+@media (max-width: 760px) {
+  .hx-bnr > .container { padding-top: 14px; padding-bottom: 50px; }
+  .bnr-hero { flex-direction: column-reverse; justify-content: center; }
+  .bnr-hero .bnr-media { flex: none; width: 100%; max-width: none; padding: 22px 22px 0; place-items: start; }
+  .bnr-hero .bnr-logo, .bnr-hero .bnr-roll { width: 104px; height: 104px; max-width: none; aspect-ratio: auto; }
+  .bnr-hero .bnr-logo.bnr-pic { width: 100%; height: auto; }
+  .bnr-hero .bnr-mono { font-size: 46px; }
+  .bnr-hero .bnr-copy { flex: none; padding: 16px 22px 26px; }
+  .bnr-hero .bnr-title { font-size: 34px; }
+  .bnr-hero .bnr-text { font-size: 16px; }
+}
+@media (min-width: 981px) {
+  .bnr-hero .bnr-title { font-size: 56px; }
+  .bnr-hero .bnr-copy { padding: 40px 20px 40px 48px; }
+  .hx-bnr > .container { padding-top: 30px; padding-bottom: 52px; }
+}
+@media (prefers-reduced-motion: reduce) { .hx-slide, .hx-slide.on, .hx-dot { transition: none; } }

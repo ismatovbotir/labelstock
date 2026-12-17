@@ -100,8 +100,9 @@ class Banner extends Model
         if (filled($this->url)) {
             return $this->url;
         }
-        if ($this->kind === 'brand' && ($option = $this->brand) && ($category = $option->attribute?->category)) {
-            return lroute('catalog.category', $category).'?'.http_build_query(['f' => [$option->attribute->code => [$option->id]]]);
+        if ($this->kind === 'brand' && ($name = trim((string) $this->brand?->value)) !== '') {
+            // Every product of the brand, whatever the category (Zebra: printers, terminals, scanners, ribbons…).
+            return lroute('catalog').'?'.http_build_query(['brand' => $name]);
         }
         if ($this->kind === 'seller' && $this->seller?->ulid) {
             return lroute('catalog').'?'.http_build_query(['company' => $this->seller->ulid]);
