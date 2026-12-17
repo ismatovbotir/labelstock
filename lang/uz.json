@@ -1106,5 +1106,7 @@
     "This item still has batches: merge it into another item instead.": "Bu mahsulotda hali partiyalar bor: uni boshqa mahsulotga birlashtiring.",
     "Item deleted.": "Mahsulot o'chirildi.",
     "Tick at least two items and pick the one to keep.": "Kamida ikkita mahsulotni belgilang va qoldiriladiganini tanlang.",
-    ":items items merged into “:name”, :batches batches moved.": ":items ta mahsulot «:name» ga birlashtirildi, :batches ta partiya ko'chirildi."
+    ":items items merged into “:name”, :batches batches moved.": ":items ta mahsulot «:name» ga birlashtirildi, :batches ta partiya ko'chirildi.",
+    "Admin Telegram ids from .env (TELEGRAM_ADMIN_IDS), get every admin alert:": "Adminlarning .env dagi Telegram ID lari (TELEGRAM_ADMIN_IDS), barcha admin xabarlarini oladi:",
+    "none set": "kiritilmagan"
 }

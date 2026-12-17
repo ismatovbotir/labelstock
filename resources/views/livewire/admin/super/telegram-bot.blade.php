@@ -94,6 +94,10 @@
   {{-- Linked users --}}
   <div class="tcard">
     <div class="tcard-head"><div><h2>{{ __('Connected users') }}</h2><p>{{ trans_choice(':count login gets messages from the bot.|:count logins get messages from the bot.', $linked->count(), ['count' => $linked->count()]) }}</p></div></div>
+    @php $envAdmins = \App\Services\AdminAlerts::envIds(); @endphp
+    <div class="pad" style="padding-bottom:0"><div class="muted" style="font-size:13px">🛡 {{ __('Admin Telegram ids from .env (TELEGRAM_ADMIN_IDS), get every admin alert:') }}
+      @forelse ($envAdmins as $id)<code>{{ $id }}</code>@if (! $loop->last), @endif @empty <b>{{ __('none set') }}</b>@endforelse
+    </div></div>
     @if ($linked->isEmpty())
       <div class="empty">{{ __('Nobody has connected Telegram yet.') }}</div>
     @else

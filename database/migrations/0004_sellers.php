@@ -57,8 +57,8 @@ return new class extends Migration
             $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->unsignedBigInteger('amount');
             $table->string('currency', 3);
-            $table->timestamp('period_start');
-            $table->timestamp('period_end');
+            $table->dateTime('period_start');
+            $table->dateTime('period_end');
             $table->string('note')->nullable();
             $table->timestamps();
         });

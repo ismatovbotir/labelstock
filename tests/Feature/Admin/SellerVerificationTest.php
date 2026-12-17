@@ -106,4 +106,18 @@ class SellerVerificationTest extends AdminTestCase
         $this->assertStringContainsString('&lt;Evil&gt; Co', $text);
         $this->assertStringNotContainsString('<Evil>', $text);
     }
+
+    public function test_admin_alerts_also_go_to_the_telegram_ids_in_env_once_each(): void
+    {
+        Notification::fake();
+        $this->super->forceFill(['telegram_chat_id' => '111'])->save();
+        config(['services.telegram.admin_ids' => ['111', '222', 'junk']]);
+
+        Seller::factory()->create(['status' => 'pending']);
+
+        Notification::assertSentTo($this->super, AdminAlert::class);
+        // 222 from .env gets it; 111 is the linked admin (not twice); junk is ignored.
+        Notification::assertSentOnDemand(AdminAlert::class, fn ($n, $channels, $notifiable) => $notifiable->routes['telegram'] === '222');
+        Notification::assertSentOnDemandTimes(AdminAlert::class, 1);
+    }
 }

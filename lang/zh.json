@@ -1106,5 +1106,7 @@
     "This item still has batches: merge it into another item instead.": "此商品仍有批次：请将其合并到另一个商品。",
     "Item deleted.": "商品已删除。",
     "Tick at least two items and pick the one to keep.": "至少勾选两个商品并选择要保留的一个。",
-    ":items items merged into “:name”, :batches batches moved.": "已将 :items 个商品合并到「:name」，移动了 :batches 个批次。"
+    ":items items merged into “:name”, :batches batches moved.": "已将 :items 个商品合并到「:name」，移动了 :batches 个批次。",
+    "Admin Telegram ids from .env (TELEGRAM_ADMIN_IDS), get every admin alert:": ".env 中的管理员 Telegram ID（TELEGRAM_ADMIN_IDS），接收所有管理员提醒：",
+    "none set": "未设置"
 }

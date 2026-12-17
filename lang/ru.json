@@ -1106,5 +1106,7 @@
     "This item still has batches: merge it into another item instead.": "У этой позиции ещё есть партии: объедините её с другой позицией.",
     "Item deleted.": "Позиция удалена.",
     "Tick at least two items and pick the one to keep.": "Отметьте минимум две позиции и выберите, какую оставить.",
-    ":items items merged into “:name”, :batches batches moved.": "Позиций объединено в «:name»: :items, перенесено партий: :batches."
+    ":items items merged into “:name”, :batches batches moved.": "Позиций объединено в «:name»: :items, перенесено партий: :batches.",
+    "Admin Telegram ids from .env (TELEGRAM_ADMIN_IDS), get every admin alert:": "Telegram ID админов из .env (TELEGRAM_ADMIN_IDS), получают все уведомления для админов:",
+    "none set": "не заданы"
 }
