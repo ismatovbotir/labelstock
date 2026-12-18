@@ -63,15 +63,17 @@ final class LabelDrawing
         // The row is divided into the columns: each label = (width − gaps) ÷ columns.
         $w = round(($width - ($across - 1) * $gap) / $across, 2);
         $h = ($shape?->hasSingleSize() ?? false) ? $w : (is_numeric($value['h'] ?? null) && $value['h'] > 0 ? (float) $value['h'] : $w);
-        $linerWidth = $width + 2 * self::LINER_MARGIN;
+        $linerless = str_contains(mb_strtolower((string) $option('liner')?->t('value', 'en')), 'linerless');
+        $linerWidth = $linerless ? $width : $width + 2 * self::LINER_MARGIN; // linerless: the web is the labels
 
         $caption = ($round ? 'Ø'.self::fmt($width) : self::fmt($width).'×'.self::fmt($h)).' mm · '
             .__(':count across', ['count' => $across]).' · '
             .($across > 1 ? __('each :size mm', ['size' => $round ? 'Ø'.self::fmt($w) : self::fmt($w).'×'.self::fmt($h)]).' · ' : '')
             .($gap > 0 ? __('gap :gap mm', ['gap' => self::fmt($gap)]) : __('No gap'))
-            .' · '.__('liner ≈ :width mm', ['width' => self::fmt($linerWidth)]);
+            .' · '.($linerless ? __('Linerless') : __('liner ≈ :width mm', ['width' => self::fmt($linerWidth)]));
 
-        $liner = self::linerColor($option('liner_color'));
+        // A linerless label is drawn without a liner (the layout component reads 'none').
+        $liner = $linerless ? ['fill' => 'none', 'stroke' => 'none', 'clear' => false, 'none' => true] : self::linerColor($option('liner_color'));
         $codeAttr = $fields->firstWhere('code', 'label_color_code');
         $face = self::faceColor($option('label_color'), $codeAttr ? ($values[$codeAttr->id] ?? null) : null);
 
@@ -80,7 +82,7 @@ final class LabelDrawing
             $num('labels_per_roll'),
             $h, $across, $linerWidth,
             self::winding($option('winding')),
-            $liner,
+            $linerless ? null : $liner,
         );
         if ($roll) {
             // Plastic cores are black; cardboard ones keep the cardboard colour.

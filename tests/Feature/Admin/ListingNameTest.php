@@ -39,7 +39,7 @@ class ListingNameTest extends AdminTestCase
         $this->assertSame('etiketka-58x40-mm-termo-direct-thermal-3in-76-mm-a', $first->slug);
         $this->assertSame('Label 58×40 mm · Direct thermal · 3″ (76 mm) · A', $first->t('name', 'en'));
         $this->assertSame($first->slug.'-2', $second->slug);
-        $this->assertCount(7, $first->values);
+        $this->assertCount(8, $first->values);
     }
 
     public function test_form_says_whether_the_name_is_unique(): void

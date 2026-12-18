@@ -2,6 +2,7 @@
 @php
   $layout = $listing->images->isEmpty() ? $presenter->layout($listing) : null;
   $paper = $listing->images->isEmpty() && ! $layout ? $presenter->paper($listing) : null;
+  $ribbon = $listing->images->isEmpty() && ! $layout && ! $paper ? $presenter->ribbon($listing) : null;
   $specs = $presenter->cardSpecs($listing);
   $url = lroute('listings.show', $listing->slug);
   $initials = mb_strtoupper(collect(preg_split('/\s+/', trim($listing->seller->name)))->map(fn ($p) => mb_substr($p, 0, 1))->take(2)->implode(''));
@@ -23,7 +24,9 @@
         <x-admin.label-layout :shape="$layout['shape']" :w="$layout['w']" :h="$layout['h']" :across="$layout['across']" :gap="$layout['gap']" :liner-color="$layout['liner']" :face="$layout['face'] ?? null" :dims="false" />
       </div>
     @elseif ($paper)
-      <div class="thumb-drawing"><x-admin.paper-roll :paper="$paper" :dims="false" /></div>
+      <div class="thumb-drawing"><x-admin.paper-roll :paper="$paper" dims="compact" /></div>
+    @elseif ($ribbon)
+      <div class="thumb-drawing"><x-admin.ribbon-3d :ribbon="$ribbon" /></div>
     @else
       <div class="roll"></div>
     @endif

@@ -40,7 +40,7 @@
               <div class="mono" style="font-size:11px;color:var(--muted);margin-top:3px">{{ $q->created_at->format('d.m.Y H:i') }} · {{ strtoupper($q->locale) }} · {{ $q->sourceLabel() }}</div>
             </td>
             <td style="min-width:220px">{{ $q->listing?->t('name') }}</td>
-            <td class="num">{{ number_format($q->quantity) }} {{ __($q->listing?->unit ?? '') }}</td>
+            <td class="num">{{ $q->amountText() }}</td>
             <td><span @class(['badge', 'badge-warn' => $q->status->value === 'new', 'badge-info' => $q->status->value === 'in_progress', 'badge-ok' => $q->status->value === 'agreed', 'badge-line' => $q->status->value === 'cancelled'])>{{ $q->status->icon() }} {{ $q->status->label() }}</span>
               @if ($q->status->isOpen() && $q->followed_up_at)<div class="mono" style="font-size:10.5px;color:#b0451a;margin-top:4px">{{ __('Asked for an update :date', ['date' => $q->followed_up_at->format('d.m')]) }}</div>@endif</td>
             <td><div class="acts">
@@ -56,4 +56,22 @@
     @endif
   </div>
 
+  {{-- Feedback from box labels: buyers scan the QR code on a box and write to the seller. --}}
+  <div class="tcard">
+    <div class="tcard-head"><div><h2>💬 {{ __('Feedback from box labels') }}</h2>
+      <p>{{ __('Buyers who scan the QR code on your box labels can leave feedback and their mobile number. Only you see it.') }}</p></div></div>
+    @forelse ($feedback as $f)
+      <div class="pad fb-row" wire:key="fb-{{ $f->id }}">
+        <div class="fb-top">
+          <b>{{ $f->listing?->t('name') }}</b>
+          <span class="mono">№ {{ $f->listing ? \App\Support\BoxLabels::batchNumber($f->listing) : '—' }}@if ($f->box) · {{ __('Box') }} {{ $f->box }}@endif · {{ $f->created_at->format('d.m.Y H:i') }}</span>
+        </div>
+        @if ($f->stars())<div class="fb-stars-ro" aria-label="{{ $f->rating }} / 5">{{ $f->stars() }}</div>@endif
+        <p>{{ $f->message }}</p>
+        <a class="mono" href="tel:{{ preg_replace('/[^0-9+]/', '', $f->phone) }}">📞 {{ $f->phone }}</a>
+      </div>
+    @empty
+      <div class="pad"><span class="hint">{{ __('No feedback yet. Print box labels for your batches: each one has a QR code.') }}</span></div>
+    @endforelse
+  </div>
 </div>

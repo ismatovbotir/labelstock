@@ -33,4 +33,17 @@
       <div class="layout-stage layout-empty">{{ __('Enter the width to see the roll.') }}</div>
     @endif
   </div>
+@elseif ($this->fields->contains('code', 'ribbon_type'))
+  {{-- Ribbons: the roll in its colour, ribbon and core widths, core notches. --}}
+  <div class="full">
+    @if ($rp = $this->ribbonPreview)
+      <div class="drawings">
+        <div><div class="layout-stage paper-stage"><x-admin.ribbon-3d :ribbon="$rp" /></div></div>
+        <div><div class="layout-stage paper-stage"><x-admin.ribbon-roll :ribbon="$rp" /></div></div>
+      </div>
+      <div class="layout-caption">{{ $rp['caption'] }}</div>
+    @else
+      <div class="layout-stage layout-empty">{{ __('Enter the width to see the roll.') }}</div>
+    @endif
+  </div>
 @endif

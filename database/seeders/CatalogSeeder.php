@@ -21,7 +21,7 @@ class CatalogSeeder extends Seeder
         $this->shapes();
 
         $condition = [['Yangi', 'New', 'Новый', '全新'], ['Qayta tiklangan', 'Refurbished', 'Восстановленный', '翻新'], ['Ishlatilgan', 'Used', 'Б/у', '二手']];
-        $scanEngine = ['1D', '2D'];
+        $scanEngine = ['2D', '2D AI'];                    // 1D dropped 2026-12-18
 
         $catalog = [
             [['Etiketkalar', 'Labels', 'Этикетки', '标签'], ['Etiketka', 'Label', 'Этикетка', '标签'], true, [
@@ -57,6 +57,7 @@ class CatalogSeeder extends Seeder
                 [['Podlojka', 'Liner', 'Подложка', '底纸'], 'liner', AttributeType::Select, null, false, null, [
                     ['Glassin', 'Glassine', 'Глассин', '格拉辛'], 'PET', ['Kraft', 'Kraft', 'Крафт', '牛皮纸'],
                     ['CCK (bo\'rlangan kraft)', 'CCK (clay-coated kraft)', 'CCK (мелованный крафт)', 'CCK（涂布牛皮纸）'],
+                    ['Podlojkasiz (linerless)', 'Linerless', 'Без подложки (linerless)', '无底纸'],
                 ]],
                 [['Podlojka rangi', 'Liner color', 'Цвет подложки', '底纸颜色'], 'liner_color', AttributeType::Select, null, false, null, [
                     ['Oq', 'White', 'Белый', '白色'], ['Sariq', 'Yellow', 'Жёлтый', '黄色'], ['Ko\'k', 'Blue', 'Синий', '蓝色'],
@@ -107,6 +108,7 @@ class CatalogSeeder extends Seeder
             [['Ribbonlar', 'Ribbons', 'Риббоны', '碳带'], ['Ribbon', 'Ribbon', 'Риббон', '碳带'], false, [
                 [['Turi', 'Type', 'Тип', '类型'], 'ribbon_type', AttributeType::Select, null, true, 1, [
                     ['Mum (wax)', 'Wax', 'Воск (wax)', '蜡基'], ['Mum-smola (wax/resin)', 'Wax/Resin', 'Воск-смола (wax/resin)', '混合基'], ['Smola (resin)', 'Resin', 'Смола (resin)', '树脂基'],
+                    ['Kiyim yorlig\'i uchun (wash care)', 'Wash care', 'Для текстильных бирок (wash care)', '水洗标专用'],
                 ]],
                 [['Kenglik', 'Width', 'Ширина', '宽度'], 'width', AttributeType::Number, 'mm', true, 2, []],
                 [['Uzunlik', 'Length', 'Длина', '长度'], 'length', AttributeType::Number, 'm', true, 3, []],
@@ -116,9 +118,13 @@ class CatalogSeeder extends Seeder
             [['Printerlar', 'Printers', 'Принтеры', '打印机'], ['Printer', 'Printer', 'Принтер', '打印机'], false, [
                 [['Brend', 'Brand', 'Бренд', '品牌'], 'brand', AttributeType::Select, null, true, 1, ['Zebra', 'TSC', 'Godex', 'Honeywell', 'Xprinter']],
                 [['Model', 'Model', 'Модель', '型号'], 'model', AttributeType::Text, null, true, 2, []],
-                [['Ruxsat', 'Resolution', 'Разрешение', '分辨率'], 'dpi', AttributeType::Select, null, false, 3, ['203 dpi', '300 dpi', '600 dpi']],
+                [['Ruxsat', 'Resolution', 'Разрешение', '分辨率'], 'dpi', AttributeType::Select, null, false, 3, [
+                    // 180 dpi: Epson-type receipt printers; 203: most label and POS printers (default) (2026-12-18).
+                    '180 dpi', '203 dpi', '300 dpi', '400 dpi', '600 dpi', '1200 dpi', ['Boshqa', 'Other', 'Другой', '其他'],
+                ]],
                 [['Bosma usuli', 'Print method', 'Способ печати', '打印方式'], 'print_method', AttributeType::Select, null, false, null, [
                     ['Termo', 'Direct thermal', 'Прямая термопечать', '热敏'], ['Termotransfer', 'Thermal transfer', 'Термотрансфер', '热转印'],
+                    ['Boshqa', 'Other', 'Другой', '其他'],         // the seller types it (inkjet, laser…)
                 ]],
                 [['Holati', 'Condition', 'Состояние', '成色'], 'condition', AttributeType::Select, null, true, null, $condition],
             ]],
@@ -260,11 +266,15 @@ class CatalogSeeder extends Seeder
         ];
         if ($category === 'thermal-paper') {
             $rows = [...$rows,
-                [['Chetki kesik (notch)', 'Side notch', 'Боковая вырубка (насечка)', '侧边缺口'], 'notch', AttributeType::Select, null, false, null, [
+                // Where the notch is: one edge, both edges or the middle of the paper (2026-12-18: center added).
+                [['Kesik (notch)', 'Notch', 'Вырубка (насечка)', '缺口'], 'notch', AttributeType::Select, null, false, null, [
                     ['Bir tomonda', 'One side', 'С одной стороны', '单侧'], ['Ikki tomonda', 'Both sides', 'С двух сторон', '双侧'],
+                    ['Markazda', 'Center', 'По центру', '中间'],
                 ]],
                 $mm(['Kesik qadami', 'Notch step', 'Шаг вырубки', '缺口间距'], 'notch_pitch', true),
+                // Height: along the paper; width: across it (how deep a side notch goes, how wide a center one is).
                 $mm(['Kesik balandligi', 'Notch height', 'Высота вырубки', '缺口高度'], 'notch_height'),
+                $mm(['Kesik eni', 'Notch width', 'Ширина вырубки', '缺口宽度'], 'notch_width'),
                 [['Teshik', 'Hole', 'Отверстие', '孔'], 'hole', AttributeType::Select, null, false, null, [
                     ['Dumaloq teshik', 'Round hole', 'Круглое отверстие', '圆孔'], ['Cho\'ziq teshik', 'Slot hole', 'Продолговатое отверстие', '长孔'],
                 ]],

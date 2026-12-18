@@ -14,3 +14,4 @@ Illuminate\Support\Facades\Schedule::command('leads:follow-up')->hourly()->witho
 Illuminate\Support\Facades\Schedule::command('telegram:catalog-cache')->dailyAt('04:30')->withoutOverlapping();
 // Shared hosting has no always-running worker: cron runs the queue every minute until it is empty (≤ 50 s).
 Illuminate\Support\Facades\Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping();
+Illuminate\Support\Facades\Schedule::command('storefront:warm-home')->everyMinute()->withoutOverlapping();

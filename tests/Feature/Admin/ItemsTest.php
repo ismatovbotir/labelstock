@@ -39,7 +39,7 @@ class ItemsTest extends AdminTestCase
         // Another seller, another core (a batch parameter): still the same item.
         $b = $this->batch($other, [$this->attr('core')->id => $this->attr('core')->options[0]->id] + $this->labelValues());
         // Another liner (an item parameter): another item.
-        $c = $this->batch($other, $this->labelValues() + [$this->attr('liner')->id => $this->attr('liner')->options[1]->id]);
+        $c = $this->batch($other, [$this->attr('liner')->id => $this->attr('liner')->options[1]->id] + $this->labelValues());
 
         $this->assertNotNull($a->item_id);
         $this->assertSame($a->item_id, $b->item_id);
@@ -64,7 +64,7 @@ class ItemsTest extends AdminTestCase
         // As a new form would send it: with the category's default values (white, permanent, glassine…).
         $defaults = $this->labels->fieldAttributes()->mapWithKeys(fn ($a) => [$a->id => \App\Support\FieldDefaults::for($a)])->filter(fn ($v) => $v !== null)->all();
         $theirs = $this->batch($other, $this->labelValues() + $defaults, 'approved');
-        $hidden = $this->batch($other, $this->labelValues() + [$this->attr('liner')->id => $this->attr('liner')->options[1]->id]); // pending, someone else's
+        $hidden = $this->batch($other, [$this->attr('liner')->id => $this->attr('liner')->options[1]->id] + $this->labelValues()); // pending, someone else's
 
         $size = $this->attr('size');
         $page = Livewire::actingAs($this->seller)->test(CategoryItems::class, ['category' => $this->labels])
@@ -145,7 +145,7 @@ class ItemsTest extends AdminTestCase
         $this->seller->seller->update(['status' => 'verified', 'verified_at' => now()]);
         $a = $this->batch($this->seller, $this->labelValues(), 'approved');
         $b = $this->batch($other, [$this->attr('core')->id => $this->attr('core')->options[0]->id] + $this->labelValues(), 'approved');
-        $single = $this->batch($other, $this->labelValues() + [$this->attr('liner')->id => $this->attr('liner')->options[1]->id], 'approved');
+        $single = $this->batch($other, [$this->attr('liner')->id => $this->attr('liner')->options[1]->id] + $this->labelValues(), 'approved');
 
         $page = Livewire::test(\App\Livewire\Storefront\Catalog::class, ['category' => $this->labels]);
         $entries = $page->viewData('listings');
@@ -162,7 +162,7 @@ class ItemsTest extends AdminTestCase
         $liner = $this->attr('liner');
         $keep = $this->batch($this->seller, $this->labelValues(), 'approved');
         // Same label typed with another liner by another seller: a duplicate item.
-        $dupe = $this->batch($other, $this->labelValues() + [$liner->id => $liner->options[1]->id]);
+        $dupe = $this->batch($other, [$liner->id => $liner->options[1]->id] + $this->labelValues());
         $this->assertNotSame($keep->item_id, $dupe->item_id);
         $dupeItem = $dupe->item_id;
 
@@ -179,11 +179,50 @@ class ItemsTest extends AdminTestCase
         $dupe->refresh()->load('values');
         $this->assertSame($keep->item_id, $dupe->item_id);
         $this->assertNull(Item::find($dupeItem));
-        // The kept item has no liner, so the moved batch's liner is cleared; regrouping keeps it there.
-        $this->assertArrayNotHasKey('liner', $keep->item->values);
-        $this->assertNull($dupe->values->firstWhere('attribute_id', $liner->id));
+        // The moved batch takes the kept item's liner; regrouping keeps it there.
+        $this->assertSame($liner->options[0]->id, $dupe->values->firstWhere('attribute_id', $liner->id)?->attribute_option_id);
         $this->assertSame($keep->item_id, app(\App\Services\ItemCatalog::class)->assign($dupe->load('category'), $dupe->formValues())->id);
         $this->assertSame('draft', $dupe->status->value); // its own status is kept
+    }
+
+    public function test_item_matches_mark_the_sellers_own_items(): void
+    {
+        $other = User::factory()->forSeller(Seller::factory()->create())->create();
+        // As a new form sends them: with the category's defaults (white liner colour…).
+        $defaults = $this->labels->fieldAttributes()->mapWithKeys(fn ($a) => [$a->id => \App\Support\FieldDefaults::for($a)])->filter(fn ($v) => $v !== null)->all();
+        $mine = $this->batch($this->seller, $this->labelValues() + $defaults, 'approved');
+        $theirs = $this->batch($other, [$this->attr('liner')->id => $this->attr('liner')->options[1]->id] + $this->labelValues() + $defaults, 'approved');
+
+        $size = $this->attr('size');
+        $matches = app(\App\Services\ItemCatalog::class)->matches($this->labels, [$size->id => ['w' => 58, 'h' => 40]], $this->seller->seller);
+        $this->assertTrue($matches->firstWhere('id', $mine->item_id)->owned);
+        $this->assertFalse($matches->firstWhere('id', $theirs->item_id)->owned);
+
+        // The form always has a liner, so each item shows on its own: mine under "Your items", theirs under the others.
+        Livewire::actingAs($this->seller)->test(CategoryItems::class, ['category' => $this->labels])
+            ->set("values.{$size->id}", ['w' => 58, 'h' => 40])
+            ->assertSeeHtmlInOrder(['class="ip-title"', 'wire:key="ipm-'.$mine->item_id.'"'])->assertDontSeeHtml('ip-scroll')
+            ->set("values.{$this->attr('liner')->id}", $this->attr('liner')->options[1]->id)
+            ->assertSeeHtmlInOrder(['ip-scroll', 'wire:key="ipm-'.$theirs->item_id.'"'])->assertDontSeeHtml('wire:key="ipm-'.$mine->item_id.'"');
+    }
+
+    public function test_a_linerless_label_has_no_liner_colour_and_is_drawn_without_a_liner(): void
+    {
+        $liner = $this->attr('liner');
+        $linerless = $liner->options->first(fn ($o) => $o->t('value', 'en') === 'Linerless');
+        $this->assertNotNull($linerless);
+        $this->assertTrue($liner->is_required); // no empty "—" choice: a label without a liner is "Linerless"
+        $color = $this->attr('liner_color');
+
+        $listing = $this->batch($this->seller, [$liner->id => $linerless->id, $color->id => $color->options[0]->id] + $this->labelValues());
+        $this->assertSame((string) $linerless->id, $listing->item->values['liner']);
+        $this->assertArrayNotHasKey('liner_color', $listing->item->values);
+        $this->assertNull($listing->values()->where('attribute_id', $color->id)->first());
+
+        $drawing = app(\App\Support\ListingPresenter::class)->layout($listing->load('category'));
+        $this->assertTrue($drawing['liner']['none']);
+        $this->assertSame(58.0, $drawing['linerWidth']);
+        $this->assertStringContainsString(__('Linerless'), $drawing['caption']);
     }
 
     public function test_only_an_item_without_batches_can_be_deleted(): void

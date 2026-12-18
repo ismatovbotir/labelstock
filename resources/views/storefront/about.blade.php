@@ -29,6 +29,8 @@
         <li>{{ __('Listing labels is free. Ribbons, printers, terminals, scanners and accessories: 3 months free from the first approved listing, then a monthly subscription.') }}</li>
         <li>{{ __('You fill in structured specs instead of writing descriptions; the listing name is built for you.') }}</li>
         <li>{{ __('Quote requests arrive in Telegram, and the bot reminds you to follow them up.') }}</li>
+        <li>{{ __('A verified company can connect its own Telegram bot and get its own wholesale shop with only its products.') }}</li>
+        <li>{{ __('Box labels: print a 58 × 40 mm label with the batch and box number and a QR code for every box in your Stock.') }}</li>
       </ul>
       <a class="btn btn-primary" href="{{ route('register') }}">{{ __('List your stock') }}</a>
     </section>

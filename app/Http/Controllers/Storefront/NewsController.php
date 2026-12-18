@@ -14,7 +14,7 @@ class NewsController extends Controller
     public function index(): View
     {
         $news = News::published()->latest('published_at')->paginate(12);
-        $seo = Seo::content(__('News'), __('LabelStock news: new categories, features and the surplus label market in Uzbekistan.'), lroute('news.index'));
+        $seo = Seo::content(__('News'), __('LabelStock news: new categories, features and the surplus label market in Uzbekistan.'), lroute('news.index'), page: 'news');
         if ($news->currentPage() > 1) {
             $seo['robots'] = 'noindex,follow';
         }

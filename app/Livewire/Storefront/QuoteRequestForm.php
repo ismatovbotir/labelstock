@@ -59,8 +59,14 @@ class QuoteRequestForm extends Component
         // The listing may have been hidden since the page loaded.
         $listing = Listing::visibleOnStorefront()->where('in_stock', true)->findOrFail($this->listingId);
 
+        // The buyer asks only in what the seller offers: rolls, boxes or the whole batch.
+        $unit = \App\Support\SellTerms::requestUnit($listing);
+        $max = \App\Support\SellTerms::requestMax($listing);
+        if ($unit === 'batch') {
+            $this->quantity = 1;
+        }
         $data = $this->validate([
-            'quantity' => ['required', 'integer', 'min:1', 'max:'.$listing->quantity],
+            'quantity' => ['required', 'integer', 'min:1', ...($max ? ['max:'.$max] : [])],
             'buyer_name' => ['required', 'string', 'max:100'],
             'buyer_company' => ['nullable', 'string', 'max:120'],
             'buyer_phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9\s\-()]{7,30}$/'],
@@ -84,6 +90,7 @@ class QuoteRequestForm extends Component
 
         [$source, $ref, $tgUser] = $this->source($listing);
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
+        $data['unit'] = $unit;
         if ($tgUser) {
             $data['buyer_telegram_id'] = (int) $tgUser['id'];
             $data['buyer_telegram_username'] = $tgUser['username'] ?? null;
@@ -122,8 +129,12 @@ class QuoteRequestForm extends Component
 
     public function render(): View
     {
+        $listing = Listing::with('values.attribute')->find($this->listingId);
+
         return view('livewire.storefront.quote-request-form', [
-            'listing' => Listing::select('id', 'unit')->find($this->listingId),
+            'listing' => $listing,
+            'unit' => \App\Support\SellTerms::requestUnit($listing),
+            'max' => \App\Support\SellTerms::requestMax($listing),
         ]);
     }
 }

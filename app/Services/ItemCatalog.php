@@ -68,11 +68,11 @@ final class ItemCatalog
 
     /**
      * Items whose values include every filled item value (for the seller's step 1). Approved items, plus the
-     * seller's own pending ones. Exact match first.
+     * seller's own pending ones. Exact match first. `owned` is true for items the seller has a batch on or created.
      *
      * @return Collection<int, Item>
      */
-    public function matches(Category $category, array $values, ?Seller $seller = null, int $limit = 8): Collection
+    public function matches(Category $category, array $values, ?Seller $seller = null, int $limit = 40): Collection
     {
         if (! $category->usesItems()) {
             return collect();
@@ -87,8 +87,11 @@ final class ItemCatalog
         }
 
         return $query->withCount(['batches as live_batches_count' => fn ($q) => $q->visibleOnStorefront()])
+            ->when($seller, fn ($q) => $q->withExists(['batches as has_own_batch' => fn ($b) => $b->where('seller_id', $seller->id)]))
             ->orderByRaw('case when `key` = ? then 0 else 1 end', [$key ?? ''])
-            ->orderByDesc('live_batches_count')->latest('id')->limit($limit)->get();
+            ->orderByDesc('live_batches_count')->latest('id')->limit($limit)->get()
+            ->each(fn (Item $i) => $i->setAttribute('owned', $seller !== null
+                && ((bool) $i->has_own_batch || $i->created_by_seller_id === $seller->id)));
     }
 
     /** Find the batch's item by its values, or create it (pending, reviewed with this batch). */

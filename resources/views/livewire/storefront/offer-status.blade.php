@@ -50,19 +50,40 @@
           @endif
         @endif
       </section>
+      @php $boxItems = \App\Http\Controllers\Storefront\OfferBoxLabelsController::listings($seller->id); @endphp
+      @if ($boxItems->isNotEmpty())
+        <section class="tcard pad">
+          <h3>🏷 {{ __('Box labels') }}</h3>
+          @include('livewire.storefront.partials.offer-box-labels', ['token' => $token, 'items' => $boxItems])
+        </section>
+      @endif
       <section class="tcard pad">
         <h3>{{ __('Buyers’ requests') }}</h3>
         @forelse ($quotes as $q)
           <div class="offer-quote">
             <b>{{ $q->buyer_name }}</b>@if ($q->buyer_company) · {{ $q->buyer_company }}@endif
             <a class="mono" href="tel:{{ $q->buyer_phone }}">{{ $q->buyer_phone }}</a>
-            <small>{{ $q->quantity }} {{ __($q->listing?->unit ?? 'pcs') }} · {{ $q->listing?->t('name') }} · {{ $q->created_at->format('d.m.Y') }}</small>
+            <small>{{ $q->amountText() }} · {{ $q->listing?->t('name') }} · {{ $q->created_at->format('d.m.Y') }}</small>
             @if ($q->message)<small>💬 {{ $q->message }}</small>@endif
           </div>
         @empty
           <p class="hint">{{ __('No requests yet. They appear here and in Telegram.') }}</p>
         @endforelse
       </section>
+      @php $feedback = \App\Models\BatchFeedback::where('seller_id', $seller->id)->with('listing')->latest()->limit(20)->get(); @endphp
+      @if ($feedback->isNotEmpty())
+        <section class="tcard pad">
+          <h3>💬 {{ __('Feedback from box labels') }}</h3>
+          @foreach ($feedback as $f)
+            <div class="offer-quote">
+              <b>{{ $f->stars() }} {{ $f->listing?->t('name') }}</b>
+              <small>№ {{ $f->listing ? \App\Support\BoxLabels::batchNumber($f->listing) : '—' }}@if ($f->box) · {{ __('Box') }} {{ $f->box }}@endif · {{ $f->created_at->format('d.m.Y') }}</small>
+              <span>{{ $f->message }}</span>
+              <a class="mono" href="tel:{{ preg_replace('/[^0-9+]/', '', $f->phone) }}">{{ $f->phone }}</a>
+            </div>
+          @endforeach
+        </section>
+      @endif
       <p class="hint">{{ __('Want the full seller cabinet? Use “Forgot password” on the sign-in page with your email to set a password.') }}</p>
     </aside>
   </div>

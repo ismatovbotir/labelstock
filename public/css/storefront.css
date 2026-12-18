@@ -659,6 +659,7 @@ html.menu-open { overflow: hidden; }
 .br-buy { display: grid; gap: 6px; justify-items: start; }
 @media (min-width: 761px) { .br-buy { justify-items: end; text-align: right; } }
 .br-price b { font-size: 18px; }
+.br-sold { display: block; color: var(--muted); font-size: 12px; }
 .br-form { border-top: 1px dashed var(--line); padding-top: 12px; }
 .br-form h3 { margin: 0 0 8px; font-size: 15px; }
 .item-link { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 12px 0; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 10px; background: #fff7f2; color: inherit; text-decoration: none; }
@@ -688,6 +689,13 @@ html.menu-open { overflow: hidden; }
 .paper-roll .cut.perf { stroke-dasharray: 3 2; stroke: rgba(21,24,27,.6); }
 .paper-roll .dimline line { stroke: var(--muted, #6b6f72); stroke-width: .8; vector-effect: non-scaling-stroke; }
 .paper-roll .dim { fill: var(--muted, #6b6f72); font-family: var(--font-mono, monospace); }
+/* the width is the key size of thermal paper; a tag/ticket writes its own size on itself */
+.paper-roll .dim.key { fill: var(--accent, #e8531b); font-weight: 800; }
+.paper-roll .piece { fill: #15181b; font-family: var(--font-display, sans-serif); font-weight: 800; letter-spacing: -.02em; paint-order: stroke; stroke: rgba(255,255,255,.75); stroke-width: 2px; stroke-linejoin: round; }
+.paper-roll .piece-len { font-weight: 600; fill: #4a4f55; }
+.ribbon-roll .notch-axis { stroke: rgba(21,24,27,.45); stroke-width: .8; stroke-dasharray: 3 2; vector-effect: non-scaling-stroke; }
+.ribbon-3d .gap-cut.bite { stroke: none; }
+.ribbon-3d .notch-in { fill: rgba(0,0,0,.45); }
 .paper-stage svg { max-height: 276px; }
 .thumb-drawing .paper-roll, .mini-row .ic .paper-roll { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mini-row .ic { position: relative; }
@@ -862,3 +870,32 @@ html.menu-open { overflow: hidden; }
 .feat-next span:not(.eyebrow) { padding: 6px 12px; border: 1px dashed var(--line-strong); border-radius: 99px; background: var(--surface-2); }
 @media (min-width: 621px) { .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 981px) { .feat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cat-intro { max-width: 72ch; line-height: 1.55; }
+
+/* Number picked from standard values (paper density) with "Other…" for any number. */
+.number-choice { display: grid; gap: 4px; }
+.number-choice .nc-back { justify-self: start; background: none; border: 0; padding: 0; color: var(--accent); font-size: 12.5px; cursor: pointer; text-decoration: underline; }
+
+/* Quick sell box labels (2026-12-18): one row per item with its number of boxes, then Print / Download. */
+.offer-boxlbl ul { list-style: none; padding: 0; margin: 8px 0 12px; display: flex; flex-direction: column; }
+.offer-boxlbl li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.offer-boxlbl .nm { min-width: 0; font-size: 14px; font-weight: 600; display: flex; flex-direction: column; gap: 2px; }
+.offer-boxlbl .nm small { color: var(--muted); font-size: 11.5px; font-weight: 500; }
+.offer-boxlbl label { display: flex; align-items: center; gap: 6px; flex: none; font-size: 13px; color: var(--muted); }
+.offer-boxlbl label .input { width: 84px; text-align: right; }
+.offer-boxlbl-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Box label QR feedback (2026-12-18): modal on the batch page, or its own small page. */
+.fb-modal { box-sizing: border-box; border: 0; padding: 18px; border-radius: var(--r-lg); width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+  background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+.fb-modal::backdrop { background: rgba(21, 24, 27, .55); }
+.fb-modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.fb-modal-head h2 { font: 800 20px/1.2 var(--font-display); margin-top: 4px; }
+.fb-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface-2); font-size: 22px; line-height: 1; cursor: pointer; color: var(--muted); }
+.fb-x:hover { color: var(--ink); }
+.fb-name { margin: 8px 0 12px; font-weight: 600; font-size: 14px; color: var(--ink-2); }
+.fb-stars { display: flex; gap: 4px; }
+.fb-stars button { border: 0; background: none; padding: 0 2px; font-size: 32px; line-height: 1; color: var(--line-strong); cursor: pointer; }
+.fb-stars button.on { color: var(--accent); }
+.fb-page .fb-card { max-width: 560px; }
+.fb-card h2 { font: 700 18px var(--font-display); margin-bottom: 12px; }

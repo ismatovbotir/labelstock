@@ -59,7 +59,12 @@
       @error("values.{$a->id}.h") <span class="err">{{ $message }}</span> @enderror
       @break
     @case('number')
-      <div class="input-unit"><input class="input" type="number" step="any" min="0" wire:model.live.debounce.400ms="values.{{ $a->id }}">@if ($a->unit)<b>{{ __($a->unit) }}</b>@endif</div>
+      @php $hint = $this->numberPlaceholder($a); $choices = \App\Support\NumberChoices::for($this->fields, $a, $values); @endphp
+      @if ($choices)
+      <x-number-choice :model="'values.'.$a->id" :choices="$choices" :value="$values[$a->id] ?? null" :unit="$a->unit ? __($a->unit) : null" :aria-label="$a->t('name')" />
+      @else
+      <div class="input-unit"><input class="input" type="number" step="any" min="0" @if ($hint !== null) placeholder="{{ $hint }}" @endif wire:model.live.debounce.400ms="values.{{ $a->id }}">@if ($a->unit)<b>{{ __($a->unit) }}</b>@endif</div>
+      @endif
       @if ($a->code === 'gap')<small>{{ __('0 = no gap (labels touch)') }}</small>@endif
       @if ($a->code === 'labels_across')<small>{{ __('How many labels side by side across the liner (1 = one column).') }}</small>@endif
       @break

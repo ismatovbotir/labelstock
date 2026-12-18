@@ -63,6 +63,14 @@
       <label class="field full"><span>{{ __('Slug') }} <em>*</em></span>
         <input class="input mono" wire:model="slug">
         @error('slug') <span class="err">{{ $message }}</span> @enderror</label>
+      <label class="field full"><span>{{ __('Default class code (MXIK)') }}</span>
+        <input class="input mono" wire:model="default_class_code" inputmode="numeric" maxlength="23" placeholder="17 {{ __('digits') }}" autocomplete="off">
+        @error('default_class_code') <span class="err">{{ $message }}</span> @enderror
+        <small>{{ __('New listings in this category start with this code; the seller can change it. Empty in a sub-category: the parent\'s code is used.') }} <a href="https://tasnif.soliq.uz" target="_blank" rel="noopener">tasnif.soliq.uz</a></small></label>
+      <label class="field full"><span>{{ __('Default package code') }}</span>
+        <input class="input mono" wire:model="default_package_code" inputmode="numeric" maxlength="26" placeholder="1–20 {{ __('digits') }}" autocomplete="off">
+        @error('default_package_code') <span class="err">{{ $message }}</span> @enderror
+        <small>{{ __('The package code that goes with the class code above. Empty in a sub-category: the parent\'s is used, unless the sub-category has its own class code.') }}</small></label>
       <label class="field"><span>{{ __('Sort') }}</span><input class="input" type="number" wire:model="sort" min="0"></label>
       <div class="field" style="justify-content:flex-end;gap:8px">
         <label class="check"><input type="checkbox" wire:model="is_primary"> {{ __('Main product') }}</label>

@@ -36,7 +36,7 @@ class LeadFollowUp extends Notification implements ShouldQueue
         $lines = [
             '🔔 <b>'.e(__('What happened with this request?')).'</b>',
             '',
-            '<b>'.e($q->listing?->t('name') ?? '—').'</b> × '.$q->quantity.' '.e(__($q->listing?->unit ?? '')),
+            '<b>'.e($q->listing?->t('name') ?? '—').'</b> × '.e($q->amountText()),
             '👤 '.e($q->buyer_name).($q->buyer_company ? ' · '.e($q->buyer_company) : '').' · 📞 '.e($q->buyer_phone),
             e(__('Received :date · status: :status', ['date' => $q->created_at->format('d.m.Y'), 'status' => $q->status->label()])),
             e(__('From')).': '.e($q->sourceLabel()),

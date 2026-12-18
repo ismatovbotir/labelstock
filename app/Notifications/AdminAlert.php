@@ -32,6 +32,7 @@ class AdminAlert extends Notification implements ShouldQueue
         'listings_expired' => ['⌛', ':count batches ended and were hidden: :list'],
         'quote_status' => ['📇', 'Lead :buyer → :seller (:listing): :status, by :actor'],
         'quote_request' => ['📩', 'Quote request: :buyer → :seller, :listing × :quantity. From: :source'],
+        'batch_feedback' => ['💬', 'Box label feedback for :seller, :listing (box :box) :stars: :message · :phone'],
         'seller_pending' => ['🏢', 'New seller waiting for verification: :seller'],
         'seller_verified' => ['🛡', ':seller verified by :actor (INN :inn, :vat)'],
         'seller_bot_connected' => ['🤖', ':seller connected their own bot :bot (web app with only their products)'],

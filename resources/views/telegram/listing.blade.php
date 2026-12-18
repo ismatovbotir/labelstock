@@ -9,6 +9,11 @@
     </div>
   @elseif ($paper = app(\App\Support\ListingPresenter::class)->paper($listing))
     <div class="tg-drawings"><figure><x-admin.paper-roll :paper="$paper" /><figcaption>{{ $paper['caption'] }}</figcaption></figure></div>
+  @elseif ($listing->images->isEmpty() && ($ribbon = app(\App\Support\ListingPresenter::class)->ribbon($listing)))
+    <div class="tg-drawings">
+      <figure><x-admin.ribbon-3d :ribbon="$ribbon" /></figure>
+      <figure><x-admin.ribbon-roll :ribbon="$ribbon" /><figcaption>{{ $ribbon['caption'] }}</figcaption></figure>
+    </div>
   @endif
 
   <div class="tg-cat">{{ $listing->category->t('name') }} · {{ $listing->category->isStock() ? __('Surplus lot') : __('For sale') }}</div>
@@ -19,6 +24,7 @@
   </div>
   <div class="tg-stock">
     <span><b>{{ number_format($listing->quantity, 0, '.', ' ') }}</b> {{ __($listing->unit) }} {{ __('available') }}</span>
+    @if ($sold = \App\Support\SellTerms::buyerText($listing->sell_by))<span>{{ $sold }}</span>@endif
   </div>
 
   <dl class="tg-specs">

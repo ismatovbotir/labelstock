@@ -10,10 +10,18 @@
         const u = tg.initDataUnsafe.user || {};
         if (! $wire.buyer_name) $wire.buyer_name = [u.first_name, u.last_name].filter(Boolean).join(' ');
       }">
+      @if ($unit === 'batch')
+        {{-- Whole batch only: nothing to choose. --}}
+        <div class="field"><span>{{ __('Quantity') }}</span>
+          <div class="input fixed-unit">{{ __('Whole batch') }}: <b>{{ number_format((int) $listing->quantity, 0, '.', ' ') }} {{ __($listing->unit) }}</b></div>
+          @error('quantity')<div class="err">{{ $message }}</div>@enderror</div>
+      @else
       <label class="field"><span>{{ __('Quantity') }} <em>*</em></span>
-        <div class="qty-unit"><input class="input" type="number" min="1" max="{{ $listing->quantity }}" wire:model="quantity"><b>{{ __($listing->unit) }}</b></div>
+        <div class="qty-unit"><input class="input" type="number" min="1" @if ($max) max="{{ $max }}" @endif wire:model="quantity"><b>{{ __($unit) }}</b></div>
+        @if ($unit !== $listing->unit)<small>{{ __('Sold in :unit only.', ['unit' => __($unit)]) }}@if ($max) {{ __('Up to :n.', ['n' => number_format($max, 0, '.', ' ')]) }}@endif</small>@endif
         @error('quantity')<div class="err">{{ $message }}</div>@enderror
       </label>
+      @endif
       <label class="field"><span>{{ __('Your name') }} <em>*</em></span>
         <input class="input" wire:model="buyer_name" autocomplete="name">
         @error('buyer_name')<div class="err">{{ $message }}</div>@enderror

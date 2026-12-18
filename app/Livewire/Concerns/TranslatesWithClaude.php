@@ -21,7 +21,7 @@ trait TranslatesWithClaude
      */
     protected function fillMissingTranslations(CatalogTranslator $translator, array $fields): array
     {
-        $default = HasTranslations::defaultLocale();
+        $default = \App\Support\Locales::default();
         $locales = HasTranslations::otherLocales();
 
         $todo = collect($fields)

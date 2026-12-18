@@ -15,7 +15,7 @@ class ThermalPaperTest extends AdminTestCase
         $this->assertFalse((bool) $paper->requires_subscription);
         $this->assertNull($paper->parent_id);
         $this->assertSame(
-            ['paper_purpose', 'paper_width', 'paper_length', 'paper_density', 'paper_color', 'paper_coating', 'paper_diameter', 'paper_core', 'core_material', 'paper_producer', 'paper_origin', 'black_mark', 'mark_pitch', 'mark_height', 'notch', 'notch_pitch', 'notch_height', 'hole', 'hole_diameter', 'perforation'],
+            ['paper_purpose', 'paper_width', 'paper_length', 'paper_density', 'paper_color', 'paper_coating', 'paper_diameter', 'paper_core', 'core_material', 'paper_producer', 'paper_origin', 'black_mark', 'mark_pitch', 'mark_height', 'notch', 'notch_pitch', 'notch_height', 'notch_width', 'hole', 'hole_diameter', 'perforation'],
             $paper->fieldAttributes()->pluck('code')->all(),
         );
 
@@ -113,5 +113,63 @@ class ThermalPaperTest extends AdminTestCase
         $svg = \Illuminate\Support\Facades\Blade::render('<x-admin.paper-roll :paper="$p" />', ['p' => $d]);
         $this->assertStringContainsString('class="mark back"', $svg);
         $this->assertStringContainsString('cut perf', $svg);
+
+        // Tickets and tags: the piece size and, under it, the roll length on the strip.
+        $tag = \App\Support\PaperDrawing::build($fields, [
+            $f('paper_purpose')->id => $o('paper_purpose', 'Hang tag'), $f('paper_width')->id => 35, $f('paper_length')->id => 300,
+            $f('black_mark')->id => $o('black_mark', 'On the back'), $f('mark_pitch')->id => 50,
+        ]);
+        $svg = \Illuminate\Support\Facades\Blade::render('<x-admin.paper-roll :paper="$p" />', ['p' => $tag]);
+        $this->assertMatchesRegularExpression('/class="piece"[^>]*>35×50</', $svg);
+        $this->assertMatchesRegularExpression('/class="piece piece-len"[^>]*>300 m</', $svg);
+    }
+
+    public function test_notch_can_be_on_one_side_both_sides_or_the_center_with_its_width(): void
+    {
+        $paper = Category::where('slug', 'thermal-paper')->firstOrFail();
+        $fields = $paper->fieldAttributes();
+        $f = fn (string $code) => $fields->firstWhere('code', $code);
+        $o = fn (string $code, string $en) => $f($code)->options->first(fn ($x) => $x->t('value', 'en') === $en)?->id;
+        $this->assertNotNull($o('notch', 'Center'));
+        $this->assertNotNull($f('notch_width'));
+        $this->assertSame('notch', \App\Support\DependentFields::parentCode('notch_width')); // asked once a notch is chosen
+
+        $center = \App\Support\PaperDrawing::build($fields, [
+            $f('paper_purpose')->id => $o('paper_purpose', 'Hang tag'), $f('paper_width')->id => 40,
+            $f('notch')->id => $o('notch', 'Center'), $f('notch_pitch')->id => 50, $f('notch_height')->id => 4, $f('notch_width')->id => 10,
+        ]);
+        $this->assertTrue($center['notch']['center']);
+        $this->assertSame(10.0, $center['notch']['width']);
+        $svg = \Illuminate\Support\Facades\Blade::render('<x-admin.paper-roll :paper="$p" />', ['p' => $center]);
+        $this->assertMatchesRegularExpression('/class="gap-cut"[^>]*width="4" height="10"/', $svg); // 4 mm along, 10 mm across, in the middle
+
+        // Older seeded catalogs get the center option and the width field once.
+        (new \Database\Seeders\RollFinishingSeeder)->run();
+        (new \Database\Seeders\RollFinishingSeeder)->run();
+        $notch = $paper->attributes()->where('code', 'notch')->firstOrFail();
+        $this->assertSame(1, $notch->options->filter(fn ($x) => $x->t('value', 'en') === 'Center')->count());
+        $this->assertSame(1, $paper->attributes()->where('code', 'notch_width')->count());
+    }
+
+    public function test_density_is_picked_from_standard_values_for_the_purpose_or_typed(): void
+    {
+        $paper = Category::where('slug', 'thermal-paper')->firstOrFail();
+        $fields = $paper->fieldAttributes();
+        $f = fn (string $code) => $fields->firstWhere('code', $code);
+        $o = fn (string $en) => $f('paper_purpose')->options->first(fn ($x) => $x->t('value', 'en') === $en)->id;
+        $density = $f('paper_density');
+
+        $this->assertSame([48, 52, 55, 58, 60, 65, 70], \App\Support\NumberChoices::for($fields, $density, [$f('paper_purpose')->id => $o('Receipt')]));
+        $this->assertContains(250, \App\Support\NumberChoices::for($fields, $density, [$f('paper_purpose')->id => $o('Hang tag')]));
+        $this->assertContains(48, \App\Support\NumberChoices::for($fields, $density, []));   // no purpose yet: every standard value
+        $this->assertSame([], \App\Support\NumberChoices::for($fields, $f('paper_width'), [])); // other numbers are typed
+
+        $page = \Livewire\Livewire::actingAs($this->seller)->test(\App\Livewire\Admin\CategoryItems::class, ['category' => $paper])
+            ->set("values.{$f('paper_purpose')->id}", $o('Hang tag'))
+            ->assertSeeHtml('class="number-choice"')->assertSeeHtml('<option value="220" >')->assertDontSeeHtml('<option value="55" >')
+            ->set("values.{$density->id}", '220')->assertSeeHtml('<option value="220" selected>');
+        // A number not on the list opens the number box; it is still stored as a number.
+        $page->set("values.{$density->id}", '235')->assertSeeHtml("x-data=\"{ custom: true }\"");
+        $this->assertSame('235', $page->get("values.{$density->id}"));
     }
 }

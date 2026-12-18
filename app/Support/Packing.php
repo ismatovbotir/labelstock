@@ -12,7 +12,7 @@ use App\Models\Listing;
  */
 final class Packing
 {
-    private const PIECES = ['labels', 'price_tags', 'tags', 'pcs']; // a set has no fixed piece count
+    public const PIECES = ['labels', 'price_tags', 'tags', 'pcs']; // a set has no fixed piece count
 
     public function __construct(
         public readonly ?int $perRoll = null,

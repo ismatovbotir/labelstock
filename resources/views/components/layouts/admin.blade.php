@@ -6,8 +6,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ isset($title) ? $title.' · ' : '' }}LabelStock {{ __('admin') }}</title>
-<link rel="stylesheet" href="{{ asset('css/app.css') }}">
-<link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/admin.css') }}?v={{ filemtime(public_path('css/admin.css')) }}">
 @livewireStyles
 <script src="{{ asset('js/shape-editor.js') }}?v={{ filemtime(public_path('js/shape-editor.js')) }}"></script>
 </head>
@@ -86,6 +89,9 @@
         <a href="{{ route('admin.banners') }}" wire:navigate @class(['active' => request()->routeIs('admin.banners')])>
           <x-admin.icon name="banner" /> {{ __('Banners') }}
         </a>
+        <a href="{{ route('admin.seo') }}" wire:navigate @class(['active' => request()->routeIs('admin.seo')])>
+          <x-admin.icon name="search" /> {{ __('SEO') }}
+        </a>
         <a href="{{ route('admin.telegram') }}" wire:navigate @class(['active' => request()->routeIs('admin.telegram')])>
           <x-admin.icon name="send" /> {{ __('Telegram bot') }}
         </a>
@@ -147,6 +153,7 @@
           </form>
         @endforeach
       </span>
+      @unless ($isSuper)<x-admin.help />@endunless
       <span class="role-chip {{ $roleClass }}">{{ $isSuper ? __('Super admin') : __('Seller') }}</span>
     </div>
     <div class="content">

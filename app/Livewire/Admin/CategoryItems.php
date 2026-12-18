@@ -8,7 +8,6 @@ use App\Enums\AttributeType;
 use App\Enums\ListingStatus;
 use App\Livewire\Concerns\ListingFields;
 use App\Models\Category;
-use App\Models\Concerns\HasTranslations;
 use App\Models\GalleryImage;
 use App\Models\Listing;
 use App\Models\Seller;
@@ -60,6 +59,7 @@ class CategoryItems extends Component
 
         $this->category_model = $category;
         $this->category_id = $category->id;
+        $this->applyCategoryDefaults();
     }
 
     public function updated(string $property): void
@@ -305,7 +305,7 @@ class CategoryItems extends Component
         $search = trim($this->search);
 
         $previewNames = $names->names($this->category, $this->values, $this->name_suffix);
-        $baseName = $previewNames[HasTranslations::defaultLocale()] ?? '';
+        $baseName = $previewNames[\App\Support\Locales::default()] ?? '';
 
         $query = $this->itemsQuery();
         $filterCount = (! $isSuper && $this->formFilter && ! $this->editingId) ? $this->applyFormFilter($query) : 0;

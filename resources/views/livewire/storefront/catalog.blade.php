@@ -13,7 +13,11 @@
     <div>
       <h1>{{ $title }}</h1>
       @if ($category)
+        @if ($intro = \App\Support\SeoSettings::localOnly($category, 'seo_intro'))
+          <div class="muted cat-intro">{!! nl2br(e($intro)) !!}</div>
+        @else
         <p class="muted">{{ $category->isStock() ? __('Surplus and overstock batches from producers and resellers. Filter by the exact spec you need and ask the seller for a price.') : __('Equipment and supplies from verified sellers. Ask for a quote; the seller contacts you directly.') }}</p>
+        @endif
       @endif
     </div>
     @if ($subcategories->isNotEmpty())

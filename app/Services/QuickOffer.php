@@ -64,6 +64,10 @@ final class QuickOffer
             $listing = $this->listings->save($seller, [
                 'category_id' => $category->id,
                 'name_suffix' => filled($line['note'] ?? null) ? Str::limit(trim($line['note']), 60, '') : null,
+                'class_code' => $category->classCode(), // the category's MXIK code (super admin), if set
+                'package_code' => $category->packageCode(),
+                // A quick offer sells the whole batch (decided 2026-12-18); roll goods only, see SellTerms.
+                'sell_by' => \App\Support\SellTerms::applies($category) ? 'batch' : null,
                 'quantity' => (int) $line['quantity'],
                 'unit' => $line['unit'],
                 'price' => self::unitPrice($line),

@@ -7,7 +7,6 @@ namespace App\Livewire\Admin\Super;
 use App\Contracts\CatalogTranslator;
 use App\Enums\ShapeType;
 use App\Livewire\Concerns\TranslatesWithClaude;
-use App\Models\Concerns\HasTranslations;
 use App\Models\LabelShape;
 use App\Models\ListingAttributeValue;
 use App\Support\ShapeOutline;
@@ -96,7 +95,7 @@ class LabelShapes extends Component
     public function save(): void
     {
         $custom = $this->type === ShapeType::Custom->value;
-        $default = HasTranslations::defaultLocale();
+        $default = \App\Support\Locales::default();
 
         // The editor's outline is the source of truth: build the path from it on the server.
         $drawn = $custom && ! empty($this->outline['points']);

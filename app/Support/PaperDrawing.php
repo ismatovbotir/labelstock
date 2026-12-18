@@ -66,12 +66,18 @@ final class PaperDrawing
         $notchEn = $en('notch');
         $holeEn = $en('hole');
         $mark = $markEn ? ['back' => str_contains($markEn, 'back'), 'pitch' => $num('mark_pitch'), 'height' => $num('mark_height') ?? 5.0] : null;
-        $notch = $notchEn ? ['both' => str_contains($notchEn, 'Both'), 'pitch' => $num('notch_pitch'), 'height' => $num('notch_height') ?? 3.0] : null;
+        $notch = $notchEn ? [
+            'both' => str_contains($notchEn, 'Both'), 'center' => str_contains($notchEn, 'Center'),
+            'pitch' => $num('notch_pitch'), 'height' => $num('notch_height') ?? 3.0, 'width' => $num('notch_width'),
+        ] : null;
         $hole = $holeEn ? ['slot' => str_contains($holeEn, 'Slot'), 'd' => $num('hole_diameter') ?? 4.0] : null;
         // One piece (ticket, tag) = the black mark / notch step; tags without one look square-ish.
         $step = $mark['pitch'] ?? $notch['pitch'] ?? (in_array($purpose, ['price', 'hang'], true) ? round($width * 1.2) : null);
 
         $parts = [self::fmt($width).' mm'.($length ? ' × '.self::fmt($length).' m' : '')];
+        if ($purpose !== 'receipt' && $step) {
+            array_unshift($parts, self::fmt($width).'×'.self::fmt($step).' mm'); // one tag / ticket
+        }
         if ($known || $estimated) {
             $parts[] = ($known ? 'Ø ' : 'Ø ≈ ').self::fmt(round($outer)).' mm';
         }
@@ -81,7 +87,7 @@ final class PaperDrawing
         }
 
         return [
-            'width' => $width, 'outer' => $outer, 'known' => $known, 'estimated' => $estimated,
+            'width' => $width, 'length' => $length, 'outer' => $outer, 'known' => $known, 'estimated' => $estimated,
             'core' => $core, 'coreOuter' => $coreOuter, 'coreless' => $core === null,
             'plastic' => str_contains(strtolower((string) $en('core_material')), 'plastic'),
             'color' => self::COLORS[$en('paper_color') ?? 'White'] ?? self::COLORS['White'],

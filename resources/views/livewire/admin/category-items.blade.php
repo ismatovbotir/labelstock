@@ -88,6 +88,7 @@
                     @if ($l->canBeProlonged())
                       <button class="act act-ok" wire:click="prolong({{ $l->id }})">🔄 {{ __('Prolong') }}</button>
                     @endif
+                    @include('livewire.admin.partials.box-labels-button')
                   </div>
                   @if ($l->hasLifetime() && $l->active_until)
                     <div @class(['life', 'soon' => $l->active_until->lt(now()->addDays(config('labelstock.listing_lifetime.remind_days', 3)))])>

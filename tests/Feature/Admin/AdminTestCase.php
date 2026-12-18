@@ -43,6 +43,7 @@ abstract class AdminTestCase extends TestCase
             $a('core')->id => $a('core')->options[2]->id,
             $a('label_color')->id => $a('label_color')->options->first(fn ($o) => $o->t('value', 'en') === 'White')->id,
             $a('adhesive')->id => $a('adhesive')->options->first(fn ($o) => $o->t('value', 'en') === 'Permanent')->id,
+            $a('liner')->id => $a('liner')->options->first(fn ($o) => $o->t('value', 'en') === 'Glassine')->id,
             $a('winding')->id => $a('winding')->options->first(fn ($o) => str_starts_with($o->t('value', 'en'), 'Outside'))->id,
         ];
     }

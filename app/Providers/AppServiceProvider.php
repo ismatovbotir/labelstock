@@ -30,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
             : new Client);
 
         $this->app->bind(CatalogTranslator::class, ClaudeCatalogTranslator::class);
+        $this->app->bind(\App\Contracts\SeoWriter::class, \App\Services\ClaudeSeoWriter::class);
         $this->app->bind(\App\Contracts\ImagePrompter::class, \App\Services\ClaudeImagePrompter::class);
         $this->app->bind(\App\Contracts\ImageGenerator::class, \App\Services\OpenAiImageGenerator::class);
 
@@ -42,6 +43,12 @@ class AppServiceProvider extends ServiceProvider
         \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\UrlLocale::class]);
         // "Stock" in bold orange inside Livewire components too (their updates skip the page middleware).
         \Livewire\on('render', fn () => fn (string $html) => \App\Support\StockWord::highlight($html));
+        // The cached home page is rebuilt after any change it shows (see HomePageCache).
+        foreach ([\App\Models\Listing::class, \App\Models\Banner::class, \App\Models\News::class, \App\Models\Category::class,
+            \App\Models\Seller::class, \App\Models\Setting::class, \App\Models\AttributeOption::class, \App\Models\Item::class] as $model) {
+            $model::saved(fn () => \App\Support\HomePageCache::bump());
+            $model::deleted(fn () => \App\Support\HomePageCache::bump());
+        }
 
         // Super admin: categories, attributes, label shapes, moderation, sellers.
         Gate::define('manage-catalog', fn (User $user): bool => $user->isSuperAdmin());

@@ -50,7 +50,7 @@ class SubCategoryTest extends AdminTestCase
         ], $values);
 
         $this->assertSame('RFID label 58×40 mm · Direct thermal · 3″ (76 mm) · UHF (860–960 MHz) · Impinj M730', $listing->t('name', 'en'));
-        $this->assertCount(10, $listing->values); // 7 inherited + 3 RFID
+        $this->assertCount(11, $listing->values); // 8 inherited + 3 RFID
     }
 
     public function test_inherited_required_fields_are_validated(): void

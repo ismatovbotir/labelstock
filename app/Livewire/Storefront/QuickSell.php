@@ -187,6 +187,6 @@ class QuickSell extends Component
     {
         return view('livewire.storefront.quick-sell', $this->lineOptions() + [
             'registryOn' => $registry->isConfigured() && ! $this->registryDown,
-        ])->layoutData(['seo' => Seo::content(__('Sell your labels'), __('Have labels you no longer need? List them on LabelStock in one form: sizes, quantity and your contacts. Free, no password.'), lroute('sell'))]);
+        ])->layoutData(['seo' => Seo::content(__('Sell your labels'), __('Have labels you no longer need? List them on LabelStock in one form: sizes, quantity and your contacts. Free, no password.'), lroute('sell'), page: 'sell')]);
     }
 }

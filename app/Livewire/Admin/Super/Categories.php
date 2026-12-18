@@ -43,6 +43,11 @@ class Categories extends Component
     /** Listings are batches of global items (labels). */
     public bool $uses_items = false;
 
+    /** soliq.uz class code (MXIK) new listings in this category start with. */
+    public string $default_class_code = '';
+
+    public string $default_package_code = '';
+
     public bool $is_active = true;
 
     public int $sort = 0;
@@ -73,13 +78,15 @@ class Categories extends Component
         $this->sale_mode = $category->sale_mode->value;
         $this->requires_subscription = $category->requires_subscription;
         $this->uses_items = $category->uses_items;
+        $this->default_class_code = (string) $category->default_class_code;
+        $this->default_package_code = (string) $category->default_package_code;
         $this->translateNotice = null;
         $this->resetValidation();
     }
 
     public function cancel(): void
     {
-        $this->reset(['editingId', 'slug', 'parent_id', 'is_primary', 'sale_mode', 'requires_subscription', 'uses_items', 'is_active', 'sort', 'translateNotice']);
+        $this->reset(['editingId', 'slug', 'parent_id', 'is_primary', 'sale_mode', 'requires_subscription', 'uses_items', 'default_class_code', 'default_package_code', 'is_active', 'sort', 'translateNotice']);
         $this->mount();
         $this->resetValidation();
     }
@@ -96,7 +103,11 @@ class Categories extends Component
 
     public function save(): void
     {
+        $this->default_class_code = preg_replace('/\D+/', '', $this->default_class_code); // pasted with spaces or dashes
+        $this->default_package_code = preg_replace('/\D+/', '', $this->default_package_code);
         $this->validate([
+            'default_class_code' => ['nullable', 'digits:17'],
+            'default_package_code' => ['nullable', 'digits_between:1,20'],
             'names.uz' => ['required', 'string', 'max:80'],
             'names.*' => ['nullable', 'string', 'max:80'],
             'prefixes.*' => ['nullable', 'string', 'max:40'],
@@ -117,7 +128,7 @@ class Categories extends Component
         }
 
         $category = $this->editingId ? Category::findOrFail($this->editingId) : new Category;
-        $category->fill(['slug' => $this->slug, 'parent_id' => $this->parent_id ?: null, 'is_primary' => $this->is_primary, 'sale_mode' => $this->sale_mode, 'requires_subscription' => $this->requires_subscription, 'uses_items' => $this->uses_items, 'is_active' => $this->is_active, 'sort' => $this->sort]);
+        $category->fill(['slug' => $this->slug, 'parent_id' => $this->parent_id ?: null, 'is_primary' => $this->is_primary, 'sale_mode' => $this->sale_mode, 'requires_subscription' => $this->requires_subscription, 'uses_items' => $this->uses_items, 'default_class_code' => $this->default_class_code ?: null, 'default_package_code' => $this->default_package_code ?: null, 'is_active' => $this->is_active, 'sort' => $this->sort]);
         $category->setTranslations('name', $this->names);
         $category->setTranslations('listing_prefix', $this->prefixes);
         $category->listing_prefix = trim((string) $category->listing_prefix) ?: null;

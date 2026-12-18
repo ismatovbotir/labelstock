@@ -25,6 +25,41 @@ class CatalogManagementTest extends AdminTestCase
         $this->actingAs($this->super)->get('/admin')->assertSee(route('admin.categories.show', 'termo-rulonlar'));
     }
 
+    public function test_category_default_class_code_starts_new_listings(): void
+    {
+        // Pasted with spaces: only the digits are kept; it must be 17 digits.
+        Livewire::actingAs($this->super)->test(Categories::class)->call('edit', $this->labels->id)
+            ->set('default_class_code', '1234')->call('save')->assertHasErrors('default_class_code')
+            ->set('default_class_code', '04811 001 001 000 000')->call('save')->assertHasNoErrors();
+        $this->assertSame('04811001001000000', $this->labels->fresh()->default_class_code);
+
+        // A sub-category without its own code uses the parent's.
+        $rfid = Category::where('slug', 'rfid-labels')->firstOrFail();
+        $this->assertNull($rfid->default_class_code);
+        $this->assertSame('04811001001000000', $rfid->classCode());
+
+        // The package code goes with it, inherited the same way; a sub-category with its own MXIK code doesn't borrow it.
+        Livewire::actingAs($this->super)->test(Categories::class)->call('edit', $this->labels->id)
+            ->set('default_package_code', '1500 123')->call('save')->assertHasNoErrors()
+            ->call('edit', $this->labels->id)->set('default_package_code', str_repeat('1', 21))->call('save')->assertHasErrors('default_package_code');
+        $this->assertSame('1500123', $this->labels->fresh()->default_package_code);
+        $this->assertSame('1500123', $rfid->fresh()->packageCode());
+        $rfid->update(['default_class_code' => '04811001002000000']);
+        $this->assertNull($rfid->fresh()->packageCode());
+        $rfid->update(['default_class_code' => null]);
+
+        // The seller's new form starts with it and may change it; "New" brings it back.
+        Livewire::actingAs($this->seller)->test(\App\Livewire\Admin\CategoryItems::class, ['category' => $this->labels->fresh()])
+            ->assertSet('class_code', '04811001001000000')->assertSet('package_code', '1500123')
+            ->set('class_code', '')->set('package_code', '')->call('newItem')
+            ->assertSet('class_code', '04811001001000000')->assertSet('package_code', '1500123');
+
+        // Clearing the setting: new forms start empty.
+        Livewire::actingAs($this->super)->test(Categories::class)->call('edit', $this->labels->id)
+            ->set('default_class_code', '')->call('save')->assertHasNoErrors();
+        $this->assertNull($this->labels->fresh()->default_class_code);
+    }
+
     public function test_attribute_added_to_name_goes_last_and_can_be_reordered(): void
     {
         $component = Livewire::actingAs($this->super)->test(CategoryAttributes::class, ['category' => $this->labels])

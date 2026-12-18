@@ -87,8 +87,9 @@
     @if ($sameBatches->isNotEmpty() && ! isset($steps[2]))
       <div class="full same-batches" role="status"><b>⚠ {{ trans_choice('You already have :count batch with these specs.|You already have :count batches with these specs.', $sameBatches->count(), ['count' => $sameBatches->count()]) }}</b></div>
     @endif
-    <label class="field"><span>{{ __('Quantity') }} <em>*</em></span>
+    <label class="field"><span>{{ $this->singlePrice ? __('In stock') : __('Quantity') }} <em>*</em></span>
       <input class="input" type="number" min="1" wire:model.live.debounce.500ms="quantity">
+      @if ($this->singlePrice)<small class="hint">{{ __('For information: buyers see how many you have.') }}</small>@endif
       @error('quantity') <span class="err">{{ $message }}</span> @enderror</label>
     @if (count($this->quantityUnits) > 1)
     <label class="field"><span>{{ __('Unit') }} <em>*</em></span>
@@ -130,11 +131,20 @@
       <input class="input" wire:model.live.debounce.300ms="name_suffix" maxlength="60" placeholder="{{ __('e.g. Batch A, Tashkent warehouse') }}">
       <small>{{ __('Short text to tell your similar listings apart.') }}</small>
       @error('name_suffix') <span class="err">{{ $message }}</span> @enderror</label>
+    @if ($this->sellsByTerms)
+    <label class="field full"><span>{{ __('How you sell') }} <em>*</em></span>
+      <select class="select" wire:model.live="sell_by">
+        @foreach (\App\Support\SellTerms::OPTIONS as $t)<option value="{{ $t }}">{{ \App\Support\SellTerms::label($t) }}</option>@endforeach
+      </select>
+      <small>{{ __('The smallest amount a buyer can take from this batch.') }}</small>
+      @error('sell_by') <span class="err">{{ $message }}</span> @enderror</label>
+    @endif
     <label class="field full"><span>{{ __('Notes for buyers') }}</span>
       <textarea class="textarea" wire:model="description" maxlength="2000" placeholder="{{ __('Storage conditions, packaging, pickup location…') }}"></textarea>
       @error('description') <span class="err">{{ $message }}</span> @enderror</label>
     <dl class="full step-summary">
       <dt>{{ __('Quantity') }}</dt><dd>{{ is_numeric($quantity) ? number_format((int) $quantity, 0, '.', ' ') : '—' }} {{ __($unit) }}</dd>
+      @if ($this->sellsByTerms)<dt>{{ __('How you sell') }}</dt><dd>{{ \App\Support\SellTerms::label($sell_by) }}</dd>@endif
       <dt>{{ __('Price') }}</dt><dd>{{ (is_numeric($price) ? \App\Support\Packing::money((float) $price, $currency).' '.$currency.' '.__('per :unit', ['unit' => __('unit.'.$unit)]) : '—') }}</dd>
     </dl>
     @php $life = $this->lifetimeInfo($editingListing); @endphp

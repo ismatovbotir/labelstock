@@ -19,7 +19,7 @@ class FieldDefaultsSeeder extends Seeder
             'labels_across' => 1, 'gap' => 0,
             // Item parameters (what the label is) start empty so the seller picks them; liner colour is the exception.
             'label_color' => 'White', 'adhesive' => 'Permanent', 'core_material' => 'Paper (cardboard)',
-            'liner_color' => 'White', 'winding' => 'Outside (face out)', 'perforation' => 'No',
+            'liner' => 'Glassine', 'liner_color' => 'White', 'winding' => 'Outside (face out)', 'perforation' => 'No',
         ],
         'rfid-labels' => ['rfid_encoding' => 'Blank'],
         'security-seal-labels-void' => ['seal_numbering' => 'None'],
@@ -32,14 +32,21 @@ class FieldDefaultsSeeder extends Seeder
             'core_material' => 'Paper (cardboard)',
             'ribbon_color' => 'Black',
             'printhead_type' => 'Flat head',
+            'core_notch' => 'No notch',
         ],
-        'printers' => ['dpi' => '203 dpi', 'interfaces' => ['USB'], 'media_handling' => ['Tear-off']],
-        'pdas' => ['scan_engine' => '2D', 'pda_connectivity' => ['Wi-Fi', 'Bluetooth']],
-        'scanners' => ['scanner_type' => 'Handheld', 'scan_engine' => '2D', 'connection' => 'USB', 'stand_included' => 'No'],
+        'printers' => ['condition' => 'New', 'print_method' => 'Thermal transfer', 'printer_class' => 'Desktop label', 'dpi' => '203 dpi', 'interfaces' => ['USB'], 'media_handling' => ['Tear-off']],
+        'pdas' => ['condition' => 'New', 'rfid_reader' => 'No', 'dimensioning' => 'No', 'scan_engine' => '2D', 'pda_connectivity' => ['Wi-Fi', 'Bluetooth']],
+        'accessories' => ['condition' => 'New'],
+        'scanners' => ['condition' => 'New', 'rfid_reader' => 'No', 'scanner_type' => 'Handheld', 'scan_engine' => '2D', 'connection' => 'USB', 'stand_included' => 'No'],
     ];
 
     /** Fields that always have a value (their default, no empty choice). Decided 2026-12-15. */
-    public const REQUIRED = ['labels' => ['winding']];
+    public const REQUIRED = [
+        'labels' => ['winding'],
+        'ribbons' => ['ribbon_color', 'core_material', 'core_notch', 'printhead_type'],
+        // Equipment condition: New by default, no empty choice (2026-12-18).
+        'printers' => ['condition', 'print_method', 'printer_class', 'dpi'], 'pdas' => ['condition', 'scan_engine', 'rfid_reader', 'dimensioning'], 'scanners' => ['condition', 'scan_engine', 'rfid_reader', 'scanner_type', 'stand_included'], 'accessories' => ['condition'],
+    ];
 
     public function run(): void
     {

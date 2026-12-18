@@ -214,7 +214,7 @@
       [__('Quick stock edits'), __('Change quantity, price or stock status right in the list, without a new review.')],
       [__('Your own shop bot'), __('Connect your own Telegram bot: it opens a shop with only your products.')],
       [__('Ready for ESF'), __('Add MXIK (IKPU) and package codes once per batch; buyers see them before they ask.')],
-      [__('Equipment with photos'), __('Printers, scanners and terminals get ready product photos from the LabelStock gallery.')],
+      [__('Box labels for your Stock'), __('Print a 58 × 40 mm label for every box of a batch: batch number, box N of M, what the box holds and a QR code to the batch page. Print or download as PDF.')],
     ]],
   ];
 @endphp

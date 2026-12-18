@@ -21,6 +21,8 @@ return new class extends Migration
             $table->unsignedBigInteger('buyer_telegram_id')->nullable();
             $table->string('buyer_telegram_username', 64)->nullable();
             $table->unsignedInteger('quantity');
+            // Unit of the quantity: rolls / boxes / batch (the seller's sell terms, App\Support\SellTerms), else the listing's unit.
+            $table->string('unit', 20)->nullable();
             $table->text('message')->nullable();
             $table->string('locale', 5); // buyer's site language
             // website | LabelStock bot web app | seller's own bot (source_ref = @username)
@@ -33,10 +35,25 @@ return new class extends Migration
             $table->timestamps();
             $table->index(['seller_id', 'status']);
         });
+
+        // Feedback a buyer leaves after scanning the QR code on a box label (2026-12-18). Private to the seller.
+        Schema::create('batch_feedback', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('listing_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('seller_id')->constrained()->cascadeOnDelete();
+            $table->unsignedInteger('box')->nullable();          // the box number on the scanned label
+            $table->unsignedTinyInteger('rating')->nullable();   // 1–5 stars, optional
+            $table->text('message');
+            $table->string('phone', 30);
+            $table->string('locale', 5)->default('uz');
+            $table->timestamps();
+            $table->index(['seller_id', 'created_at']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('batch_feedback');
         Schema::dropIfExists('quote_requests');
     }
 };

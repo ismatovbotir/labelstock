@@ -33,13 +33,12 @@ class NewQuoteRequest extends Notification implements ShouldQueue
     public function toTelegram(object $notifiable): array
     {
         $q = $this->quote->loadMissing('listing');
-        $unit = __($q->listing->unit);
 
         $lines = [
             '📩 <b>'.e(__('New quote request')).'</b>',
             '',
             '<b>'.e($q->listing->t('name')).'</b>',
-            e(__('Quantity')).': <b>'.$q->quantity.' '.e($unit).'</b>',
+            e(__('Quantity')).': <b>'.e($q->amountText()).'</b>',
             '',
             '👤 '.e($q->buyer_name).($q->buyer_company ? ' · '.e($q->buyer_company) : ''),
             '📞 '.e($q->buyer_phone),

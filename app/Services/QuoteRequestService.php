@@ -32,7 +32,7 @@ final class QuoteRequestService
         app(AdminAlerts::class)->send('quote_request', [
             'buyer' => $quote->buyer_name.($quote->buyer_company ? ' ('.$quote->buyer_company.')' : ''),
             'seller' => $listing->seller->name, 'listing' => $listing->name,
-            'quantity' => $quote->quantity.' '.__($listing->unit),
+            'quantity' => $quote->setRelation('listing', $listing)->amountText(),
         ], null, ['source' => [$source->key(), ['bot' => $quote->source_ref ? '@'.$quote->source_ref : ''], $source->icon().' ']]);
 
         return $quote;

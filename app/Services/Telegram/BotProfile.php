@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services\Telegram;
 
-use App\Models\Concerns\HasTranslations;
 use App\Models\Setting;
 
 /**
@@ -54,7 +53,7 @@ final class BotProfile
     public function publish(): void
     {
         $texts = $this->texts();
-        $default = HasTranslations::defaultLocale();
+        $default = \App\Support\Locales::default();
 
         foreach ([null, ...array_keys(config('labelstock.locales'))] as $code) {
             $locale = $code ?? $default;
@@ -67,6 +66,6 @@ final class BotProfile
     /** The text in $locale, falling back to Uzbek. */
     private function pick(array $values, string $locale): string
     {
-        return trim($values[$locale] ?? '') ?: trim($values[HasTranslations::defaultLocale()] ?? '');
+        return trim($values[$locale] ?? '') ?: trim($values[\App\Support\Locales::default()] ?? '');
     }
 }

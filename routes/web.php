@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 // Each exists in every language: Uzbek without a prefix ("home"), others under /en, /ru, /zh ("l.home").
 // Build links with lroute(); see App\Support\Locales.
 $storefront = function () {
-    Route::get('/', App\Http\Controllers\Storefront\HomeController::class)->name('home');
+    Route::get('/', App\Http\Controllers\Storefront\HomeController::class)->middleware(App\Http\Middleware\CacheHomePage::class)->name('home');
     Route::get('/catalog', App\Livewire\Storefront\Catalog::class)->name('catalog');
     Route::get('/c/{category:slug}', App\Livewire\Storefront\Catalog::class)->name('catalog.category');
     Route::get('/listings/{slug}', [ListingController::class, 'show'])->name('listings.show');
@@ -44,6 +44,9 @@ Route::post('/locale/{locale}', function (string $locale) {
 
 // A quick offer's private page (no password: the link is the key).
 Route::get('/offer/{token}', App\Livewire\Storefront\OfferStatus::class)->middleware('throttle:60,1')->name('offer.show');
+// QR code on a box label (2026-12-18): the batch page with the feedback form, or a small feedback page when not live.
+Route::get('/batch/{ulid}', App\Http\Controllers\Storefront\BatchFeedbackController::class)->middleware('throttle:60,1')->name('batch.feedback');
+Route::get('/offer/{token}/box-labels', App\Http\Controllers\Storefront\OfferBoxLabelsController::class)->middleware('throttle:30,1')->name('offer.box-labels');
 
 // Seller sign-up and sign-in (sellers and super admins).
 Route::middleware('guest')->group(function () {
@@ -96,6 +99,7 @@ Route::prefix('admin')->name('admin.')->middleware([EnsureAdminPanelUser::class,
         Route::get('/gallery', Admin\Super\Gallery::class)->name('gallery');
         Route::get('/news', Admin\Super\NewsManager::class)->name('news');
         Route::get('/banners', Admin\Super\Banners::class)->name('banners');
+        Route::get('/seo', Admin\Super\SeoManager::class)->name('seo');
     });
 
     // Seller (stock owner). Company is open to a new seller login before its company exists (it creates it there).
@@ -105,6 +109,7 @@ Route::prefix('admin')->name('admin.')->middleware([EnsureAdminPanelUser::class,
         Route::get('/listings', Admin\Seller\MyListings::class)->name('listings');
         Route::get('/listings/create', Admin\Seller\ListingForm::class)->name('listings.create');
         Route::get('/listings/{listing}/edit', Admin\Seller\ListingForm::class)->name('listings.edit');
+        Route::get('/listings/{listing}/box-labels', App\Http\Controllers\Admin\Seller\BoxLabelsController::class)->name('listings.box-labels');
         Route::get('/quotes', Admin\Seller\QuoteRequests::class)->name('quotes');
         Route::get('/welcome', Admin\Seller\Welcome::class)->name('welcome');
     });

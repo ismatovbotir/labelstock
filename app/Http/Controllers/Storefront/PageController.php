@@ -20,7 +20,7 @@ class PageController extends Controller
             'listings' => $stats->totalListings(),
             'sellers' => Seller::visibleOnStorefront()->count(),
             'categories' => Category::where('is_active', true)->whereNull('parent_id')->count(),
-            'seo' => Seo::content(__('About LabelStock'), __('LabelStock is a marketplace for surplus adhesive labels, ribbons and auto-ID equipment in Uzbekistan: verified sellers, request a quote, the seller contacts you.'), lroute('about')),
+            'seo' => Seo::content(__('About LabelStock'), __('LabelStock is a marketplace for surplus adhesive labels, ribbons and auto-ID equipment in Uzbekistan: verified sellers, request a quote, the seller contacts you.'), lroute('about'), page: 'about'),
         ]);
     }
 
@@ -36,7 +36,7 @@ class PageController extends Controller
         return view('storefront.contacts', [
             'contacts' => $c,
             'bot' => config('services.telegram.bot_username'),
-            'seo' => Seo::content(__('Contacts'), __('Contact LabelStock: questions about listing your stock, verification or the catalog.'), lroute('contacts'), [$org]),
+            'seo' => Seo::content(__('Contacts'), __('Contact LabelStock: questions about listing your stock, verification or the catalog.'), lroute('contacts'), [$org], page: 'contacts'),
         ]);
     }
 }

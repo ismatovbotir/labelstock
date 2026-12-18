@@ -63,13 +63,15 @@ class PriceToolTest extends AdminTestCase
         $form->set('category_id', Category::where('slug', 'printers')->value('id'));
         $this->assertSame(['pcs', 'boxes'], $form->instance()->units);
         $this->assertSame(['pcs'], $form->instance()->quantityUnits); // counted in pieces only
-        $this->assertArrayHasKey('pcs_per_box', $form->instance()->packingFields);
-        // A box price only when a box holds more than 1.
-        $this->assertSame(['pcs'], $form->instance()->priceUnits);
-        $form->set('pcs_per_box', 1);
-        $this->assertSame(['pcs'], $form->instance()->priceUnits);
+        // Equipment (2026-12-18): one sell price, no packing, no box or batch price; the quantity is for information.
+        $this->assertTrue($form->instance()->singlePrice);
+        $this->assertSame([], $form->instance()->packingFields);
         $form->set('pcs_per_box', 4);
-        $this->assertSame(['pcs', 'boxes'], $form->instance()->priceUnits);
+        $this->assertSame(['pcs'], $form->instance()->priceUnits);
+        $form->set('formStep', 3)->assertSee(__('Sell price'))->assertDontSee(__('Price for the whole batch'));
+
+        $printer = new \App\Models\Listing(['category_id' => Category::where('slug', 'printers')->value('id'), 'unit' => 'pcs', 'price' => 1000, 'quantity' => 5, 'pcs_per_box' => 2]);
+        $this->assertSame(['units' => ['pcs' => ['price' => 1000.0, 'own' => true]], 'batch' => null], $printer->priceTable());
     }
 
     public function test_price_boxes_explain_the_conversion_and_the_batch_total_sets_the_unit_price(): void

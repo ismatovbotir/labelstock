@@ -23,7 +23,7 @@ class ItemRolesSeeder extends Seeder
     ];
 
     /** Item parameters that keep a default value (decided 2026-12-15: label colour White, adhesive Permanent, liner colour White). */
-    public const KEEP_DEFAULT = ['label_color', 'adhesive', 'liner_color'];
+    public const KEEP_DEFAULT = ['label_color', 'adhesive', 'liner', 'liner_color'];
 
     public function run(): void
     {
@@ -32,8 +32,9 @@ class ItemRolesSeeder extends Seeder
             $category = Category::where('slug', $slug)->first();
             if ($category) {
                 Attribute::where('category_id', $category->id)->whereIn('code', $codes)->update(['role' => Attribute::ROLE_ITEM]);
-                // Label colour and adhesive are always set (White / Permanent unless the seller picks another).
-                Attribute::where('category_id', $category->id)->whereIn('code', ['label_color', 'adhesive'])->update(['is_required' => true]);
+                // Label colour, adhesive and liner are always set (White / Permanent / Glassine unless the seller
+                // picks another; a label without a liner is "Linerless", not an empty choice).
+                Attribute::where('category_id', $category->id)->whereIn('code', ['label_color', 'adhesive', 'liner'])->update(['is_required' => true]);
                 // The seller chooses what the label is on purpose: no preset values for item parameters.
                 Attribute::where('category_id', $category->id)->whereIn('code', array_diff($codes, self::KEEP_DEFAULT))->update(['default_value' => null]);
             }

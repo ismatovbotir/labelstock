@@ -16,7 +16,7 @@ class QuoteRequest extends Model
     use HasFactory;
 
     /** listing_id, seller_id, locale and status are set by the app. */
-    protected $fillable = ['buyer_name', 'buyer_company', 'buyer_phone', 'buyer_email', 'quantity', 'message', 'buyer_telegram_id', 'buyer_telegram_username'];
+    protected $fillable = ['buyer_name', 'buyer_company', 'buyer_phone', 'buyer_email', 'quantity', 'unit', 'message', 'buyer_telegram_id', 'buyer_telegram_username'];
 
     protected function casts(): array
     {
@@ -89,5 +89,16 @@ class QuoteRequest extends Model
         return [array_map(fn (QuoteStatus $s) => [
             'text' => $s->icon().' '.$s->label(), 'callback_data' => "quote:status:{$this->id}:{$s->value}",
         ], $this->status->next())];
+    }
+
+    /** What was asked: "12 rolls", "3 boxes" or "Whole batch (100 rolls)". */
+    public function amountText(): string
+    {
+        $unit = $this->unit ?? $this->listing?->unit ?? 'pcs';
+        if ($unit === 'batch') {
+            return __('Whole batch').($this->listing ? ' ('.number_format((int) $this->listing->quantity, 0, '.', ' ').' '.__($this->listing->unit).')' : '');
+        }
+
+        return number_format((int) $this->quantity, 0, '.', ' ').' '.__($unit);
     }
 }

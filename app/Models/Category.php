@@ -18,9 +18,9 @@ class Category extends Model
     use HasFactory, HasTranslations;
 
     /** @var list<string> */
-    protected array $translatable = ['name', 'listing_prefix'];
+    protected array $translatable = ['name', 'listing_prefix', 'seo_title', 'seo_description', 'seo_intro'];
 
-    protected $fillable = ['parent_id', 'name', 'slug', 'listing_prefix', 'is_primary', 'sale_mode', 'requires_subscription', 'uses_items', 'is_active', 'sort'];
+    protected $fillable = ['parent_id', 'name', 'slug', 'listing_prefix', 'is_primary', 'sale_mode', 'requires_subscription', 'uses_items', 'default_class_code', 'default_package_code', 'is_active', 'sort', 'seo_title', 'seo_description', 'seo_intro'];
 
     protected static function booted(): void
     {
@@ -38,6 +38,25 @@ class Category extends Model
             'requires_subscription' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    /** MXIK code new listings start with: the category's own, else its parent's. */
+    public function classCode(): ?string
+    {
+        return $this->default_class_code ?: $this->parent?->default_class_code ?: null;
+    }
+
+    /**
+     * Default package code (soliq.uz): own, else the parent's. A package code belongs to an MXIK code, so a sub-category
+     * with its own MXIK code doesn't borrow the parent's package code.
+     */
+    public function packageCode(): ?string
+    {
+        if ($this->default_package_code) {
+            return $this->default_package_code;
+        }
+
+        return $this->default_class_code ? null : ($this->parent?->default_package_code ?: null);
     }
 
     public function parent(): BelongsTo

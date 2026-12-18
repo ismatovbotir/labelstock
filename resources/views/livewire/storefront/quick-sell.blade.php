@@ -71,6 +71,13 @@
       <p>{{ __('We check the company and each item, usually within one working day. Your private link to follow the offer (we emailed it too):') }}</p>
       <p><a class="btn btn-ghost" href="{{ route('offer.show', $offerToken) }}">{{ __('Open my offer') }} →</a></p>
     </section>
+    @php $boxItems = ($s = \App\Services\QuickOffer::find($offerToken)) ? \App\Http\Controllers\Storefront\OfferBoxLabelsController::listings($s->id) : collect(); @endphp
+    @if ($boxItems->isNotEmpty())
+      <section>
+        <h2><span class="n">🏷</span> {{ __('Box labels') }}</h2>
+        @include('livewire.storefront.partials.offer-box-labels', ['token' => $offerToken, 'items' => $boxItems])
+      </section>
+    @endif
     <section>
       <h2><span class="n">3</span> {{ __('Connect Telegram') }}</h2>
       @if ($telegramLinked)

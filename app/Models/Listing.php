@@ -21,7 +21,7 @@ class Listing extends Model
 
     /** name, slug and status are set by the app, never mass-assigned from input. */
     protected $fillable = [
-        'category_id', 'item_id', 'name_suffix', 'class_code', 'package_code', 'quantity', 'in_stock', 'unit',
+        'category_id', 'item_id', 'name_suffix', 'class_code', 'package_code', 'quantity', 'in_stock', 'unit', 'sell_by',
         'price', 'currency', 'price_on_request', 'description',
         'unit_prices', 'pcs_per_roll', 'rolls_per_box', 'pcs_per_box', 'boxes_per_carton',
     ];
@@ -59,6 +59,10 @@ class Listing extends Model
             return ['units' => [], 'batch' => null];
         }
         $values = $this->formValues();
+        // Equipment: one sell price, no batch total (the quantity is for information).
+        if (! $this->category?->isStock() && ! \App\Support\SellTerms::applies($this->category, $values)) {
+            return ['units' => [$this->unit => ['price' => (float) $this->price, 'own' => true]], 'batch' => null];
+        }
 
         return \App\Support\Packing::of($this)->prices((float) $this->price, $this->unit, (int) $this->quantity,
             \App\Support\Units::for($this->category, $values), $this->unit_prices ?? []);
@@ -66,6 +70,13 @@ class Listing extends Model
 
     protected static function booted(): void
     {
+        // Batch number (2026-12-18): a ULID, set once, printed on box labels and used in their QR link.
+        static::creating(function (Listing $l): void {
+            $l->ulid ??= (string) \Illuminate\Support\Str::ulid();
+        });
+        static::replicating(function (Listing $copy): void {
+            $copy->ulid = (string) \Illuminate\Support\Str::ulid(); // a copy is a new batch
+        });
         // Telegram web apps: the LabelStock app and this seller's shop show it.
         static::saved(fn (Listing $l) => \App\Jobs\RefreshTelegramCatalog::after($l->seller_id));
         static::deleted(fn (Listing $l) => \App\Jobs\RefreshTelegramCatalog::after($l->seller_id));

@@ -10,16 +10,18 @@ use Illuminate\Support\Collection;
  * Fields that only make sense when another field is set (by attribute code): a black mark needs its step and
  * height, a notch its step and height, a hole its diameter. They are shown and required only when the parent
  * field has a value, and dropped when it is cleared. Some need one particular option (WHEN): a label colour code
- * only when the label colour is "Colored".
+ * only when the label colour is "Colored". Others are dropped for one option (WHEN_NOT): no liner colour on a
+ * linerless label.
  */
 final class DependentFields
 {
     /** parent code => dependent codes */
     public const MAP = [
         'black_mark' => ['mark_pitch', 'mark_height'],
-        'notch' => ['notch_pitch', 'notch_height'],
+        'notch' => ['notch_pitch', 'notch_height', 'notch_width'],
         'hole' => ['hole_diameter'],
         'label_color' => ['label_color_code'],
+        'liner' => ['liner_color'],
     ];
 
     /** dependent code => the parent option (English name) it needs; others need any value */
@@ -27,13 +29,28 @@ final class DependentFields
         'label_color_code' => 'Colored',
     ];
 
+    /** dependent code => the parent option (English name) that hides it; any other value or none shows it */
+    public const WHEN_NOT = [
+        'liner_color' => 'Linerless',
+    ];
+
     /** The parent option id this field needs, or null when any value will do. */
     public static function requiredOption(object $parent, string $code): ?int
     {
         $name = self::WHEN[$code] ?? null;
 
-        return $name === null ? null
-            : $parent->options->first(fn ($o) => strcasecmp((string) $o->t('value', 'en'), $name) === 0)?->id;
+        return $name === null ? null : self::optionId($parent, $name);
+    }
+
+    /** True for a field hidden by one parent option (WHEN_NOT): shown, and optional as before, otherwise. */
+    public static function hiddenByOption(string $code): bool
+    {
+        return isset(self::WHEN_NOT[$code]);
+    }
+
+    private static function optionId(object $parent, string $name): ?int
+    {
+        return $parent->options->first(fn ($o) => strcasecmp((string) $o->t('value', 'en'), $name) === 0)?->id;
     }
 
     /**
@@ -45,9 +62,21 @@ final class DependentFields
         return $code === 'mark_pitch' && $fields->contains('code', 'size');
     }
 
-    /** Fill the worked-out fields: mark_pitch = label height once a black mark is chosen. @param array<int|string, mixed> $values */
+    /**
+     * Fill the worked-out fields: mark_pitch = label height once a black mark is chosen; a ribbon's core width left
+     * empty = the ribbon width (the usual case; the form shows it as the placeholder).
+     *
+     * @param array<int|string, mixed> $values
+     */
     public static function derive(Collection $fields, array $values): array
     {
+        $coreWidth = $fields->firstWhere('code', 'core_width');
+        $width = $fields->firstWhere('code', 'width');
+        if ($coreWidth && $width && blank($values[$coreWidth->id] ?? null)
+            && is_numeric($values[$width->id] ?? null) && $values[$width->id] > 0) {
+            $values[$coreWidth->id] = (float) $values[$width->id];
+        }
+
         $pitch = $fields->firstWhere('code', 'mark_pitch');
         $size = $fields->firstWhere('code', 'size');
         $mark = $fields->firstWhere('code', 'black_mark');
@@ -94,6 +123,9 @@ final class DependentFields
             return true;
         }
         $value = $values[$parent->id] ?? null;
+        if (isset(self::WHEN_NOT[$attribute->code])) {
+            return blank($value) || (int) $value !== self::optionId($parent, self::WHEN_NOT[$attribute->code]);
+        }
         if (isset(self::WHEN[$attribute->code])) {
             return filled($value) && (int) $value === self::requiredOption($parent, $attribute->code);
         }

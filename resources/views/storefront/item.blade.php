@@ -60,7 +60,7 @@
               <a class="br-more" href="{{ lroute('listings.show', $b->slug) }}" wire:navigate>{{ __('Batch details') }} →</a>
             </div>
             <div class="br-buy">
-              <div class="br-qty">@if ($b->in_stock)<b class="mono">{{ number_format($b->quantity, 0, '.', ' ') }}</b> {{ __($b->unit) }}@else<span class="st st-expired">{{ __('Out of stock') }}</span>@endif</div>
+              <div class="br-qty">@if ($b->in_stock)<b class="mono">{{ number_format($b->quantity, 0, '.', ' ') }}</b> {{ __($b->unit) }}@if ($sold = \App\Support\SellTerms::buyerText($b->sell_by))<small class="br-sold">{{ $sold }}</small>@endif @else<span class="st st-expired">{{ __('Out of stock') }}</span>@endif</div>
               @if ($b->price !== null && ! $b->price_on_request)
                 <div class="br-price"><b class="mono">{{ \App\Support\Packing::money((float) $b->price, $b->currency) }}</b> <small>{{ $b->currency }} / {{ __('unit.'.$b->unit) }}</small></div>
               @endif

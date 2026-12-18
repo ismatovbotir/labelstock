@@ -22,6 +22,7 @@
     $rows = max(1, min((int) $rows, 4));
     $gap = max((float) $gap, 0);
     $r = min(max((float) $r, 0), min($w, $h) / 2);
+    if (! empty($linerColor['none'])) { $liner = false; $linerColor = null; }   // linerless label
     $m = $liner ? \App\Support\LabelDrawing::LINER_MARGIN : 0;    // liner edge, mm
     $linerW = $across * $w + ($across - 1) * $gap + 2 * $m;
     // On a liner: a piece torn off the web with zigzag edges. By label height:

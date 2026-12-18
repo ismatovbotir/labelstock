@@ -46,6 +46,34 @@ class QuoteRequestTest extends AdminTestCase
             ->set('message', 'Toshkentga');
     }
 
+    public function test_buyer_requests_only_in_what_the_seller_offers(): void
+    {
+        Notification::fake();
+        $form = fn () => Livewire::test(QuoteRequestForm::class, ['listing' => $this->listing->fresh()])
+            ->set('buyer_name', 'Aziz')->set('buyer_phone', '+998 93 111 22 33');
+
+        // By the roll (100 rolls in stock): rolls only, up to the stock.
+        $this->listing->forceFill(['sell_by' => 'roll'])->save();
+        $form()->set('quantity', 101)->call('submit')->assertHasErrors('quantity');
+        $form()->set('quantity', 7)->call('submit')->assertHasNoErrors();
+        $q = QuoteRequest::latest('id')->first();
+        $this->assertSame(['rolls', 7], [$q->unit, $q->quantity]);
+        $this->assertStringContainsString('7', $q->amountText());
+
+        // By the box, 12 rolls a box: whole boxes only, 100 rolls = 8 boxes at most.
+        $this->listing->forceFill(['sell_by' => 'box', 'rolls_per_box' => 12])->save();
+        $form()->assertSee(__('boxes'))->set('quantity', 9)->call('submit')->assertHasErrors('quantity');
+        $form()->set('quantity', 8)->call('submit')->assertHasNoErrors();
+        $this->assertSame(['boxes', 8], [QuoteRequest::latest('id')->first()->unit, QuoteRequest::latest('id')->first()->quantity]);
+
+        // Whole batch only: no quantity to type; whatever is sent, the request is the whole batch.
+        $this->listing->forceFill(['sell_by' => 'batch'])->save();
+        $form()->assertDontSeeHtml('wire:model="quantity"')->set('quantity', 5)->call('submit')->assertHasNoErrors();
+        $q = QuoteRequest::latest('id')->first();
+        $this->assertSame(['batch', 1], [$q->unit, $q->quantity]);
+        $this->assertSame(__('Whole batch').' (100 '.__('rolls').')', $q->amountText());
+    }
+
     public function test_public_page_shows_only_visible_listings(): void
     {
         $this->get('/listings/'.$this->listing->slug)->assertOk()->assertSee($this->listing->t('name'));

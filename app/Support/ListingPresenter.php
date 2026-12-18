@@ -53,6 +53,12 @@ final class ListingPresenter
         return PaperDrawing::build($listing->category->fieldAttributes(), $listing->formValues());
     }
 
+    /** Ribbon roll picture (front and end view), or null for other categories / no width yet. */
+    public function ribbon(Listing $listing): ?array
+    {
+        return \App\Support\RibbonDrawing::build($listing->category->fieldAttributes(), $listing->formValues());
+    }
+
     /** Labels on the liner + roll from the side, or null when the listing has no label size. */
     public function layout(Listing $listing): ?array
     {

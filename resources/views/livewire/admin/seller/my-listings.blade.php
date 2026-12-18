@@ -33,6 +33,7 @@
               <a class="act act-view" href="{{ route('admin.listings.edit', $l) }}" wire:navigate>{{ __('Edit') }}</a>
               <button class="act act-ok" wire:click="submit({{ $l->id }})">{{ __('Submit') }}</button>
             @endcan
+            @include('livewire.admin.partials.box-labels-button')
           </div></td>
         </tr>
       @endforeach

@@ -31,6 +31,9 @@ trait ListingFields
     /** soliq.uz product class code (MXIK / ИКПУ, 17 digits) and package code; optional. */
     public string $class_code = '';
 
+    /** Roll goods: how the batch is sold (roll / box / whole batch), App\Support\SellTerms. */
+    public string $sell_by = \App\Support\SellTerms::DEFAULT;
+
     public string $package_code = '';
 
     public int|string $quantity = '';
@@ -251,6 +254,9 @@ trait ListingFields
         if ($this->isStock) {
             return $this->units;
         }
+        if ($this->singlePrice) {
+            return [$this->unit];
+        }
         $perBox = (int) (in_array('rolls', $this->units, true) ? $this->rolls_per_box : $this->pcs_per_box);
 
         return array_values(array_filter($this->units, fn ($u) => $u === $this->unit || ($u === 'boxes' && $perBox > 1)));
@@ -299,6 +305,9 @@ trait ListingFields
     #[Computed]
     public function packingFields(): array
     {
+        if ($this->singlePrice) {
+            return [];
+        }
         $units = $this->units;
         $rolls = in_array('rolls', $units, true);
         $piece = collect($units)->first(fn ($u) => in_array($u, ['labels', 'price_tags', 'tags', 'pcs'], true));
@@ -442,6 +451,7 @@ trait ListingFields
         $this->otherTexts = $listing->otherTexts();
         $this->name_suffix = (string) $listing->name_suffix;
         $this->class_code = (string) $listing->class_code;
+        $this->sell_by = $listing->sell_by ?? \App\Support\SellTerms::DEFAULT;
         $this->package_code = (string) $listing->package_code;
         $this->price = $listing->price;
         $this->description = (string) $listing->description;
@@ -452,9 +462,18 @@ trait ListingFields
     /** Empty the form but keep the category. */
     protected function resetListingFields(): void
     {
-        $this->reset(['values', 'name_suffix', 'class_code', 'package_code', 'quantity', 'unit', 'itemId', 'batch_price', 'price_on_request', 'price', 'currency', 'description', 'unit_prices', 'pcs_per_roll', 'rolls_per_box', 'pcs_per_box', 'boxes_per_carton']);
+        $this->reset(['values', 'name_suffix', 'class_code', 'sell_by', 'package_code', 'quantity', 'unit', 'itemId', 'batch_price', 'price_on_request', 'price', 'currency', 'description', 'unit_prices', 'pcs_per_roll', 'rolls_per_box', 'pcs_per_box', 'boxes_per_carton']);
         $this->resetSteps();
         $this->resetValidation();
+        $this->applyCategoryDefaults();
+    }
+
+    /** A new form starts with the category's class code (MXIK), set by the super admin; the seller may change it. */
+    protected function applyCategoryDefaults(): void
+    {
+        unset($this->category);
+        $this->class_code = (string) $this->category?->classCode();
+        $this->package_code = (string) $this->category?->packageCode();
     }
 
     /** Keep only the digits of the soliq.uz codes (sellers paste them with spaces or dashes). */
@@ -490,6 +509,13 @@ trait ListingFields
             throw $e;
         }
         $data['price_on_request'] = false;
+        if (! $this->sellsByTerms) {
+            $data['sell_by'] = null; // equipment and the like: no roll / box / batch choice
+        }
+        if ($this->singlePrice) {
+            $data['unit_prices'] = null;                  // one sell price only
+            $data['pcs_per_box'] = $data['rolls_per_box'] = $data['pcs_per_roll'] = $data['boxes_per_carton'] = null;
+        }
         $data['unit_prices'] = ($data['unit_prices'] ?? []) ?: null;
         // Names typed next to "Other": kept only while "Other" is the choice.
         $data['values']['_other'] = collect($this->otherTexts)
@@ -596,6 +622,20 @@ trait ListingFields
      *
      * @return array{shape: ?LabelShape, w: float, h: float, across: int, gap: float, caption: string}|null
      */
+    /** The category has a live drawing: labels (size), thermal paper (paper width) or ribbons (ribbon type). */
+    #[Computed]
+    public function hasDrawing(): bool
+    {
+        return $this->fields->contains(fn ($a) => $a->type === \App\Enums\AttributeType::Size || in_array($a->code, ['paper_width', 'ribbon_type'], true));
+    }
+
+    /** Live ribbon roll pictures (ribbons only), null until a width is entered. */
+    #[Computed]
+    public function ribbonPreview(): ?array
+    {
+        return \App\Support\RibbonDrawing::build($this->fields, $this->values);
+    }
+
     /** Live thermal paper roll picture (thermal paper only), null until a width is entered. */
     #[Computed]
     public function paperPreview(): ?array
@@ -607,6 +647,33 @@ trait ListingFields
     public function layoutPreview(): ?array
     {
         return LabelDrawing::build($this->fields, $this->values, $this->chosenShape);
+    }
+
+    /** Roll goods (labels, paper, ribbons) ask how the batch is sold. */
+    #[Computed]
+    public function sellsByTerms(): bool
+    {
+        return \App\Support\SellTerms::applies($this->category, $this->values);
+    }
+
+    /**
+     * Equipment (printers, scanners, PDAs, accessories: no surplus lots, no rolls): one sell price per piece; the
+     * quantity is only for information (decided 2026-12-18). No batch total, no box price, no packing.
+     */
+    #[Computed]
+    public function singlePrice(): bool
+    {
+        return ! $this->isStock && ! $this->sellsByTerms;
+    }
+
+    /** Placeholder of a number field worked out from another one: a ribbon's core width = the ribbon width. */
+    public function numberPlaceholder(Attribute $attribute): ?string
+    {
+        $from = ['core_width' => 'width'][$attribute->code] ?? null;
+        $source = $from ? $this->fields->firstWhere('code', $from) : null;
+        $value = $source ? ($this->values[$source->id] ?? null) : null;
+
+        return is_numeric($value) && $value > 0 ? rtrim(rtrim(number_format((float) $value, 2, '.', ''), '0'), '.') : null;
     }
 
     /** False for a dependent field whose parent is empty (e.g. black mark step with no black mark). */
@@ -638,6 +705,7 @@ trait ListingFields
             'boxes_per_carton' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'description' => ['nullable', 'string', 'max:2000'],
             'values' => ['array'],
+            'sell_by' => $this->sellsByTerms ? ['required', Rule::in(\App\Support\SellTerms::OPTIONS)] : ['nullable'],
         ];
 
         foreach ($this->fields as $attribute) {
@@ -661,6 +729,17 @@ trait ListingFields
                 $rules["values.{$attribute->id}.*"] = ['integer', Rule::exists('attribute_options', 'id')->where('attribute_id', $attribute->id)];
             }
         }
+        // A ribbon's core is at least as wide as the ribbon on it.
+        $coreWidth = $this->fields->firstWhere('code', 'core_width');
+        $ribbonWidth = $this->fields->firstWhere('code', 'width');
+        if ($coreWidth && $ribbonWidth) {
+            $rules["values.{$coreWidth->id}"][] = function ($key, $value, $fail) use ($ribbonWidth) {
+                $w = $this->values[$ribbonWidth->id] ?? null;
+                if (is_numeric($value) && is_numeric($w) && (float) $value < (float) $w) {
+                    $fail(__('The core can\'t be narrower than the ribbon (:w mm).', ['w' => rtrim(rtrim(number_format((float) $w, 1, '.', ''), '0'), '.')]));
+                }
+            };
+        }
 
         return $rules;
     }
@@ -673,7 +752,8 @@ trait ListingFields
             return ['nullable', 'numeric']; // set from the label height on save
         }
         // A black mark's step and height (and the like) are required once the black mark is chosen.
-        if ($parent = \App\Support\DependentFields::parent($this->fields, $attribute->code)) {
+        if (! \App\Support\DependentFields::hiddenByOption($attribute->code)
+            && $parent = \App\Support\DependentFields::parent($this->fields, $attribute->code)) {
             $option = \App\Support\DependentFields::requiredOption($parent, $attribute->code);
             $base = ['nullable', $option ? "required_if:values.{$parent->id},{$option}" : "required_with:values.{$parent->id}"];
         }

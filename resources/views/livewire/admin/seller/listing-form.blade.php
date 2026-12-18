@@ -9,7 +9,7 @@
   </div>
 
   <div style="display:flex;flex-direction:column;gap:16px;position:sticky;top:88px">
-    @if ($this->fields->contains('type', \App\Enums\AttributeType::Size))
+    @if ($this->hasDrawing)
       <div class="tcard"><div class="pad">@include('livewire.admin.partials.layout-preview')</div></div>
     @endif
   </div>

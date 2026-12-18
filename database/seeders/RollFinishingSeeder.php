@@ -6,7 +6,8 @@ use App\Models\Attribute;
 use App\Models\Category;
 
 /**
- * Brings a catalog seeded earlier up to date: black mark (+ step, height), side notch (+ step, height), hole
+ * Brings a catalog seeded earlier up to date: black mark (+ step, height), notch (one side / both / center + step,
+ * height, width), hole
  * (+ diameter) and perforation; "Hang tag" purpose; "Thermal paper and tags" name; no "None" options (an
  * empty field means none). Safe to run again.
  *   php artisan db:seed --class=RollFinishingSeeder
@@ -37,6 +38,15 @@ class RollFinishingSeeder extends CatalogSeeder
                     $options = $existing->options()->orderBy('sort')->get();
                     if ($row[6] !== [] && $options->count() === count($row[6])) {
                         $options->each(fn ($o, $k) => $o->setTranslations('value', $this->tr($row[6][$k]))->save());
+                    } elseif ($row[6] !== [] && $options->count() < count($row[6])) {
+                        // New options (notch: Center) are added after the existing ones.
+                        $known = $options->map(fn ($o) => $o->t('value', 'en'))->all();
+                        foreach ($row[6] as $option) {
+                            $tr = $this->tr($option);
+                            if (! in_array($tr['en'], $known, true)) {
+                                $existing->options()->make(['sort' => $existing->options()->max('sort') + 1])->setTranslations('value', $tr)->save();
+                            }
+                        }
                     }
                 } else {
                     $this->createAttribute($category, $row, 0);

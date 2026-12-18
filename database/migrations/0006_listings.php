@@ -26,6 +26,7 @@ return new class extends Migration
 
         Schema::create('listings', function (Blueprint $table) {
             $table->id();
+            $table->char('ulid', 26)->unique(); // batch number: printed on box labels, in their QR link (/batch/{ulid})
             $table->foreignId('seller_id')->constrained()->cascadeOnDelete();
             $table->foreignId('category_id')->constrained()->restrictOnDelete();
             $table->foreignId('item_id')->nullable()->constrained()->nullOnDelete(); // labels: the global item this batch is a lot of
@@ -40,6 +41,8 @@ return new class extends Migration
             $table->unsignedInteger('quantity');
             $table->boolean('in_stock')->default(true); // quantity 0 = out of stock
             $table->string('unit', 20)->default('rolls'); // per top-level category, see config('labelstock.units')
+            // Roll goods: the smallest amount a buyer can take (roll / box / batch), App\Support\SellTerms.
+            $table->string('sell_by', 10)->nullable();
             // Optional packing; lets the form suggest prices for the other units.
             $table->unsignedInteger('pcs_per_roll')->nullable();
             $table->unsignedInteger('rolls_per_box')->nullable();

@@ -6,7 +6,6 @@ namespace App\Livewire\Admin\Seller;
 
 use App\Livewire\Concerns\ListingFields;
 use App\Models\Category;
-use App\Models\Concerns\HasTranslations;
 use App\Models\Listing;
 use App\Services\ListingNameBuilder;
 use App\Services\ListingService;
@@ -35,6 +34,7 @@ class ListingForm extends Component
             $this->fillListingFields($listing);
         } else {
             $this->category_id = Category::where('is_active', true)->ordered()->value('id');
+            $this->applyCategoryDefaults();
         }
     }
 
@@ -48,7 +48,7 @@ class ListingForm extends Component
         $this->resetSteps();
         $this->values = [];
         $this->resetValidation();
-        unset($this->category);
+        $this->applyCategoryDefaults(); // new form only: the category can't change while editing
     }
 
     public function save(ListingService $service, bool $submit = false): void
@@ -80,7 +80,7 @@ class ListingForm extends Component
     public function render(ListingNameBuilder $names): View
     {
         $previewNames = $this->category ? $names->names($this->category, $this->values, $this->name_suffix) : [];
-        $baseName = $previewNames[HasTranslations::defaultLocale()] ?? '';
+        $baseName = $previewNames[\App\Support\Locales::default()] ?? '';
 
         return view('livewire.admin.seller.listing-form', [
             'categories' => Category::where('is_active', true)->ordered()->get(),

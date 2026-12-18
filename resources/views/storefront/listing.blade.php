@@ -53,6 +53,13 @@
           <div class="layout-stage paper-stage" style="height:300px"><x-admin.paper-roll :paper="$paper" /></div>
           <figcaption class="layout-caption">{{ $paper['caption'] }}</figcaption>
         </figure>
+      @elseif ($listing->images->isEmpty() && ($ribbon = app(\App\Support\ListingPresenter::class)->ribbon($listing)))
+        <figure style="margin:8px 0 0">
+          {{-- 3D roll first (the main picture), then the front and end views with the measurements --}}
+          <div class="layout-stage paper-stage" style="height:320px"><x-admin.ribbon-3d :ribbon="$ribbon" /></div>
+          <div class="layout-stage paper-stage" style="height:220px;margin-top:8px"><x-admin.ribbon-roll :ribbon="$ribbon" /></div>
+          <figcaption class="layout-caption">{{ $ribbon['caption'] }}</figcaption>
+        </figure>
       @endif
 
       @if ($itemBatches->count() > 1)
@@ -77,6 +84,7 @@
         @if ($listing->class_code)<tr><td>{{ __('Class code (MXIK)') }}</td><td class="mono">{{ $listing->class_code }}</td></tr>@endif
         @if ($listing->package_code)<tr><td>{{ __('Package code') }}</td><td class="mono">{{ $listing->package_code }}</td></tr>@endif
         <tr><td>{{ __('Quantity') }}</td><td>{{ number_format($listing->quantity, 0, '.', ' ') }} {{ __($listing->unit) }}</td></tr>
+        @if ($sold = \App\Support\SellTerms::buyerText($listing->sell_by))<tr><td>{{ __('Sold') }}</td><td><b>{{ $sold }}</b></td></tr>@endif
         @if ($listing->pcs_per_roll)<tr><td>{{ __('Pieces per roll') }}</td><td>{{ number_format($listing->pcs_per_roll, 0, '.', ' ') }}</td></tr>@endif
         @if ($listing->rolls_per_box)<tr><td>{{ __('Rolls per box') }}</td><td>{{ number_format($listing->rolls_per_box, 0, '.', ' ') }}</td></tr>@endif
         @if ($listing->pcs_per_box)<tr><td>{{ __('Pieces per box') }}</td><td>{{ number_format($listing->pcs_per_box, 0, '.', ' ') }}</td></tr>@endif
@@ -149,5 +157,19 @@
     </section>
   @endif
 </div>
+
+{{-- Scanned the QR code on a box label (/batch/{ulid} → ?feedback=1&box=N): the feedback form opens by itself. --}}
+@if (request()->boolean('feedback'))
+  @php $fbBox = max(0, (int) request()->query('box')) ?: null; @endphp
+  <dialog class="fb-modal" x-data x-init="$el.showModal()" aria-labelledby="fb-title">
+    <div class="fb-modal-head">
+      <div><div class="eyebrow">{{ __('Batch') }} № {{ \App\Support\BoxLabels::batchNumber($listing) }}@if ($fbBox) · {{ __('Box') }} {{ $fbBox }}@endif</div>
+        <h2 id="fb-title">{{ __('Leave feedback about this batch') }}</h2></div>
+      <form method="dialog"><button class="fb-x" aria-label="{{ __('Close') }}" title="{{ __('Close') }}">×</button></form>
+    </div>
+    <p class="fb-name">{{ $listing->t('name') }}</p>
+    <livewire:storefront.batch-feedback-form :listing="$listing" :box="$fbBox" />
+  </dialog>
+@endif
 </x-layouts.storefront>
 

@@ -1,0 +1,13 @@
+{{-- Search console verification and analytics, set by the super admin (Tools → SEO). Ids are checked on save. --}}
+@php $site = \App\Support\SeoSettings::site(); @endphp
+@if ($site['google_verification'] !== '')<meta name="google-site-verification" content="{{ $site['google_verification'] }}">
+@endif
+@if ($site['yandex_verification'] !== '')<meta name="yandex-verification" content="{{ $site['yandex_verification'] }}">
+@endif
+@if ($site['google_analytics'] !== '')
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ $site['google_analytics'] }}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ $site['google_analytics'] }}');</script>
+@endif
+@if ($site['yandex_metrica'] !== '')
+<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym({{ $site['yandex_metrica'] }},'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true});</script>
+@endif

@@ -134,13 +134,13 @@ class DemoSeeder extends Seeder
             [$seller, 'approved', 'Sale tags', 150, 'rolls', 10, 18000, [
                 $id('paper_purpose') => $opt('paper_purpose', 'Price tag'), $id('paper_width') => 40, $id('paper_length') => 60,
                 $id('paper_density') => 120, $id('paper_color') => $opt('paper_color', 'Yellow'),
-                $id('notch') => $opt('notch', 'Both sides'), $id('notch_pitch') => 30, $id('notch_height') => 3,
+                $id('notch') => $opt('notch', 'Both sides'), $id('notch_pitch') => 30, $id('notch_height') => 3, $id('notch_width') => 3,
                 $id('perforation') => $opt('perforation', 'Yes'), $id('paper_core') => $opt('paper_core', '1″ (25 mm)'),
             ]],
             [$seller, 'approved', 'Apparel', 40, 'boxes', 1, 950000, [
                 $id('paper_purpose') => $opt('paper_purpose', 'Hang tag'), $id('paper_width') => 35, $id('paper_length') => 100,
                 $id('paper_density') => 200, $id('paper_color') => $opt('paper_color', 'White'),
-                $id('notch') => $opt('notch', 'Both sides'), $id('notch_pitch') => 50, $id('notch_height') => 4,
+                $id('notch') => $opt('notch', 'Both sides'), $id('notch_pitch') => 50, $id('notch_height') => 4, $id('notch_width') => 4,
                 $id('hole') => $opt('hole', 'Round hole'), $id('hole_diameter') => 4,
                 $id('paper_core') => $opt('paper_core', '1″ (25 mm)'), $id('paper_origin') => $opt('paper_origin', 'Uzbekistan'),
             ]],

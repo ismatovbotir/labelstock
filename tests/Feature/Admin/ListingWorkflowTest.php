@@ -32,7 +32,28 @@ class ListingWorkflowTest extends AdminTestCase
         $this->assertSame('标签 58×40 mm · 热敏纸 · 3″ (76 mm) · Batch A', $listing->t('name', 'zh'));
         $this->assertSame(ListingStatus::Draft, $listing->status);
         $this->assertSame($this->seller->seller_id, $listing->seller_id);
-        $this->assertCount(12, $listing->values); // + the label defaults: 1 column, 0 gap, white label, permanent, paper core, white liner, face out, no perforation
+        $this->assertCount(13, $listing->values); // + the label defaults: 1 column, 0 gap, white label, permanent, paper core, glassine, white liner, face out, no perforation
+    }
+
+    public function test_roll_goods_ask_how_the_batch_is_sold_and_buyers_see_it(): void
+    {
+        $form = Livewire::actingAs($this->seller)->test(ListingForm::class)
+            ->set('category_id', $this->labels->id)
+            ->assertSet('sell_by', 'roll') // new forms start at "by the roll"
+            ->set('values', $this->labelValues())->set('quantity', 100)->set('price', 38000);
+        $this->assertTrue($form->instance()->sellsByTerms);
+        $form->set('sell_by', 'pallet')->call('save')->assertHasErrors('sell_by');
+        $form->set('sell_by', 'batch')->call('save')->assertHasNoErrors();
+
+        $listing = Listing::sole();
+        $this->assertSame('batch', $listing->sell_by);
+        app(ListingService::class)->approve($listing);
+        $this->get(route('listings.show', $listing->fresh()->slug))->assertOk()->assertSee(__('Whole batch only'));
+
+        // Equipment has no roll / box / batch choice.
+        $printers = \App\Models\Category::where('slug', 'printers')->firstOrFail();
+        $this->assertFalse(\App\Support\SellTerms::applies($printers));
+        $this->assertTrue(\App\Support\SellTerms::applies(\App\Models\Category::where('slug', 'ribbons')->firstOrFail()));
     }
 
     public function test_required_attributes_are_validated(): void

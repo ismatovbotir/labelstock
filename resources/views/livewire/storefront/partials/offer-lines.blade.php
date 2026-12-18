@@ -44,7 +44,11 @@
                 </select>
                 @break
               @case('number')
+                @if ($choices = \App\Support\NumberChoices::for($fields, $a, $line['values'] ?? []))
+                  <x-number-choice :model="$key" :choices="$choices" :value="$line['values'][$a->id] ?? null" :unit="$a->unit ? __($a->unit) : null" :aria-label="$a->t('name')" />
+                @else
                 <div class="input-unit"><input class="input mono" wire:model="{{ $key }}" inputmode="decimal">@if ($a->unit)<b>{{ __($a->unit) }}</b>@endif</div>
+                @endif
                 @break
               @default
                 <input class="input" wire:model="{{ $key }}" maxlength="120">

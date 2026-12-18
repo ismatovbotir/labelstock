@@ -40,6 +40,7 @@ class QuickOfferTest extends AdminTestCase
             'values' => [$a('size')->id => ['w' => '58', 'h' => '40'], $a('core')->id => (string) $a('core')->options[2]->id, $a('material')->id => (string) $a('material')->options[0]->id,
                 $a('label_color')->id => (string) $a('label_color')->options->first(fn ($o) => $o->t('value', 'en') === 'White')->id,
                 $a('adhesive')->id => (string) $a('adhesive')->options->first(fn ($o) => $o->t('value', 'en') === 'Permanent')->id,
+                $a('liner')->id => (string) $a('liner')->options->first(fn ($o) => $o->t('value', 'en') === 'Glassine')->id,
                 $a('winding')->id => (string) $a('winding')->options->first(fn ($o) => str_starts_with($o->t('value', 'en'), 'Outside'))->id],
             'quantity' => '12', 'unit' => 'rolls', 'per_roll' => '', 'per_box' => '', 'price' => '600000', 'note' => '',
         ];
@@ -89,6 +90,31 @@ class QuickOfferTest extends AdminTestCase
             return QuickOffer::find($n->token)?->is($seller);
         });
         $this->assertNotNull($user->fresh()->telegram_link_token);
+    }
+
+    public function test_the_last_step_prints_a_label_for_every_box_with_the_offer_link_as_key(): void
+    {
+        $page = $this->submit([$this->line(['per_box' => '4']), $this->sized('100', '150')]);   // 12 rolls, 4 per box = 3 boxes; no packing = 1
+        $token = $page->get('offerToken');
+        $seller = QuickOffer::find($token);
+        [$first, $second] = $seller->listings()->oldest('id')->get()->all();
+        $this->assertSame(3, \App\Support\BoxLabels::boxCount($first));
+
+        $page->assertSee(__('Print box labels'))->assertSee(route('offer.box-labels', $token), false)
+            ->assertSee('name="boxes['.$first->id.']"', false)->assertSee('value="3"', false);
+        $this->get(route('offer.show', $token))->assertOk()->assertSee(__('Print box labels'));
+
+        $pages = fn (string $pdf) => preg_match_all('#/Type\s*/Page[^s]#', $pdf);
+        $pdf = $this->get(route('offer.box-labels', $token))->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
+        $this->assertSame(4, $pages($pdf));                                                // 3 + 1, one label per box
+        $pdf = $this->get(route('offer.box-labels', ['token' => $token, 'boxes' => [$first->id => 2, $second->id => 0]]))->getContent();
+        $this->assertSame(2, $pages($pdf));                                                // 0 skips an item
+        $this->get(route('offer.box-labels', ['token' => $token, 'mode' => 'download']))->assertHeader('Content-Disposition', 'attachment; filename="box-labels.pdf"');
+        $this->get(route('offer.box-labels', ['token' => $token, 'mode' => 'print']))->assertOk()->assertSee('print()', false);
+
+        // The link is the key: a wrong one shows nothing.
+        $this->get(route('offer.box-labels', (string) \Illuminate\Support\Str::uuid()))->assertNotFound();
+        $this->get(route('offer.box-labels', 'not-a-token'))->assertNotFound();
     }
 
     public function test_lines_and_contacts_are_validated(): void
@@ -194,6 +220,8 @@ class QuickOfferTest extends AdminTestCase
         $this->submit([$receipt, $tag])->assertHasNoErrors();
         $seller = Seller::where('inn', '305123456')->firstOrFail();
         $paper = $seller->listings()->where('category_id', $thermal->id)->firstOrFail();
+        // A quick offer sells the whole batch.
+        $this->assertSame(['batch'], $seller->listings()->pluck('sell_by')->unique()->values()->all());
         $this->assertEquals(50000, $paper->price);            // 2 000 000 for all 40 boxes
         $this->assertSame(50, $paper->rolls_per_box);
         $this->assertNull($paper->pcs_per_roll);               // receipt rolls have no pieces

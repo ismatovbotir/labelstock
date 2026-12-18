@@ -68,6 +68,8 @@ class QuoteRequests extends Component
                 ->latest()
                 ->paginate(20),
             'statuses' => QuoteStatus::cases(),
+            // Feedback left from the QR codes on box labels (newest 30).
+            'feedback' => \App\Models\BatchFeedback::where('seller_id', auth()->user()->seller_id)->with('listing')->latest()->limit(30)->get(),
             'user' => auth()->user()->fresh(),
             'botConfigured' => filled(config('services.telegram.bot_token')) && filled(config('services.telegram.bot_username')),
             'linkMinutes' => TelegramLinker::TOKEN_MINUTES,

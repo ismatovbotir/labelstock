@@ -30,6 +30,11 @@ final class RibbonKnowledge
             'use' => 'Chemicals, electronics, outdoor and medical labels',
             'durability' => 'Highest: resists solvents, heat, scratches and sunlight',
         ],
+        'wash care' => [
+            'media' => ['Nylon taffeta', 'Polyester satin', 'Cotton and textile tapes'],
+            'use' => 'Garment care labels: washing, ironing and size marks',
+            'durability' => 'Withstands washing, dry cleaning and ironing',
+        ],
     ];
 
     public const CODE = 'ribbon_type';

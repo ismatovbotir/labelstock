@@ -23,11 +23,11 @@ final class Seo
     /** @return array<string, mixed> */
     public static function home(): array
     {
-        $title = __('Surplus adhesive labels in Uzbekistan').' | '.self::BRAND;
+        $title = SeoSettings::pageText('home', 'title') ?? __('Surplus adhesive labels in Uzbekistan').' | '.self::BRAND;
 
         return self::page(
             title: $title,
-            description: __('Producers and resellers across Uzbekistan list their extra rolls here. Filter by size, core and material, see the exact layout, and ask the seller for a price.'),
+            description: SeoSettings::pageText('home', 'description') ?? __('Producers and resellers across Uzbekistan list their extra rolls here. Filter by size, core and material, see the exact layout, and ask the seller for a price.'),
             canonical: lroute('home'),
             jsonLd: [
                 [
@@ -69,6 +69,15 @@ final class Seo
         $description = $category
             ? __(':category from verified sellers in Uzbekistan. Filter by the exact spec you need and ask the seller for a price.', ['category' => $name])
             : __('All surplus label batches, ribbons, printers and scanners from verified sellers in Uzbekistan. Filter by exact spec and ask for a price.');
+
+        // The admin's own texts (category SEO, or the catalog page's) win over the automatic ones.
+        if ($category) {
+            $title = SeoSettings::localOnly($category, 'seo_title') ?? $title;
+            $description = SeoSettings::localOnly($category, 'seo_description') ?? $description;
+        } else {
+            $title = SeoSettings::pageText('catalog', 'title') ?? $title;
+            $description = SeoSettings::pageText('catalog', 'description') ?? $description;
+        }
 
         $crumbs = [[__('Home'), lroute('home')]];
         if ($category) {
@@ -199,11 +208,19 @@ final class Seo
         return self::page($title, $description, $url, robots: $batches->isEmpty() ? 'noindex,follow' : null, type: 'product', jsonLd: [$product, self::breadcrumbs($crumbs)]);
     }
 
-    public static function content(string $name, string $description, string $url, array $jsonLd = []): array
+    public static function content(string $name, string $description, string $url, array $jsonLd = [], ?string $page = null): array
     {
         $crumbs = self::breadcrumbs([[__('Home'), lroute('home')], [$name, $url]]);
+        $title = ($page ? SeoSettings::pageText($page, 'title') : null) ?? self::fit($name, ' | '.self::BRAND);
+        $description = ($page ? SeoSettings::pageText($page, 'description') : null) ?? $description;
 
-        return self::page(self::fit($name, ' | '.self::BRAND), $description, $url, jsonLd: [...$jsonLd, $crumbs]);
+        return self::page($title, $description, $url, jsonLd: [...$jsonLd, $crumbs]);
+    }
+
+    /** A private page (a QR landing, an offer): never indexed, no structured data. */
+    public static function private(string $name, string $description, string $url): array
+    {
+        return self::page(self::fit($name, ' | '.self::BRAND), $description, $url, robots: 'noindex,nofollow');
     }
 
     /** A news post: NewsArticle with real dates, image only when there is one. */
@@ -238,7 +255,7 @@ final class Seo
             'canonical' => $canonical,
             'robots' => $robots ?? 'index,follow',
             'type' => $type,
-            'image' => $image,
+            'image' => $image ?? SeoSettings::ogImage(),
             'locale' => self::OG_LOCALES[$locale] ?? 'uz_UZ',
             'localeAlternates' => collect(self::OG_LOCALES)->except($locale)->values()->all(),
             'jsonLd' => $jsonLd,

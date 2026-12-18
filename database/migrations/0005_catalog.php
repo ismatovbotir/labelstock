@@ -27,9 +27,19 @@ return new class extends Migration
             $table->boolean('requires_subscription')->default(true);
             // Items: listings are batches of global items (labels). Sub-categories follow their parent.
             $table->boolean('uses_items')->default(false);
+            // soliq.uz class code (MXIK, 17 digits) new listings start with; a sub-category without one uses its parent's.
+            $table->string('default_class_code', 17)->nullable();
+            $table->string('default_package_code', 20)->nullable();
             $table->boolean('is_active')->default(true);
             $table->string('access_level', 20)->nullable(); // monetization seam: null = public
             $table->unsignedInteger('sort')->default(0);
+            // SEO (super admin → SEO): own title / description for search results and an intro on the category page.
+            $table->string('seo_title')->nullable();
+            $table->json('seo_title_i18n')->nullable();
+            $table->string('seo_description', 300)->nullable();
+            $table->json('seo_description_i18n')->nullable();
+            $table->text('seo_intro')->nullable();
+            $table->json('seo_intro_i18n')->nullable();
             $table->timestamps();
         });
 
