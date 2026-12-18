@@ -1469,5 +1469,10 @@
     "👋 You are a LabelStock admin. Alerts come to this chat, and photos, files and voice messages people send to the bot are forwarded here.": "👋 Siz LabelStock adminisiz. Ogohlantirishlar shu chatga keladi, odamlar botga yuborgan rasm, fayl va ovozli xabarlar ham shu yerga uzatiladi.",
     "seller": "sotuvchi",
     "buyer": "xaridor",
-    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "Rahmat! Uni LabelStock jamoasiga yetkazdik, javob shu yerga keladi. Savollarni matn bilan ham yozishingiz mumkin."
+    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "Rahmat! Uni LabelStock jamoasiga yetkazdik, javob shu yerga keladi. Savollarni matn bilan ham yozishingiz mumkin.",
+    "Reply to this message to answer them.": "Javob berish uchun shu xabarga Reply qiling.",
+    "LabelStock team": "LabelStock jamoasi",
+    "Reply to this message to write back to the team.": "Jamoaga yozish uchun shu xabarga Reply qiling.",
+    "Sent to :name.": ":name ga yuborildi.",
+    "Not delivered: :error": "Yetkazilmadi: :error"
 }

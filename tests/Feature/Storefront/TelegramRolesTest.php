@@ -216,4 +216,44 @@ class TelegramRolesTest extends AdminTestCase
         $this->webhook(['message' => ['message_id' => 34, 'chat' => ['id' => 4100, 'type' => 'private'], 'from' => ['id' => 4100], 'photo' => [['file_id' => 'x']]]]);
         $this->assertFalse(Http::recorded()->contains(fn ($p) => str_ends_with($p[0]->url(), '/forwardMessage')));
     }
+
+    public function test_an_admin_replies_from_the_bot_and_the_person_answers_back(): void
+    {
+        config(['services.telegram.admin_ids' => ['4100']]);
+        TelegramUser::create(['registered_at' => now(), 'telegram_id' => 901, 'name' => 'Dilshod K', 'phone' => '+998905556677', 'locale' => 'ru']);
+        // One fake for the whole test (a later Http::fake would not replace it); the team's answer gets id 777.
+        $calls = 0;
+        $answerId = null;
+        Http::fake(['api.telegram.org/*' => function ($request) use (&$calls, &$answerId) {
+            $id = 100 + ++$calls;
+            if (str_contains((string) ($request->data()['text'] ?? ''), 'Пришлите')) {
+                $id = $answerId = 777;
+            }
+
+            return Http::response(['ok' => true, 'result' => ['message_id' => $id]]);
+        }]);
+
+        // The person sends a photo: the admin gets the "who" line (#101) and the forward (#102).
+        $this->webhook(['message' => ['message_id' => 33, 'chat' => ['id' => 901, 'type' => 'private'], 'from' => ['id' => 901], 'photo' => [['file_id' => 'abc']]]]);
+
+        // The admin replies to the forwarded photo with text: it reaches the person, signed by the team, in their language.
+        $this->webhook(['message' => ['message_id' => 50, 'chat' => ['id' => 4100, 'type' => 'private'], 'from' => ['id' => 4100],
+            'text' => 'Пришлите размер, пожалуйста', 'reply_to_message' => ['message_id' => 102]]])->assertOk();
+        $toUser = Http::recorded()->map(fn ($p) => $p[0]->data())->first(fn ($d) => ($d['chat_id'] ?? '') === '901' && str_contains($d['text'] ?? '', 'Пришлите'));
+        $this->assertStringContainsString('Пришлите размер', $toUser['text']);
+        $this->assertStringContainsString(trans('LabelStock team', [], 'ru'), $toUser['text']);
+        $this->assertTrue($this->sent('Dilshod K'));                     // "✓ Sent to Dilshod K" for the admin
+        $this->assertNotNull($answerId);
+
+        // A photo reply is copied as it is.
+        $this->webhook(['message' => ['message_id' => 51, 'chat' => ['id' => 4100, 'type' => 'private'], 'from' => ['id' => 4100],
+            'photo' => [['file_id' => 'p']], 'reply_to_message' => ['message_id' => 101]]])->assertOk();
+        $this->assertTrue(Http::recorded()->contains(fn ($p) => str_ends_with($p[0]->url(), '/copyMessage') && $p[0]->data()['chat_id'] === '901'));
+
+        // The person replies to the team's answer with text: it goes to the admins, not to the AI.
+        $this->webhook(['message' => ['message_id' => 34, 'chat' => ['id' => 901, 'type' => 'private'], 'from' => ['id' => 901],
+            'text' => '58x40, 3000 рулонов', 'reply_to_message' => ['message_id' => $answerId]]])->assertOk();
+        $this->assertTrue(Http::recorded()->contains(fn ($p) => str_ends_with($p[0]->url(), '/forwardMessage') && $p[0]->data()['chat_id'] === '4100'));
+        $this->assertSame(0, \App\Models\BotQuestion::count());
+    }
 }

@@ -46,6 +46,15 @@ class CategorySpecsSeeder extends CatalogSeeder
                 }
             }
             // Options no longer offered: removed with the values that used them (by English name).
+            foreach ($spec['retype'] ?? [] as $code => $type) {
+                // Same storage (one value row per chosen option), so a single choice becomes multiple choice as it is.
+                foreach ($category->attributes()->where('code', $code)->get() as $attribute) {
+                    $default = $attribute->default_value;
+                    $attribute->type = $type;
+                    $attribute->default_value = $type === AttributeType::Multi && $default !== null && ! is_array($default) ? [(int) $default] : $default;
+                    $attribute->save();
+                }
+            }
             foreach ($spec['drop_options'] ?? [] as $code => $names) {
                 $attribute = $category->attributes()->where('code', $code)->with('options')->first();
                 $attribute?->options->filter(fn ($o) => in_array(mb_strtolower((string) $o->t('value', 'en')), array_map('mb_strtolower', $names), true))
@@ -172,7 +181,9 @@ class CategorySpecsSeeder extends CatalogSeeder
                     [['RFID o\'quvchi', 'RFID reader', 'RFID-считыватель', 'RFID 读写器'], 'rfid_reader', AttributeType::Select, null, false, null, $rfidReader],
                     [['Holati', 'Condition', 'Состояние', '成色'], 'condition', AttributeType::Select, null, false, null, $condition],
                 ],
-                'options' => ['brand' => ['Mindeo', 'Urovo', $other], 'scan_engine' => ['2D AI']],
+                'options' => ['brand' => ['Mindeo', 'Urovo', $other], 'scan_engine' => ['2D AI'], 'connection' => [['RS-232 (COM)', 'RS-232 (COM)', 'RS-232 (COM)', 'RS-232 (COM)']]],
+                // Connection is multiple choice (2026-12-18): USB / Bluetooth / 2.4 GHz / RS-232 together.
+                'retype' => ['connection' => AttributeType::Multi],
                 // Scan engine (2026-12-18): 2D (default) or 2D AI; 1D is no longer offered.
                 'drop_options' => ['scan_engine' => ['1D']],
             ],

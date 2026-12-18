@@ -58,6 +58,22 @@ class TelegramWebhookController extends Controller
             return;
         }
 
+        // Support chat (2026-12-18): an admin's Reply to a forwarded message goes to that person; the person's Reply to an
+        // admin's answer goes back to the admins (text too, not to the AI).
+        if ($replyTo = data_get($message, 'reply_to_message.message_id')) {
+            if (self::isAdmin($message, User::where('telegram_chat_id', $chatId)->first())
+                && $userChat = Cache::get(self::relayKey($chatId, (int) $replyTo))) {
+                $this->replyFromAdmin($message, $chatId, (string) $userChat);
+
+                return;
+            }
+            if (Cache::get(self::answerKey($chatId, (int) $replyTo))) {
+                $this->forwardToAdmins($message, $chatId, thank: false);
+
+                return;
+            }
+        }
+
         // A shared contact: link the chat to the company with that phone (only the sender's own number).
         if ($contact = data_get($message, 'contact')) {
             $own = (string) data_get($contact, 'user_id') === (string) data_get($message, 'from.id');
@@ -336,7 +352,7 @@ class TelegramWebhookController extends Controller
     }
 
     /** Forward a non-text message to every admin with a line saying who sent it; tell the sender it was passed on. */
-    private function forwardToAdmins(array $message, string $chatId): void
+    private function forwardToAdmins(array $message, string $chatId, bool $thank = true): void
     {
         $known = User::where('telegram_chat_id', $chatId)->first();
         if (self::isAdmin($message, $known)) {
@@ -353,16 +369,58 @@ class TelegramWebhookController extends Controller
 
         foreach (\App\Services\AdminAlerts::envIds() as $adminChat) {
             try {
-                $this->telegram->sendMessage($adminChat, $head);
-                $this->telegram->forwardMessage($adminChat, $chatId, (int) data_get($message, 'message_id'));
+                // Both the "who" line and the forwarded message can be replied to: remember whose they are.
+                foreach ([$this->telegram->sendMessage($adminChat, $head."\n<i>".e(__('Reply to this message to answer them.')).'</i>'),
+                    $this->telegram->forwardMessage($adminChat, $chatId, (int) data_get($message, 'message_id'))] as $sent) {
+                    if (isset($sent['message_id'])) {
+                        Cache::put(self::relayKey($adminChat, (int) $sent['message_id']), $chatId, now()->addDays(30));
+                    }
+                }
             } catch (\Throwable $e) {
                 report($e);
             }
+        }
+        if (! $thank) {
+            return;
         }
         $lang = substr((string) ($from['language_code'] ?? ''), 0, 2);
         $this->withLocale($known?->preferredLocale() ?? $person?->locale ?? self::chosenLanguage($chatId)
             ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale')),
             fn () => $this->telegram->sendMessage($chatId, e(__('Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.'))));
+    }
+
+
+    /** An admin answered a forwarded message: send the answer (text, photo, file, voice…) to that person. */
+    private function replyFromAdmin(array $message, string $adminChat, string $userChat): void
+    {
+        $person = TelegramUser::where('telegram_id', (int) $userChat)->first();
+        $seller = User::where('telegram_chat_id', $userChat)->first();
+        $locale = $seller?->preferredLocale() ?? $person?->locale ?? self::chosenLanguage($userChat) ?? config('app.locale');
+        try {
+            $text = (string) data_get($message, 'text', '');
+            $sent = $this->withLocale($locale, fn () => $text !== ''
+                ? $this->telegram->sendMessage($userChat, '💬 <b>'.e(__('LabelStock team')).':</b>'."\n".e($text))
+                : $this->telegram->copyMessage($userChat, $adminChat, (int) data_get($message, 'message_id')));
+            if (isset($sent['message_id'])) {
+                Cache::put(self::answerKey($userChat, (int) $sent['message_id']), true, now()->addDays(30));
+            }
+            if ($text !== '') {
+                $this->withLocale($locale, fn () => $this->telegram->sendMessage($userChat, '<i>'.e(__('Reply to this message to write back to the team.')).'</i>'));
+            }
+            $this->telegram->sendMessage($adminChat, '✓ '.e(__('Sent to :name.', ['name' => $seller?->seller?->name ?? $person?->displayName() ?? $userChat])));
+        } catch (\Illuminate\Http\Client\RequestException $e) {
+            $this->telegram->sendMessage($adminChat, '⚠ '.e(__('Not delivered: :error', ['error' => (string) $e->response->json('description', $e->getMessage())])));
+        }
+    }
+
+    private static function relayKey(string $adminChat, int $messageId): string
+    {
+        return "tg:relay:{$adminChat}:{$messageId}";
+    }
+
+    private static function answerKey(string $userChat, int $messageId): string
+    {
+        return "tg:answer:{$userChat}:{$messageId}";
     }
 
 }

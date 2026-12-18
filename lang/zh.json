@@ -1469,5 +1469,10 @@
     "👋 You are a LabelStock admin. Alerts come to this chat, and photos, files and voice messages people send to the bot are forwarded here.": "👋 您是 LabelStock 管理员。提醒会发送到此聊天，用户发给机器人的图片、文件和语音也会转发到这里。",
     "seller": "卖家",
     "buyer": "买家",
-    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "谢谢！我们已转给 LabelStock 团队，回复会发到这里。您也可以直接用文字提问。"
+    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "谢谢！我们已转给 LabelStock 团队，回复会发到这里。您也可以直接用文字提问。",
+    "Reply to this message to answer them.": "回复此消息即可答复对方。",
+    "LabelStock team": "LabelStock 团队",
+    "Reply to this message to write back to the team.": "回复此消息即可联系团队。",
+    "Sent to :name.": "已发送给 :name。",
+    "Not delivered: :error": "未送达：:error"
 }

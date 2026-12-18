@@ -82,6 +82,12 @@ class TelegramClient
         return $this->call('forwardMessage', ['chat_id' => $toChatId, 'from_chat_id' => $fromChatId, 'message_id' => $messageId]);
     }
 
+    /** Copy a message (photo, file, voice…) to another chat without the "forwarded from" line. */
+    public function copyMessage(string $toChatId, string $fromChatId, int $messageId): array
+    {
+        return $this->call('copyMessage', ['chat_id' => $toChatId, 'from_chat_id' => $fromChatId, 'message_id' => $messageId]);
+    }
+
     /** "typing…" in the chat while an answer is being prepared. */
     public function sendChatAction(string $chatId, string $action = 'typing'): void
     {

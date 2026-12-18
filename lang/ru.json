@@ -1469,5 +1469,10 @@
     "👋 You are a LabelStock admin. Alerts come to this chat, and photos, files and voice messages people send to the bot are forwarded here.": "👋 Вы администратор LabelStock. Уведомления приходят в этот чат, а фото, файлы и голосовые сообщения, которые люди присылают боту, пересылаются сюда.",
     "seller": "продавец",
     "buyer": "покупатель",
-    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "Спасибо! Мы передали это команде LabelStock, ответ придёт сюда. Вопросы можно также просто написать текстом."
+    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "Спасибо! Мы передали это команде LabelStock, ответ придёт сюда. Вопросы можно также просто написать текстом.",
+    "Reply to this message to answer them.": "Ответьте (Reply) на это сообщение, чтобы ответить человеку.",
+    "LabelStock team": "Команда LabelStock",
+    "Reply to this message to write back to the team.": "Ответьте (Reply) на это сообщение, чтобы написать команде.",
+    "Sent to :name.": "Отправлено: :name.",
+    "Not delivered: :error": "Не доставлено: :error"
 }

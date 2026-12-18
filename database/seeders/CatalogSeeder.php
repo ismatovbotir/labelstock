@@ -138,8 +138,9 @@ class CatalogSeeder extends Seeder
             [['Skanerlar', 'Scanners', 'Сканеры', '扫描枪'], ['Skaner', 'Scanner', 'Сканер', '扫描枪'], false, [
                 [['Brend', 'Brand', 'Бренд', '品牌'], 'brand', AttributeType::Select, null, true, 1, ['Zebra', 'Honeywell', 'Datalogic', 'Newland']],
                 [['Model', 'Model', 'Модель', '型号'], 'model', AttributeType::Text, null, true, 2, []],
-                [['Ulanish', 'Connection', 'Подключение', '连接方式'], 'connection', AttributeType::Select, null, false, 3, [
-                    'USB', 'Bluetooth', ['Simsiz 2.4 GHz', 'Wireless 2.4 GHz', 'Радио 2.4 GHz', '2.4 GHz 无线'],
+                // Multiple choice (2026-12-18): many scanners connect several ways (USB + Bluetooth + 2.4 GHz dongle).
+                [['Ulanish', 'Connection', 'Подключение', '连接方式'], 'connection', AttributeType::Multi, null, false, 3, [
+                    'USB', 'Bluetooth', ['Simsiz 2.4 GHz', 'Wireless 2.4 GHz', 'Радио 2.4 GHz', '2.4 GHz 无线'], ['RS-232 (COM)', 'RS-232 (COM)', 'RS-232 (COM)', 'RS-232 (COM)'],
                 ]],
                 [['Skaner moduli', 'Scan engine', 'Сканирующий модуль', '扫描引擎'], 'scan_engine', AttributeType::Select, null, false, null, $scanEngine],
             ]],
