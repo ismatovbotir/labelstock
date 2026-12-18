@@ -7,6 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $title }}</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,6 +31,15 @@
         var u = new URL(location.href); u.searchParams.set('lang', lang); location.replace(u); return;
       }
     @endif
+    @unless ($shop || \App\Support\TelegramIdentity::known())
+      // Who opened the app (LabelStock bot): sellers and registered buyers get their own pages. Once per session.
+      fetch(@json(route('tg.session')), { method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
+        body: JSON.stringify({ initData: tg.initData }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { if (d.changed && d.role !== 'guest') location.reload(); })
+        .catch(function () {});
+    @endunless
   })();
 </script>
 @livewireStyles
@@ -45,6 +55,19 @@
       <div class="tg-brand"><b>{{ $shop->name }}</b><small>{{ __('on LabelStock') }}</small></div>
     @else
       <x-logo-mark /><div class="tg-brand"><b>Label<span>Stock</span></b><small>{{ __('Surplus labels & equipment') }}</small></div>
+      {{-- Same bot for both: a seller gets their Stock, a registered buyer their requests. --}}
+      @php $tgRole = \App\Support\TelegramIdentity::known() ? \App\Support\TelegramIdentity::role() : 'guest'; @endphp
+      <nav class="tg-me">
+        @if ($tgRole === 'seller')
+          <a @class(['on' => request()->routeIs('tg.seller')]) href="{{ route('tg.seller') }}" wire:navigate>🏷 {{ __('My Stock') }}</a>
+        @endif
+        @if ($tgRole !== 'guest')
+          <a @class(['on' => request()->routeIs('tg.home')]) href="{{ route('tg.home') }}" wire:navigate>🛒 {{ __('Catalog') }}</a>
+        @endif
+        @if ($tgRole === 'buyer')
+          <a @class(['on' => request()->routeIs('tg.requests')]) href="{{ route('tg.requests') }}" wire:navigate>📋 {{ __('My requests') }}</a>
+        @endif
+      </nav>
     @endif
   </header>
 

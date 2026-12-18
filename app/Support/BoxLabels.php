@@ -5,17 +5,13 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Models\Listing;
-use BaconQrCode\Renderer\Image\SvgImageBackEnd;
-use BaconQrCode\Renderer\ImageRenderer;
-use BaconQrCode\Renderer\RendererStyle\RendererStyle;
-use BaconQrCode\Writer;
-use Dompdf\Dompdf;
-use Dompdf\Options;
 
 /**
  * Box labels (2026-12-18): a 58 × 40 mm label for every box of a roll-goods batch (labels, thermal paper, ribbons), so
  * the seller can mark the boxes in their Stock: batch name and number, box N of M, what one box holds, a QR code
- * (batch page + feedback form for that box: /batch/{ulid}?box=N) and the print date. One PDF page per label.
+ * (batch page + feedback form for that box: /batch/{ulid}?box=N) and the print date.
+ * The server only gives the data (labels()); the browser draws the labels, prints them and makes the PDF
+ * (view box-labels, public/js/box-labels.js with jsPDF and qrcode-generator), so the hosting does no PDF work.
  */
 final class BoxLabels
 {
@@ -94,71 +90,57 @@ final class BoxLabels
     }
 
     /**
-     * The PDF: boxes $from … $from + $count − 1 of $total. Chinese has no font in the PDF, so it prints in English.
-     */
-    public static function pdf(Listing $listing, int $count, int $from = 1, ?int $total = null): string
-    {
-        return self::pdfMany([[$listing, $count, $from, $total]]);
-    }
-
-    /**
-     * Several batches in one PDF (quick sell: every item of the offer), in the given order.
+     * The labels to draw, in order: boxes $from … $from + $count − 1 of $total for each job, at most MAX in all.
      *
      * @param  list<array{0: Listing, 1: int, 2?: int, 3?: ?int}>  $jobs  [batch, boxes, from box, total boxes]
+     * @return list<array{name: string, number: string, box: int, total: int, perBox: ?string, part: bool, url: string}>
      */
-    public static function pdfMany(array $jobs): string
+    public static function labels(array $jobs): array
     {
-        $locale = app()->getLocale() === 'zh' ? 'en' : app()->getLocale();
-        $previous = app()->getLocale();
-        app()->setLocale($locale);
-        try {
-            $labels = [];
-            $room = self::MAX;
-            foreach ($jobs as $job) {
-                [$listing, $count] = $job;
-                $from = max(1, (int) ($job[2] ?? 1));
-                $count = max(0, min($room, $count));
-                if ($count === 0) {
-                    continue;
-                }
-                $room -= $count;
-                $total = max((int) ($job[3] ?? 0), $from + $count - 1);
-                $listing->loadMissing('seller', 'category');
-                // The last box may hold less than a full one; only known when the boxes are the worked-out ones.
-                $last = $total === self::boxCount($listing) ? self::lastBox($listing) : null;
-                $common = [
-                    'name' => $listing->t('name', $locale),
-                    'number' => self::batchNumber($listing),
-                    'perBox' => self::perBox($listing),
-                    'total' => $total,
-                ];
-                foreach (range($from, $from + $count - 1) as $box) {
-                    // Each box's QR code opens the batch with the feedback form, knowing which box it was.
-                    $labels[] = ($box === $total && $last ? ['perBox' => $last, 'part' => true] : []) + $common + ['box' => $box, 'part' => false, 'qr' => self::qr(route('batch.feedback', ['ulid' => self::batchNumber($listing), 'box' => $box]))];
-                }
+        $labels = [];
+        $room = self::MAX;
+        foreach ($jobs as $job) {
+            [$listing, $count] = $job;
+            $from = max(1, (int) ($job[2] ?? 1));
+            $count = max(0, min($room, $count));
+            if ($count === 0) {
+                continue;
             }
-            $html = view('pdf.box-labels', ['labels' => $labels, 'date' => now()->format('d.m.Y')])->render();
-        } finally {
-            app()->setLocale($previous);
+            $room -= $count;
+            $total = max((int) ($job[3] ?? 0), $from + $count - 1);
+            $listing->loadMissing('category');
+            // The last box may hold less than a full one; only known when the boxes are the worked-out ones.
+            $last = $total === self::boxCount($listing) ? self::lastBox($listing) : null;
+            $perBox = self::perBox($listing);
+            $number = self::batchNumber($listing);
+            foreach (range($from, $from + $count - 1) as $box) {
+                $part = $box === $total && $last !== null;
+                $labels[] = [
+                    'name' => (string) $listing->t('name'),
+                    'number' => $number,
+                    'box' => $box,
+                    'total' => $total,
+                    'perBox' => $part ? $last : $perBox,
+                    'part' => $part,
+                    // Each box's QR code opens the batch with the feedback form, knowing which box it was.
+                    'url' => route('batch.feedback', ['ulid' => $number, 'box' => $box]),
+                ];
+            }
         }
 
-        $options = new Options;
-        $options->set('defaultFont', 'DejaVu Sans');
-        $options->set('isRemoteEnabled', false);
-        $pdf = new Dompdf($options);
-        $pt = fn (float $mm) => $mm * 72 / 25.4;
-        $pdf->setPaper([0, 0, $pt(self::WIDTH_MM), $pt(self::HEIGHT_MM)]);
-        $pdf->loadHtml($html, 'UTF-8');
-        $pdf->render();
-
-        return (string) $pdf->output();
+        return $labels;
     }
 
-    /** QR code as an SVG data URI (dompdf draws SVG images). */
-    private static function qr(string $data): string
+    /** The page that draws the labels in the browser and prints them or saves the PDF. */
+    public static function page(array $labels, string $mode, string $title, string $file): \Illuminate\Http\Response
     {
-        $svg = (new Writer(new ImageRenderer(new RendererStyle(240, 0), new SvgImageBackEnd)))->writeString($data);
-
-        return 'data:image/svg+xml;base64,'.base64_encode($svg);
+        return response()->view('box-labels', [
+            'labels' => $labels,
+            'mode' => $mode === 'download' ? 'download' : 'print',
+            'title' => $title,
+            'file' => $file,
+            'date' => now()->format('d.m.Y'),
+            'text' => ['batch' => __('Batch'), 'box' => __('Box'), 'inBox' => __('In a box'), 'inThisBox' => __('In this box')],
+        ])->header('X-Robots-Tag', 'noindex');
     }
 }

@@ -14,6 +14,14 @@ use Livewire\Livewire;
 
 class BoxLabelsTest extends AdminTestCase
 {
+    /** The label data the page hands to the browser. */
+    public static function labelsOf(\Illuminate\Testing\TestResponse $res): array
+    {
+        preg_match('/window\.BOX_LABELS = (\{.*?\});\n/s', $res->getContent(), $m);
+
+        return json_decode($m[1] ?? 'null', true) ?? [];
+    }
+
     private function labelBatch(array $extra = []): Listing
     {
         $form = Livewire::actingAs($this->seller)->test(ListingForm::class)
@@ -34,21 +42,27 @@ class BoxLabelsTest extends AdminTestCase
         $this->assertSame(9, BoxLabels::boxCount($listing));                    // 100 rolls ÷ 12 per box, rounded up
         $this->assertStringStartsWith('12 '.__('rolls'), BoxLabels::perBox($listing));
 
-        $pdf = $this->actingAs($this->seller)->get(route('admin.listings.box-labels', $listing))
-            ->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
-        $this->assertStringStartsWith('%PDF', $pdf);
-        $this->assertSame(9, preg_match_all('#/Type\s*/Page[^s]#', $pdf));     // one page per box
-        $this->assertStringContainsString('164.409 113.386', $pdf);              // 58 × 40 mm in points
+        // The browser draws the labels: the page carries their data, one per box, each QR with its box number.
+        $res = $this->actingAs($this->seller)->get(route('admin.listings.box-labels', $listing))->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex')->assertSee('js/box-labels.js', false)->assertSee('size: 58mm 40mm', false);
+        $data = $this->labelsOf($res);
+        $this->assertCount(9, $data['labels']);
+        $this->assertSame('print', $data['mode']);
+        $this->assertSame([BoxLabels::batchNumber($listing), 1, 9], [$data['labels'][0]['number'], $data['labels'][0]['box'], $data['labels'][0]['total']]);
+        $this->assertStringEndsWith('/batch/'.BoxLabels::batchNumber($listing).'?box=9', $data['labels'][8]['url']);
+        $this->assertTrue($data['labels'][8]['part']);                           // box 9 holds the 4 rolls left
+        $this->assertStringStartsWith('4 '.__('rolls'), $data['labels'][8]['perBox']);
+        $this->assertStringStartsWith('12 '.__('rolls'), $data['labels'][0]['perBox']);
+        $this->assertArrayNotHasKey('company', $data['labels'][0]);              // no contact info on the label
 
         // The seller can print a few boxes from a given number.
-        $pdf = $this->actingAs($this->seller)->get(route('admin.listings.box-labels', [$listing, 'boxes' => 2, 'from' => 5]))->getContent();
-        $this->assertSame(2, preg_match_all('#/Type\s*/Page[^s]#', $pdf));
+        $data = $this->labelsOf($this->actingAs($this->seller)->get(route('admin.listings.box-labels', [$listing, 'boxes' => 2, 'from' => 5])));
+        $this->assertSame([5, 6], array_column($data['labels'], 'box'));
 
-        // Two buttons: Download saves the file; Print opens a page that shows the PDF and the print dialog.
-        $this->actingAs($this->seller)->get(route('admin.listings.box-labels', [$listing, 'mode' => 'download']))
-            ->assertOk()->assertHeader('Content-Disposition', 'attachment; filename="box-labels-'.BoxLabels::batchNumber($listing).'.pdf"');
-        $this->actingAs($this->seller)->get(route('admin.listings.box-labels', [$listing, 'boxes' => 3, 'mode' => 'print']))
-            ->assertOk()->assertSee('mode=inline', false)->assertSee('boxes=3', false)->assertSee('print()', false);
+        // Two buttons: Download makes the PDF in the browser, Print opens the print dialog.
+        $data = $this->labelsOf($this->actingAs($this->seller)->get(route('admin.listings.box-labels', [$listing, 'mode' => 'download'])));
+        $this->assertSame(['download', 'box-labels-'.BoxLabels::batchNumber($listing).'.pdf'], [$data['mode'], $data['file']]);
+        $this->actingAs($this->seller)->get(route('admin.listings.box-labels', [$listing, 'mode' => 'inline']))->assertSessionHasErrors('mode');
 
         // The button is in the seller's list.
         $this->actingAs($this->seller)->get(route('admin.listings'))->assertSee(__('Box labels'))->assertSee('value="9"', false)
@@ -70,8 +84,7 @@ class BoxLabelsTest extends AdminTestCase
     {
         $listing = $this->labelBatch();
         $this->assertNull(BoxLabels::boxCount($listing));
-        $pdf = $this->actingAs($this->seller)->get(route('admin.listings.box-labels', $listing))->assertOk()->getContent();
-        $this->assertSame(1, preg_match_all('#/Type\s*/Page[^s]#', $pdf));
+        $this->assertCount(1, $this->labelsOf($this->actingAs($this->seller)->get(route('admin.listings.box-labels', $listing)))['labels']);
         $this->actingAs($this->seller)->get(route('admin.listings.box-labels', [$listing, 'boxes' => 0]))->assertSessionHasErrors('boxes');
     }
 

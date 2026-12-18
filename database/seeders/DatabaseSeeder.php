@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Artisan;
 
 /**
  * Master data everywhere: catalog (categories, parameters, label shapes, related categories), standard label items, the
- * knowledge articles and the starting home banners. Demo companies, logins and batches only outside production; on the server create the super
- * admin with `php artisan labelstock:make-admin`.
+ * knowledge articles, the starting home banners and the first super admin from .env (ADMIN_EMAIL / ADMIN_PASSWORD, production
+ * too). Demo companies, logins and batches only outside production. `php artisan labelstock:make-admin` still adds more admins.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             StandardItemsSeeder::class,
             KnowledgeArticlesSeeder::class,
             BannersSeeder::class,
+            SuperAdminSeeder::class,
         ]);
 
         if (! app()->isProduction()) {

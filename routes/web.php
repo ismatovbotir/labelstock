@@ -69,6 +69,10 @@ Route::prefix('tg')->name('tg.')->middleware(App\Http\Middleware\TelegramWebAppL
     Route::get('/', App\Livewire\Telegram\Catalog::class)->name('home');
     Route::get('/shop/{seller:ulid}', App\Livewire\Telegram\Catalog::class)->name('shop');
     Route::get('/listings/{slug}', [App\Http\Controllers\Telegram\WebAppController::class, 'listing'])->name('listing');
+    // One bot for buyers and sellers (2026-12-18): the app says who opened it, then shows the right pages.
+    Route::post('/session', App\Http\Controllers\Telegram\SessionController::class)->middleware('throttle:30,1')->name('session');
+    Route::get('/seller', App\Livewire\Telegram\SellerApp::class)->name('seller');
+    Route::get('/requests', App\Livewire\Telegram\MyRequests::class)->name('requests');
 });
 
 // A seller's own bot: /start opens their web app (secured by that bot's secret header).
@@ -100,6 +104,7 @@ Route::prefix('admin')->name('admin.')->middleware([EnsureAdminPanelUser::class,
         Route::get('/news', Admin\Super\NewsManager::class)->name('news');
         Route::get('/banners', Admin\Super\Banners::class)->name('banners');
         Route::get('/seo', Admin\Super\SeoManager::class)->name('seo');
+        Route::get('/bot-ai', Admin\Super\BotAi::class)->name('bot-ai');
     });
 
     // Seller (stock owner). Company is open to a new seller login before its company exists (it creates it there).

@@ -9,11 +9,11 @@ use App\Models\Listing;
 use App\Services\QuickOffer;
 use App\Support\BoxLabels;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Http\Response;
 
 /**
  * Quick sell box labels (2026-12-18): the private offer link is the key (no password). One PDF with a 58 × 40 mm label for
- * every box of every roll-goods item of the offer; boxes[<listing id>] = how many boxes (0 skips the item).
+ * every box of every roll-goods item of the offer (drawn in the browser); boxes[<listing id>] = how many boxes (0 skips the item).
  */
 class OfferBoxLabelsController extends Controller
 {
@@ -25,14 +25,8 @@ class OfferBoxLabelsController extends Controller
         $data = $request->validate([
             'boxes' => ['nullable', 'array'],
             'boxes.*' => ['nullable', 'integer', 'min:0', 'max:'.BoxLabels::MAX],
-            'mode' => ['nullable', 'in:print,download,inline'],
+            'mode' => ['nullable', 'in:print,download'],
         ]);
-        $mode = $data['mode'] ?? 'inline';
-        if ($mode === 'print') {
-            $src = route('offer.box-labels', ['token' => $token, 'boxes' => $data['boxes'] ?? null, 'mode' => 'inline']);
-
-            return response()->view('pdf.box-labels-print', ['src' => $src, 'title' => __('Box labels')]);
-        }
 
         $jobs = self::listings($seller->id)->map(function (Listing $l) use ($data) {
             $wanted = $data['boxes'][$l->id] ?? null;
@@ -41,11 +35,8 @@ class OfferBoxLabelsController extends Controller
         })->filter(fn ($job) => $job[1] > 0)->values()->all();
         abort_if($jobs === [], 404);
 
-        return response(BoxLabels::pdfMany($jobs), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => ($mode === 'download' ? 'attachment' : 'inline').'; filename="box-labels.pdf"',
-            'X-Robots-Tag' => 'noindex',
-        ]);
+        // The browser draws the labels: Print opens the print dialog, Download saves the PDF.
+        return BoxLabels::page(BoxLabels::labels($jobs), $data['mode'] ?? 'print', __('Box labels'), 'box-labels.pdf');
     }
 
     /** The offer's roll-goods items (labels, paper, ribbons), oldest first. */

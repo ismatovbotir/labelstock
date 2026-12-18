@@ -17,8 +17,11 @@ class DemoSeeder extends Seeder
 {
     public function run(ListingService $service): void
     {
-        $super = new User(['name' => 'Super Admin', 'email' => 'admin@labelstock.test', 'password' => Hash::make('password')]);
-        $super->forceFill(['role' => Role::SuperAdmin, 'email_verified_at' => now()])->save();
+        // The demo admin, unless SuperAdminSeeder already made one with this email from .env.
+        if (! User::where('email', 'admin@labelstock.test')->exists()) {
+            $super = new User(['name' => 'Super Admin', 'email' => 'admin@labelstock.test', 'password' => Hash::make('password')]);
+            $super->forceFill(['role' => Role::SuperAdmin, 'email_verified_at' => now()])->save();
+        }
 
         $seller = Seller::create(['name' => 'Etiket Print LLC', 'slug' => 'etiket-print', 'email' => 'sales@etiket.test', 'phone' => '+998 90 000 00 00', 'city' => 'Tashkent', 'status' => 'verified', 'inn' => '301234567', 'vat_payer' => true]);
         $seller->forceFill(['verified_at' => now()->subWeeks(2), 'address' => 'Chilonzor 9, Tashkent', 'about' => 'Label printing house: thermal and self-adhesive labels, surplus stock from our own production.', 'mobile_phone' => '+998901234567', 'profile_completed_at' => now()])->save();

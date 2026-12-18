@@ -104,13 +104,12 @@ class QuickOfferTest extends AdminTestCase
             ->assertSee('name="boxes['.$first->id.']"', false)->assertSee('value="3"', false);
         $this->get(route('offer.show', $token))->assertOk()->assertSee(__('Print box labels'));
 
-        $pages = fn (string $pdf) => preg_match_all('#/Type\s*/Page[^s]#', $pdf);
-        $pdf = $this->get(route('offer.box-labels', $token))->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
-        $this->assertSame(4, $pages($pdf));                                                // 3 + 1, one label per box
-        $pdf = $this->get(route('offer.box-labels', ['token' => $token, 'boxes' => [$first->id => 2, $second->id => 0]]))->getContent();
-        $this->assertSame(2, $pages($pdf));                                                // 0 skips an item
-        $this->get(route('offer.box-labels', ['token' => $token, 'mode' => 'download']))->assertHeader('Content-Disposition', 'attachment; filename="box-labels.pdf"');
-        $this->get(route('offer.box-labels', ['token' => $token, 'mode' => 'print']))->assertOk()->assertSee('print()', false);
+        $labels = fn ($res) => \Tests\Feature\Admin\BoxLabelsTest::labelsOf($res->assertOk()->assertHeader('X-Robots-Tag', 'noindex'));
+        $this->assertCount(4, $labels($this->get(route('offer.box-labels', $token)))['labels']);     // 3 + 1, one label per box
+        $two = $labels($this->get(route('offer.box-labels', ['token' => $token, 'boxes' => [$first->id => 2, $second->id => 0]])));
+        $this->assertSame([1, 2], array_column($two['labels'], 'box'));                              // 0 skips an item
+        $this->assertSame('download', $labels($this->get(route('offer.box-labels', ['token' => $token, 'mode' => 'download'])))['mode']);
+        $this->get(route('offer.box-labels', ['token' => $token, 'mode' => 'print']))->assertOk()->assertSee('window.print()', false);
 
         // The link is the key: a wrong one shows nothing.
         $this->get(route('offer.box-labels', (string) \Illuminate\Support\Str::uuid()))->assertNotFound();

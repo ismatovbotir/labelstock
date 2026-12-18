@@ -8,6 +8,7 @@ use App\Models\QuoteRequest;
 use App\Services\ListingService;
 use App\Enums\QuoteStatus;
 use App\Models\Listing;
+use App\Models\TelegramBuyer;
 use App\Models\User;
 use App\Support\OfferSummary;
 use App\Services\Telegram\TelegramClient;
@@ -55,6 +56,12 @@ class TelegramWebhookController extends Controller
             if ($user && ($lang = self::chosenLanguage($chatId))) {
                 $user->forceFill(['locale' => $lang])->save(); // the language picked in the bot
             }
+            // No company with this phone, and the person didn't say they sell: register them as a buyer.
+            if (! $user && $own && Cache::get(self::roleKey($chatId)) !== 'seller') {
+                $this->registerBuyer($message, $contact);
+
+                return;
+            }
             $this->inChatLocale($chatId, $user, fn () => $this->telegram->sendMessage($chatId, $user
                 ? e(__('Your phone matches :seller. Buyers’ requests and status changes will come here. /offers shows your items.', ['seller' => $user->seller->name]))."\n\n".OfferSummary::telegram($user->seller)
                 : e($own ? __('No offer on LabelStock uses this phone number. Use the number you gave in the form, or open the link from your email.') : __('Please share your own phone number with the button below.')),
@@ -92,8 +99,31 @@ class TelegramWebhookController extends Controller
                 return;
             }
 
-            // A buyer (or a seller not linked yet): open the catalog web app.
+            // One bot for both (2026-12-18): a linked seller gets their Stock, a registered buyer the catalog and their
+            // requests, anyone new chooses: buying or selling.
             $known = User::where('telegram_chat_id', $chatId)->first();
+            if ($known?->isSeller()) {
+                $this->inUserLocale($known, fn () => $this->telegram->sendMessage($chatId,
+                    e(__(':seller on LabelStock. Open your Stock: batches, time left, requests, add items.', ['seller' => $known->seller->name])),
+                    $this->appButtons([['🏷 '.__('My Stock'), 'tg.seller'], ['🛒 '.__('Catalog'), 'tg.home']])));
+
+                return;
+            }
+            if ($buyer = TelegramBuyer::where('telegram_id', (int) data_get($message, 'from.id'))->first()) {
+                $this->withLocale($buyer->locale, fn () => $this->telegram->sendMessage($chatId,
+                    e(__('Welcome back, :name! Pick a batch in the catalog and send a request: your phone is already filled in.', ['name' => $buyer->name])),
+                    $this->appButtons([['🛒 '.__('Catalog'), 'tg.home'], ['📋 '.__('My requests'), 'tg.requests']])));
+
+                return;
+            }
+            if (! $known) {
+                $lang = substr((string) data_get($message, 'from.language_code', ''), 0, 2);
+                $this->withLocale(array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale'), fn () => $this->telegram->sendMessage($chatId,
+                    e(__('LabelStock: surplus labels, ribbons and equipment from verified companies in Uzbekistan.'))."\n\n".e(__('Are you buying or selling?')),
+                    ['inline_keyboard' => [[['text' => '🛒 '.__('I’m buying'), 'callback_data' => 'role:buyer'], ['text' => '🏷 '.__('I’m selling'), 'callback_data' => 'role:seller']]]]));
+
+                return;
+            }
             $this->inUserLocale($known, function () use ($chatId, $message, $known) {
                 $lang = substr((string) data_get($message, 'from.language_code', ''), 0, 2);
                 $url = route('tg.home', array_key_exists($lang, config('labelstock.locales')) && ! $known ? ['lang' => $lang] : []);
@@ -125,6 +155,19 @@ class TelegramWebhookController extends Controller
         if ($text === '/stop' && $user = User::where('telegram_chat_id', $chatId)->first()) {
             $this->linker->unlink($user);
             $this->inUserLocale($user, fn () => $this->telegram->sendMessage($chatId, e(__('Telegram disconnected. You will not get quote requests here any more.'))));
+
+            return;
+        }
+
+        // Anything else written in words: the AI answers from LabelStock's knowledge (2026-12-18).
+        if ($text !== '' && ! str_starts_with($text, '/')) {
+            $user = User::where('telegram_chat_id', $chatId)->first();
+            $buyer = TelegramBuyer::where('telegram_id', (int) data_get($message, 'from.id'))->first();
+            $lang = substr((string) data_get($message, 'from.language_code', ''), 0, 2);
+            $locale = $user?->preferredLocale() ?? $buyer?->locale ?? self::chosenLanguage($chatId)
+                ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale'));
+            $role = $user?->isSeller() ? 'seller' : ($buyer ? 'buyer' : 'guest');
+            $this->withLocale($locale, fn () => app(\App\Services\Bot\BotConversation::class)->reply($chatId, $text, $locale, $role));
         }
     }
 
@@ -141,6 +184,25 @@ class TelegramWebhookController extends Controller
                 $user?->seller
                     ? $this->telegram->sendMessage($chatId, OfferSummary::telegram($user->seller))
                     : $this->telegram->sendMessage($chatId, e(__('Now share your mobile number with the button below. If it is the number you gave with your offer, you will see its status here and get buyers’ requests.')), self::contactKeyboard());
+            });
+
+            return;
+        }
+
+        if (preg_match('~^role:(buyer|seller)$~', (string) data_get($callback, 'data'), $m)) {
+            Cache::put(self::roleKey($chatId), $m[1], now()->addDays(30));
+            $lang = substr((string) data_get($callback, 'from.language_code', ''), 0, 2);
+            $this->withLocale(self::chosenLanguage($chatId) ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale')), function () use ($callback, $chatId, $m) {
+                $this->telegram->answerCallbackQuery((string) $callback['id']);
+                if ($m[1] === 'buyer') {
+                    $this->telegram->sendMessage($chatId, e(__('Share your mobile number once: sellers call you back on it, and every request then takes one tap.')), self::contactKeyboard());
+                    $this->telegram->sendMessage($chatId, e(__('Or just look around first:')), $this->appButtons([['🛒 '.__('Open the catalog'), 'tg.home']]));
+                } else {
+                    $this->telegram->sendMessage($chatId, e(__('Already selling on LabelStock? Share your phone number: if it matches your company, your Stock opens here.')), self::contactKeyboard());
+                    $sell = lroute('sell');
+                    $this->telegram->sendMessage($chatId, e(__('New here? List your labels in 2 minutes, no password:')).(str_starts_with($sell, 'https://') ? '' : ' '.$sell),
+                        str_starts_with($sell, 'https://') ? ['inline_keyboard' => [[['text' => '🏷 '.__('Sell labels'), 'url' => $sell]]]] : null);
+                }
             });
 
             return;
@@ -212,6 +274,49 @@ class TelegramWebhookController extends Controller
     private function inUserLocale(?User $user, callable $fn): void
     {
         $this->withLocale($user?->preferredLocale() ?? config('app.locale'), $fn);
+    }
+
+    private static function roleKey(string $chatId): string
+    {
+        return 'tg:role:'.$chatId;
+    }
+
+    /** A buyer shared their own number: register (or update) them and open the catalog. */
+    private function registerBuyer(array $message, array $contact): void
+    {
+        $chatId = (string) data_get($message, 'chat.id');
+        $lang = self::chosenLanguage($chatId) ?? substr((string) data_get($message, 'from.language_code', ''), 0, 2);
+        $lang = array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale');
+        $buyer = TelegramBuyer::updateOrCreate(['telegram_id' => (int) data_get($message, 'from.id')], [
+            'username' => data_get($message, 'from.username'),
+            'name' => mb_substr(trim(data_get($contact, 'first_name', '').' '.data_get($contact, 'last_name', '')) ?: 'Telegram', 0, 100),
+            'phone' => '+'.ltrim(preg_replace('/[^0-9]/', '', (string) data_get($contact, 'phone_number')), '+'),
+            'locale' => $lang,
+        ]);
+        $this->withLocale($lang, function () use ($chatId, $buyer) {
+            $this->telegram->sendMessage($chatId, e(__('✅ You are registered, :name. Your phone :phone goes with every request.', ['name' => $buyer->name, 'phone' => $buyer->phone])), ['remove_keyboard' => true]);
+            $this->telegram->sendMessage($chatId, e(__('Pick a batch in the catalog and press “Send a request”. Status changes come here.')),
+                $this->appButtons([['🛒 '.__('Open the catalog'), 'tg.home'], ['📋 '.__('My requests'), 'tg.requests']]));
+        });
+    }
+
+    /**
+     * Buttons that open web app pages, one per row. Telegram needs https, so locally (http) no buttons are sent.
+     *
+     * @param  list<array{0: string, 1: string}>  $buttons  [text, route name]
+     */
+    private function appButtons(array $buttons): ?array
+    {
+        $rows = [];
+        foreach ($buttons as [$text, $route]) {
+            $url = route($route);
+            if (! str_starts_with($url, 'https://')) {
+                return null;
+            }
+            $rows[] = [['text' => $text, 'web_app' => ['url' => $url]]];
+        }
+
+        return ['inline_keyboard' => $rows];
     }
 
     /** A one-tap button that sends the user's own phone number. */

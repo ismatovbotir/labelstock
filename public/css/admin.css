@@ -799,3 +799,21 @@ table.merge-table td:nth-child(3), table.merge-table th:nth-child(3), table.merg
 .fb-row p { margin: 0; font-size: 14px; white-space: pre-line; }
 .fb-row a { font-size: 13px; color: var(--accent-ink); }
 .fb-stars-ro { color: var(--accent); letter-spacing: 2px; }
+
+/* Tools → Bot AI */
+.botai-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+@media (min-width: 761px) { .botai-stats { grid-template-columns: repeat(5, 1fr); } }
+.botai-stats div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 12px 14px; }
+.botai-stats b { display: block; font-size: 20px; font-family: Archivo, sans-serif; }
+.botai-stats span { font-size: 12.5px; color: var(--muted); }
+.botai-switch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.botai-switch input { width: 20px; height: 20px; accent-color: var(--accent); }
+.botai-knowledge { margin-top: 12px; max-height: 420px; overflow: auto; white-space: pre-wrap; font-size: 12px; background: var(--paper, #F5F4EF); padding: 12px; border-radius: 8px; }
+.botai-row { padding: 12px 18px; border-top: 1px solid var(--line); }
+.botai-meta { font-size: 12px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.botai-st { font-weight: 700; padding: 1px 8px; border-radius: 99px; background: #eee; color: #555; }
+.botai-st.st-answered { background: #e3f4e8; color: #1e7a3c; }
+.botai-st.st-failed, .botai-st.st-limited { background: #fdeaea; color: #b3261e; }
+.botai-q { margin-top: 6px; font-weight: 600; white-space: pre-wrap; }
+.botai-a { margin-top: 6px; white-space: pre-wrap; font-size: 13.5px; background: var(--paper, #F5F4EF); padding: 8px 10px; border-radius: 8px; }
+.botai-s { margin-top: 4px; font-size: 12.5px; color: var(--muted); }

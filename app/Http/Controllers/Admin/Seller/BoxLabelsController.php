@@ -10,7 +10,7 @@ use App\Support\BoxLabels;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
-/** The seller prints 58 × 40 mm labels for the boxes of their own roll-goods batch (any status). */
+/** The seller prints 58 × 40 mm labels for the boxes of their own roll-goods batch (any status), drawn in the browser. */
 class BoxLabelsController extends Controller
 {
     public function __invoke(Request $request, Listing $listing): Response
@@ -21,22 +21,15 @@ class BoxLabelsController extends Controller
         $data = $request->validate([
             'boxes' => ['nullable', 'integer', 'min:1', 'max:'.BoxLabels::MAX],
             'from' => ['nullable', 'integer', 'min:1', 'max:100000'],
-            'mode' => ['nullable', 'in:print,download,inline'],
+            'mode' => ['nullable', 'in:print,download'],
         ]);
-        // Print: a page that shows the PDF and opens the browser's print dialog at once.
-        if (($data['mode'] ?? null) === 'print') {
-            $src = route('admin.listings.box-labels', [$listing, 'boxes' => $data['boxes'] ?? null, 'from' => $data['from'] ?? null, 'mode' => 'inline']);
-
-            return response()->view('pdf.box-labels-print', ['src' => $src, 'title' => __('Box labels').' № '.BoxLabels::batchNumber($listing)]);
-        }
         $count = (int) ($data['boxes'] ?? BoxLabels::boxCount($listing) ?? 1);
         $from = (int) ($data['from'] ?? 1);
         $total = max(BoxLabels::boxCount($listing) ?? 0, $from + $count - 1);
+        $number = BoxLabels::batchNumber($listing);
 
-        return response(BoxLabels::pdf($listing, $count, $from, $total), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => (($data['mode'] ?? null) === 'download' ? 'attachment' : 'inline')
-                .'; filename="box-labels-'.BoxLabels::batchNumber($listing).'.pdf"',
-        ]);
+        // The browser draws the labels: Print opens the print dialog, Download saves the PDF.
+        return BoxLabels::page(BoxLabels::labels([[$listing, $count, $from, $total]]), $data['mode'] ?? 'print',
+            __('Box labels').' · '.$number, 'box-labels-'.$number.'.pdf');
     }
 }

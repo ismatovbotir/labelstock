@@ -34,6 +34,12 @@ class TelegramClient
         ], fn ($v) => $v !== null));
     }
 
+    /** "typing…" in the chat while an answer is being prepared. */
+    public function sendChatAction(string $chatId, string $action = 'typing'): void
+    {
+        $this->call('sendChatAction', ['chat_id' => $chatId, 'action' => $action]);
+    }
+
     public function answerCallbackQuery(string $callbackQueryId, ?string $text = null): void
     {
         $this->call('answerCallbackQuery', array_filter(['callback_query_id' => $callbackQueryId, 'text' => $text]));

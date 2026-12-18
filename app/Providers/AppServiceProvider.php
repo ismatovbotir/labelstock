@@ -30,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
             : new Client);
 
         $this->app->bind(CatalogTranslator::class, ClaudeCatalogTranslator::class);
+        $this->app->bind(\App\Contracts\BotAssistant::class, \App\Services\Bot\ClaudeBotAssistant::class);
         $this->app->bind(\App\Contracts\SeoWriter::class, \App\Services\ClaudeSeoWriter::class);
         $this->app->bind(\App\Contracts\ImagePrompter::class, \App\Services\ClaudeImagePrompter::class);
         $this->app->bind(\App\Contracts\ImageGenerator::class, \App\Services\OpenAiImageGenerator::class);

@@ -13,6 +13,25 @@ return [
      * the base columns (e.g. categories.name) is in this language, the others
      * live in the *_i18n JSON columns.
      */
+    // The bot's AI answers (2026-12-18): free-text messages to the LabelStock bot, answered from LabelStock's own knowledge.
+    // Switched on/off by the super admin (Tools → Bot AI). Uses ANTHROPIC_API_KEY.
+    'ai' => [
+        'model' => env('BOT_AI_MODEL', 'claude-haiku-5-5'),
+        'per_chat_per_day' => (int) env('BOT_AI_PER_CHAT_PER_DAY', 20),
+        'per_day' => (int) env('BOT_AI_PER_DAY', 1000),
+        'max_question' => 1000,  // characters
+        // $ per 1M tokens, for the cost estimate on Tools → Bot AI.
+        'prices' => ['claude-haiku-5-5' => ['in' => 0.10, 'out' => 0.50, 'cached' => 0.01]],
+    ],
+
+    // The first super admin, created by `db:seed` (SuperAdminSeeder) in every environment, production too. Set in .env;
+    // nothing is created while the email or the password is empty. Change the password after the first sign-in.
+    'admin' => [
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+        'name' => env('ADMIN_NAME', 'Super Admin'),
+    ],
+
     // Public contacts on /contacts and in the footer (empty ones are hidden). Set in .env.
     'contacts' => [
         'phone' => env('CONTACT_PHONE'),

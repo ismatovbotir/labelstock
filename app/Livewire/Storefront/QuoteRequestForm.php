@@ -52,6 +52,14 @@ class QuoteRequestForm extends Component
         $this->shop = $shop;
         $this->listingId = $listing->id;
         $this->quantity = 1;
+        // A buyer registered in the LabelStock bot: name, phone and company are already known, so one tap sends.
+        if ($buyer = \App\Support\TelegramIdentity::buyer()) {
+            $this->buyer_name = $buyer->name;
+            $this->buyer_phone = $buyer->phone;
+            $this->buyer_company = (string) $buyer->company;
+        } elseif ($name = \App\Support\TelegramIdentity::name()) {
+            $this->buyer_name = $name;
+        }
     }
 
     public function submit(QuoteRequestService $quotes): void
@@ -94,6 +102,10 @@ class QuoteRequestForm extends Component
         if ($tgUser) {
             $data['buyer_telegram_id'] = (int) $tgUser['id'];
             $data['buyer_telegram_username'] = $tgUser['username'] ?? null;
+        } elseif (! $this->shop && $tgId = \App\Support\TelegramIdentity::id()) {
+            // Signed once when the LabelStock app opened (TelegramIdentity): keeps the request in the buyer's list.
+            $data['buyer_telegram_id'] = $tgId;
+            $data['buyer_telegram_username'] = \App\Support\TelegramIdentity::username();
         }
 
         $quotes->create($listing, $data, app()->getLocale(), $source, $ref);
