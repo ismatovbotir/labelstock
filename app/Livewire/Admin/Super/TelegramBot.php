@@ -46,7 +46,6 @@ class TelegramBot extends Component
 
     public string $announcement = '';
 
-    public ?string $telegramLink = null;
 
     public ?string $notice = null;
 
@@ -81,16 +80,15 @@ class TelegramBot extends Component
         $this->validate(['webhookUrl' => ['required', 'url', 'starts_with:https://']], [
             'webhookUrl.starts_with' => __('Telegram needs a public HTTPS address.'),
         ]);
-        if (blank(config('services.telegram.webhook_secret'))) {
-            $this->addError('webhookUrl', __('Set TELEGRAM_WEBHOOK_SECRET in .env first.'));
+        $url = \App\Support\TelegramWebhook::url($this->webhookUrl);
+        if ($url === null) {
+            $this->addError('webhookUrl', __('Set TELEGRAM_BOT_TOKEN in .env first.'));
 
             return;
         }
-
-        $url = rtrim($this->webhookUrl, '/').'/telegram/webhook';
         $appUrl = rtrim($this->webhookUrl, '/').'/tg';
         if ($this->callTelegram(function () use ($telegram, $url, $appUrl) {
-            $telegram->setWebhook($url, (string) config('services.telegram.webhook_secret'));
+            $telegram->setWebhook($url, (string) \App\Support\TelegramWebhook::key());
             $telegram->setMenuButton(__('Catalog'), $appUrl); // the button next to the message field opens the web app
         })) {
             $this->notice = __('Webhook set: :url', ['url' => $url]).' '.__('The menu button opens the catalog: :url', ['url' => $appUrl]);
@@ -138,18 +136,16 @@ class TelegramBot extends Component
         }
     }
 
-    public function connectTelegram(TelegramLinker $linker): void
-    {
-        $this->telegramLink = $linker->linkUrl(auth()->user());
-    }
-
+    /** Test message to the admin ids from .env (TELEGRAM_ADMIN_IDS); each must have pressed Start in the bot once. */
     public function sendTest(): void
     {
-        $me = auth()->user()->fresh();
-        abort_unless($me->hasTelegram(), 422);
+        $ids = (array) config('services.telegram.admin_ids');
+        abort_if($ids === [], 422);
 
-        Notification::sendNow($me, new TelegramAnnouncement(__('Test message from the admin panel. The bot works.')));
-        $this->notice = __('Test message sent to your Telegram.');
+        foreach ($ids as $id) {
+            Notification::route('telegram', (string) $id)->notifyNow(new TelegramAnnouncement(__('Test message from the admin panel. The bot works.')));
+        }
+        $this->notice = __('Test message sent to the admin Telegram ids.');
     }
 
     public function disconnect(int $userId, TelegramLinker $linker): void
@@ -162,7 +158,7 @@ class TelegramBot extends Component
     {
         $this->validate([
             'announcement' => ['required', 'string', 'max:3500'],
-            'audience' => ['required', 'in:paid,sellers,all'],
+            'audience' => ['required', 'in:paid,sellers,buyers,all'],
         ]);
 
         $recipients = $this->audienceQuery()->get();
@@ -172,9 +168,19 @@ class TelegramBot extends Component
         $this->announcement = '';
     }
 
-    /** Linked users the announcement goes to. */
+    /**
+     * Who the announcement goes to: sellers (linked logins) or, for buyers / everyone, the people who started the
+     * LabelStock bot and haven't blocked it (a bot can't write to anyone else).
+     */
     private function audienceQuery(): Builder
     {
+        if (in_array($this->audience, ['buyers', 'all'], true)) {
+            return \App\Models\TelegramUser::query()
+                ->whereHas('bots', fn ($q) => $q->where('telegram_bots.id', \App\Models\TelegramBot::main()->id)
+                    ->whereNotNull('telegram_bot_users.started_at')->whereNull('telegram_bot_users.blocked_at'))
+                ->when($this->audience === 'buyers', fn ($q) => $q->buyers());
+        }
+
         return User::query()
             ->whereNotNull('telegram_chat_id')
             ->when($this->audience !== 'all', fn (Builder $q) => $q->where('role', Role::Seller->value))
@@ -202,13 +208,17 @@ class TelegramBot extends Component
         return view('livewire.admin.super.telegram-bot', [
             'configured' => filled(config('services.telegram.bot_token')),
             'usernameSet' => filled(config('services.telegram.bot_username')),
-            'secretSet' => filled(config('services.telegram.webhook_secret')),
+            'webhookPath' => \App\Support\TelegramWebhook::path(),
             'me' => auth()->user()->fresh(),
             'linked' => User::whereNotNull('telegram_chat_id')->with('seller')->latest('telegram_linked_at')->get(),
             'sellersWithout' => Seller::visibleOnStorefront()
                 ->whereDoesntHave('users', fn (Builder $q) => $q->whereNotNull('telegram_chat_id'))
                 ->orderBy('name')->pluck('name'),
             'audienceCount' => $this->audienceQuery()->count(),
+            // Every bot with its audience: the LabelStock bot first, then sellers' bots (connected ones first).
+            'bots' => \App\Models\TelegramBot::query()->with('seller')
+                ->orderByRaw("case when kind = 'main' then 0 else 1 end")->orderByRaw('disconnected_at is not null')->orderBy('id')
+                ->get()->map(fn ($b) => ['bot' => $b, 'stats' => \App\Support\BotStats::forBot($b), 'sources' => \App\Support\BotStats::sources($b)]),
             'commands' => app(BotProfile::class)->commands(app()->getLocale()),
         ])->title(__('Telegram bot'));
     }

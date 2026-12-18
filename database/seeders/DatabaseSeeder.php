@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
             SuperAdminSeeder::class,
         ]);
 
+        // The LabelStock bot is always telegram_bots #1; sellers' bots come after it.
+        \App\Models\TelegramBot::main();
+
         if (! app()->isProduction()) {
             $this->call(DemoSeeder::class);
             // Demo label batches under their global items.

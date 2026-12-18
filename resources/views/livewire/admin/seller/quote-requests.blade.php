@@ -7,13 +7,10 @@
       @elseif ($user->hasTelegram())
         <div class="flash">✓ {{ __('Connected. Requests arrive in your Telegram.') }}</div>
         <button class="btn btn-ghost btn-sm" wire:click="disconnectTelegram" wire:confirm="{{ __('Stop getting quote requests in Telegram?') }}">{{ __('Disconnect') }}</button>
-      @elseif ($telegramLink)
-        <span style="font-size:13.5px">{{ __('Open the link, then press Start in Telegram. The link works for :minutes minutes.', ['minutes' => $linkMinutes]) }}</span>
-        <a class="btn btn-primary" href="{{ $telegramLink }}" target="_blank" rel="noopener">{{ __('Open Telegram') }} ↗</a>
-        <button class="btn btn-ghost btn-sm" wire:click="$refresh">{{ __('I pressed Start: check') }}</button>
       @else
-        <span style="font-size:13.5px">{{ __('Each staff login connects its own Telegram.') }}</span>
-        <button class="btn btn-primary" wire:click="connectTelegram">{{ __('Connect Telegram') }}</button>
+        <span style="font-size:13.5px">{{ __('Open the bot and share your phone number. It must be your company’s number: :phones.', ['phones' => $phones->implode(', ') ?: '—']) }}</span>
+        <a class="btn btn-primary" href="{{ $botUrl }}" target="_blank" rel="noopener">{{ __('Open the bot') }} ↗</a>
+        <button class="btn btn-ghost btn-sm" wire:click="$refresh">{{ __('I shared it: check') }}</button>
       @endif
     </div>
   </div>

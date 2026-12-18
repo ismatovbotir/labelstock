@@ -79,8 +79,8 @@ Route::prefix('tg')->name('tg.')->middleware(App\Http\Middleware\TelegramWebAppL
 Route::post('/telegram/seller/{seller}/webhook', App\Http\Controllers\Telegram\SellerBotWebhookController::class)
     ->middleware('throttle:120,1')->name('telegram.seller-webhook');
 
-// Telegram bot updates (secured by the X-Telegram-Bot-Api-Secret-Token header).
-Route::post('/telegram/webhook', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
+// Telegram bot updates: a unique address whose key comes from the bot token, echoed in X-Telegram-Bot-Api-Secret-Token.
+Route::post('/telegram/webhook/{key}', TelegramWebhookController::class)->where('key', '[a-f0-9]{40}')->middleware('throttle:120,1')->name('telegram.webhook');
 
 Route::prefix('admin')->name('admin.')->middleware([EnsureAdminPanelUser::class, App\Http\Middleware\EnsureSellerProfileComplete::class])->group(function () {
     Route::get('/', Admin\Dashboard::class)->name('dashboard');

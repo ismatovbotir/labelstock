@@ -45,8 +45,6 @@ return [
     'telegram' => [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'bot_username' => env('TELEGRAM_BOT_USERNAME'),
-        // Random string; Telegram echoes it in X-Telegram-Bot-Api-Secret-Token on every webhook call.
-        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
         // Super admins' Telegram ids (comma-separated): every admin alert goes to these chats too, no linking needed.
         // Each person must have pressed Start in the bot once, or Telegram won't deliver.
         'admin_ids' => array_values(array_filter(array_map('trim', explode(',', (string) env('TELEGRAM_ADMIN_IDS', ''))))),

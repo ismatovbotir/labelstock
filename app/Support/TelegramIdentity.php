@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\Models\TelegramBuyer;
+use App\Models\TelegramUser;
 use App\Models\User;
 
 /**
@@ -55,11 +55,11 @@ final class TelegramIdentity
         return $id ? User::where('telegram_chat_id', (string) $id)->get()->first(fn (User $u) => $u->isSeller()) : null;
     }
 
-    public static function buyer(): ?TelegramBuyer
+    public static function buyer(): ?TelegramUser
     {
         $id = self::id();
 
-        return $id ? TelegramBuyer::where('telegram_id', $id)->first() : null;
+        return $id ? TelegramUser::buyers()->where('telegram_id', $id)->first() : null;
     }
 
     /** seller / buyer / guest */

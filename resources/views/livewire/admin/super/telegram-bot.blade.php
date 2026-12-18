@@ -10,7 +10,6 @@
       <div class="pad" style="display:grid;gap:10px">
         <div class="tg-row"><span>TELEGRAM_BOT_TOKEN</span>@if ($configured)<b class="ok">✓ {{ __('set') }}</b>@else<b class="bad">✗ {{ __('missing') }}</b>@endif</div>
         <div class="tg-row"><span>TELEGRAM_BOT_USERNAME</span>@if ($usernameSet)<b class="ok">@ {{ ltrim(config('services.telegram.bot_username'), '@') }}</b>@else<b class="bad">✗ {{ __('missing') }}</b>@endif</div>
-        <div class="tg-row"><span>TELEGRAM_WEBHOOK_SECRET</span>@if ($secretSet)<b class="ok">✓ {{ __('set') }}</b>@else<b class="bad">✗ {{ __('missing') }}</b>@endif</div>
 
         @if (! $configured)
           <p class="tg-help">{{ __('Create a bot with @BotFather in Telegram, put its token and username in .env, then reload this page.') }}</p>
@@ -23,6 +22,9 @@
           @endif
           <div class="tg-row"><span>{{ __('Webhook') }}</span>
             @if (! empty($webhook['url']))<b class="ok mono" style="word-break:break-all">{{ $webhook['url'] }}</b>@else<b class="bad">{{ __('not set') }}</b>@endif</div>
+          @if (! empty($webhook['url']) && ! str_ends_with($webhook['url'], (string) $webhookPath))
+            <div class="err">{{ __('This is not this site’s current webhook address (old address, or the bot token changed). Press “Set webhook” again.') }}</div>
+          @endif
           @if (! empty($webhook['pending_update_count']))<div class="tg-row"><span>{{ __('Waiting updates') }}</span><b>{{ $webhook['pending_update_count'] }}</b></div>@endif
           @if (! empty($webhook['last_error_message']))
             <div class="err">{{ __('Last error') }} ({{ \Illuminate\Support\Carbon::createFromTimestamp($webhook['last_error_date'] ?? 0)->format('d.m H:i') }}): {{ $webhook['last_error_message'] }}</div>
@@ -33,6 +35,7 @@
           <label class="field" style="margin-top:6px"><span>{{ __('Public site address (HTTPS)') }}</span>
             <input class="input mono" wire:model="webhookUrl" placeholder="https://labelstock.uz">
             @error('webhookUrl')<div class="err">{{ $message }}</div>@enderror
+            <small class="hint mono" style="word-break:break-all">{{ __('Telegram will send updates to:') }} {{ rtrim($webhookUrl ?: 'https://…', '/') }}{{ $webhookPath }}</small>
           </label>
           <div class="btn-row">
             <button class="btn btn-primary btn-sm" wire:click="setWebhook">{{ __('Set webhook') }}</button>
@@ -46,24 +49,15 @@
 
     {{-- Admin's own chat --}}
     <div class="tcard">
-      <div class="tcard-head"><div><h2>{{ __('Your Telegram') }}</h2><p>{{ __('Connect your own chat to check the bot with a test message.') }}</p></div></div>
+      <div class="tcard-head"><div><h2>{{ __('Your Telegram') }}</h2><p>{{ __('Super admins get every alert at the Telegram ids in TELEGRAM_ADMIN_IDS (.env). Each person presses Start in the bot once.') }}</p></div></div>
       <div class="pad" style="display:grid;gap:10px">
-        @if ($me->hasTelegram())
-          <div class="flash">✓ {{ __('Connected') }} · {{ $me->telegram_linked_at?->format('d.m.Y H:i') }}</div>
+        @if (config('services.telegram.admin_ids') && $configured)
           <div class="btn-row">
+            <span class="mono" style="font-size:13px">{{ implode(', ', (array) config('services.telegram.admin_ids')) }}</span>
             <button class="btn btn-primary btn-sm" wire:click="sendTest">{{ __('Send test message') }}</button>
-            <button class="btn btn-ghost btn-sm" wire:click="disconnect({{ $me->id }})">{{ __('Disconnect') }}</button>
           </div>
-        @elseif ($telegramLink)
-          <p class="tg-help">{{ __('Open the link, then press Start in Telegram. The link works for :minutes minutes.', ['minutes' => \App\Services\Telegram\TelegramLinker::TOKEN_MINUTES]) }}</p>
-          <div class="btn-row">
-            <a class="btn btn-primary btn-sm" href="{{ $telegramLink }}" target="_blank" rel="noopener">{{ __('Open Telegram') }} ↗</a>
-            <button class="btn btn-ghost btn-sm" wire:click="$refresh">{{ __('I pressed Start: check') }}</button>
-          </div>
-        @elseif ($configured && $usernameSet)
-          <button class="btn btn-primary btn-sm" wire:click="connectTelegram">{{ __('Connect Telegram') }}</button>
         @else
-          <p class="tg-help">{{ __('Available once the bot token and username are set.') }}</p>
+          <p class="tg-help">{{ __('Add your Telegram user id to TELEGRAM_ADMIN_IDS in .env (comma-separated; @userinfobot shows your id).') }}</p>
         @endif
 
         <div class="tg-cmds">
@@ -89,6 +83,28 @@
         <span class="tg-help">{{ __('The command menu is sent too, in every language.') }}</span>
       </div>
     </div>
+  </div>
+
+  {{-- Bots and their audience --}}
+  <div class="tcard">
+    <div class="tcard-head"><div><h2>{{ __('Bots and their users') }}</h2>
+      <p>{{ __('Everyone who wrote to a bot or opened its web app. A bot can only message people who started it and haven’t blocked it.') }}</p></div></div>
+    <table class="adm">
+      <thead><tr><th>{{ __('Bot') }}</th><th>{{ __('People') }}</th><th>{{ __('Can message') }}</th><th>{{ __('Active, 7 days') }}</th><th>{{ __('New, 7 days') }}</th><th>{{ __('Opened the app') }}</th><th>{{ __('Blocked') }}</th><th>{{ __('Requests') }}</th></tr></thead>
+      <tbody>
+        @forelse ($bots as $row)
+          @php [$b, $s] = [$row['bot'], $row['stats']]; @endphp
+          <tr wire:key="bot-{{ $b->id }}" @class(['muted' => $b->disconnected_at])>
+            <td><b>{{ $b->username ? '@'.$b->username : 'LabelStock' }}</b>
+              <small class="hint" style="display:block">{{ $b->isMain() ? __('LabelStock bot') : ($b->seller?->name ?? '—') }}{{ $b->disconnected_at ? ' · '.__('disconnected') : '' }}</small>
+              @if ($row['sources'])<small class="hint" style="display:block">🔗 @foreach ($row['sources'] as $param => $n){{ $param }} {{ $n }}@if (! $loop->last), @endif @endforeach</small>@endif</td>
+            <td>{{ $s['users'] }}</td><td>{{ $s['reachable'] }}</td><td>{{ $s['active'] }}</td><td>{{ $s['new'] }}</td><td>{{ $s['app'] }}</td><td>{{ $s['blocked'] }}</td><td>{{ $s['requests'] }}</td>
+          </tr>
+        @empty
+          <tr><td colspan="8" class="hint">{{ __('No bot users yet.') }}</td></tr>
+        @endforelse
+      </tbody>
+    </table>
   </div>
 
   {{-- Linked users --}}
@@ -129,7 +145,8 @@
         <select class="select" wire:model.live="audience" style="max-width:360px">
           <option value="paid">{{ __('Sellers with an active subscription') }}</option>
           <option value="sellers">{{ __('All sellers') }}</option>
-          <option value="all">{{ __('Everyone connected, admins included') }}</option>
+          <option value="buyers">{{ __('Registered buyers (LabelStock bot)') }}</option>
+          <option value="all">{{ __('Everyone who started the LabelStock bot') }}</option>
         </select>
       </label>
       <label class="field"><span>{{ __('Message') }}</span>

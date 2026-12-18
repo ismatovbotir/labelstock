@@ -9,7 +9,7 @@ use App\Livewire\Storefront\QuoteRequestForm;
 use App\Livewire\Telegram\SellerApp;
 use App\Models\Listing;
 use App\Models\QuoteRequest;
-use App\Models\TelegramBuyer;
+use App\Models\TelegramUser;
 use App\Services\ListingService;
 use App\Support\TelegramWebAppData;
 use Illuminate\Support\Facades\Http;
@@ -28,7 +28,6 @@ class TelegramRolesTest extends AdminTestCase
         config([
             'services.telegram.bot_token' => self::TOKEN,
             'services.telegram.bot_username' => 'labelstock_test_bot',
-            'services.telegram.webhook_secret' => 'hook-secret',
         ]);
     }
 
@@ -51,7 +50,7 @@ class TelegramRolesTest extends AdminTestCase
 
     private function webhook(array $update)
     {
-        return $this->postJson('/telegram/webhook', ['update_id' => 1] + $update, ['X-Telegram-Bot-Api-Secret-Token' => 'hook-secret']);
+        return $this->postJson(\App\Support\TelegramWebhook::path(), ['update_id' => 1] + $update, ['X-Telegram-Bot-Api-Secret-Token' => \App\Support\TelegramWebhook::key()]);
     }
 
     private function sent(string $needle): bool
@@ -145,7 +144,7 @@ class TelegramRolesTest extends AdminTestCase
         // Shares their own phone: registered.
         $this->webhook(['message' => ['chat' => ['id' => 777, 'type' => 'private'], 'from' => $from,
             'contact' => ['user_id' => 777, 'phone_number' => '998 90 555 66 77', 'first_name' => 'Dilshod', 'last_name' => 'K']]])->assertOk();
-        $buyer = TelegramBuyer::sole();
+        $buyer = TelegramUser::buyers()->sole();
         $this->assertSame([777, '+998905556677', 'Dilshod K', 'ru'], [$buyer->telegram_id, $buyer->phone, $buyer->name, $buyer->locale]);
 
         // In the app the request form is filled in; the request lands in "My requests".
@@ -180,6 +179,6 @@ class TelegramRolesTest extends AdminTestCase
         $this->webhook(['callback_query' => ['id' => 'c1', 'from' => $from, 'data' => 'role:seller', 'message' => ['message_id' => 5, 'chat' => ['id' => 888]]]]);
         $this->webhook(['message' => ['chat' => ['id' => 888, 'type' => 'private'], 'from' => $from,
             'contact' => ['user_id' => 888, 'phone_number' => '998900000000', 'first_name' => 'S']]]);
-        $this->assertSame(0, TelegramBuyer::count());
+        $this->assertSame(0, TelegramUser::buyers()->count());
     }
 }

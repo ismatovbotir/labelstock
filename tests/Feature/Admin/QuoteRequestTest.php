@@ -27,7 +27,6 @@ class QuoteRequestTest extends AdminTestCase
         config([
             'services.telegram.bot_token' => 'TEST:TOKEN',
             'services.telegram.bot_username' => 'labelstock_test_bot',
-            'services.telegram.webhook_secret' => 'hook-secret',
         ]);
         RateLimiter::clear('quote-request:127.0.0.1');
 
@@ -149,36 +148,30 @@ class QuoteRequestTest extends AdminTestCase
         $this->assertNull($this->seller->fresh()->telegram_chat_id);
     }
 
-    public function test_connect_telegram_with_start_link(): void
+    public function test_the_cabinet_links_telegram_by_sharing_the_company_phone(): void
     {
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => []])]);
+        $this->seller->seller->forceFill(['mobile_phone' => '+998901234567'])->save();
 
-        $page = Livewire::actingAs($this->seller)->test(QuoteRequests::class)->call('connectTelegram');
-        $link = $page->get('telegramLink');
-        $this->assertStringStartsWith('https://t.me/labelstock_test_bot?start=', $link);
-        $token = substr($link, strpos($link, '=') + 1);
+        Livewire::actingAs($this->seller)->test(QuoteRequests::class)
+            ->assertSee('t.me/labelstock_test_bot?start=seller', false)
+            ->assertSee('+998901234567');
 
-        $this->webhook(['message' => ['chat' => ['id' => 777, 'type' => 'private'], 'text' => "/start {$token}"]])->assertOk();
-
+        // In the bot: their own contact with the company's number links the chat.
+        $contact = ['phone_number' => '998 90 123-45-67', 'user_id' => 777];
+        $this->webhook(['message' => ['chat' => ['id' => 777, 'type' => 'private'], 'from' => ['id' => 777], 'contact' => $contact]])->assertOk();
         $this->assertSame('777', $this->seller->fresh()->telegram_chat_id);
-        $this->assertNull($this->seller->fresh()->telegram_link_token); // one-time
-        Http::assertSent(fn ($r) => str_contains($r->url(), 'sendMessage') && $r['chat_id'] === '777');
-    }
 
-    public function test_expired_or_unknown_link_does_not_connect(): void
-    {
-        Http::fake();
-        $this->seller->forceFill(['telegram_link_token' => str_repeat('a', 40), 'telegram_link_expires_at' => now()->subMinute()])->save();
-
-        $this->webhook(['message' => ['chat' => ['id' => 777, 'type' => 'private'], 'text' => '/start '.str_repeat('a', 40)]]);
-
+        // Someone else's contact never links.
+        $this->seller->forceFill(['telegram_chat_id' => null])->save();
+        $this->webhook(['message' => ['chat' => ['id' => 888, 'type' => 'private'], 'from' => ['id' => 888], 'contact' => $contact]])->assertOk();
         $this->assertNull($this->seller->fresh()->telegram_chat_id);
     }
 
     public function test_webhook_requires_the_secret(): void
     {
-        $this->postJson('/telegram/webhook', ['message' => []])->assertForbidden();
-        $this->postJson('/telegram/webhook', [], ['X-Telegram-Bot-Api-Secret-Token' => 'wrong'])->assertForbidden();
+        $this->postJson(\App\Support\TelegramWebhook::path(), ['message' => []])->assertForbidden();
+        $this->postJson(\App\Support\TelegramWebhook::path(), [], ['X-Telegram-Bot-Api-Secret-Token' => 'wrong'])->assertForbidden();
     }
 
     public function test_answered_button_only_works_for_the_sellers_own_requests(): void
@@ -285,7 +278,7 @@ class QuoteRequestTest extends AdminTestCase
 
     private function webhook(array $update)
     {
-        return $this->postJson('/telegram/webhook', ['update_id' => 1] + $update, ['X-Telegram-Bot-Api-Secret-Token' => 'hook-secret']);
+        return $this->postJson(\App\Support\TelegramWebhook::path(), ['update_id' => 1] + $update, ['X-Telegram-Bot-Api-Secret-Token' => \App\Support\TelegramWebhook::key()]);
     }
 
     private function buttonPress(string $chatId, int $quoteId): array

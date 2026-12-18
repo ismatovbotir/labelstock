@@ -67,7 +67,7 @@ class OfferStatus extends Component
         $this->notice = __('Added. The new items are sent for review.');
     }
 
-    public function render(TelegramLinker $linker): View
+    public function render(): View
     {
         $seller = $this->seller();
         $user = $seller->users()->orderBy('id')->first();
@@ -79,7 +79,7 @@ class OfferStatus extends Component
             'listings' => $listings,
             'quotes' => $quotes,
             'telegramLinked' => $user?->telegram_chat_id !== null,
-            'telegramLink' => $user && ! $user->telegram_chat_id ? $linker->linkUrl($user) : null,
+            'telegramLink' => TelegramLinker::botUrl(),
         ])->layoutData(['seo' => [
             'title' => __('My offer').' · LabelStock', 'description' => '', 'canonical' => url('/'), 'robots' => 'noindex,nofollow',
             'type' => 'website', 'image' => null, 'locale' => 'uz_UZ', 'localeAlternates' => [], 'jsonLd' => [],

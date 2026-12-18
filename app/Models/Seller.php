@@ -13,8 +13,7 @@ class Seller extends Model
 {
     use HasFactory;
 
-    /** Bot credentials never leave the server. */
-    protected $hidden = ['offer_token_hash', 'tg_bot_token', 'tg_bot_secret'];
+    protected $hidden = ['offer_token_hash'];
 
     protected $fillable = ['name', 'slug', 'email', 'phone', 'city', 'status', 'inn', 'vat_payer', 'mobile_phone', 'address', 'about', 'website', 'telegram', 'brand'];
 
@@ -39,9 +38,6 @@ class Seller extends Model
             'verified_at' => 'datetime',
             'profile_completed_at' => 'datetime',
             'quick_offer' => 'boolean',
-            'tg_bot_token' => 'encrypted',
-            'tg_bot_secret' => 'encrypted',
-            'tg_bot_connected_at' => 'datetime',
         ];
     }
 
@@ -154,9 +150,15 @@ class Seller extends Model
         return $this->profile_completed_at !== null;
     }
 
+    /** The seller's own Telegram bot that is connected now (older, disconnected ones keep their rows). */
+    public function bot(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(TelegramBot::class)->where('kind', TelegramBot::SELLER)->whereNull('disconnected_at')->latest('id');
+    }
+
     public function hasOwnBot(): bool
     {
-        return $this->tg_bot_username !== null && $this->tg_bot_token !== null;
+        return (bool) $this->bot?->isConnected();
     }
 
     public function isVerified(): bool

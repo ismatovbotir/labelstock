@@ -26,7 +26,6 @@ class QuickOfferTest extends AdminTestCase
             'services.hippo' => ['url' => null, 'username' => null, 'password' => null],
             'services.telegram.bot_token' => 'TEST:TOKEN',
             'services.telegram.bot_username' => 'labelstock_test_bot',
-            'services.telegram.webhook_secret' => 'hook-secret',
         ]);
         RateLimiter::clear('quick-sell:127.0.0.1');
     }
@@ -82,14 +81,13 @@ class QuickOfferTest extends AdminTestCase
         $this->assertTrue($seller->listings->every(fn ($l) => ! $l->price_on_request));
 
         Notification::assertSentTo($user, QuickOfferLink::class, function ($n) use ($page, $seller) {
-            // Step 3 on the same page: the offer link and a one-time Telegram link for this login.
+            // Step 3 on the same page: the offer link and the bot link (it asks the language, then the phone).
             $page->assertSet('step', 3)->assertSet('offerToken', $n->token)
                 ->assertSee(route('offer.show', $n->token), false)
-                ->assertSee('t.me/labelstock_test_bot?start=', false);
+                ->assertSee('t.me/labelstock_test_bot?start=seller', false);
 
             return QuickOffer::find($n->token)?->is($seller);
         });
-        $this->assertNotNull($user->fresh()->telegram_link_token);
     }
 
     public function test_the_last_step_prints_a_label_for_every_box_with_the_offer_link_as_key(): void
@@ -187,7 +185,7 @@ class QuickOfferTest extends AdminTestCase
 
     private function webhook(array $update)
     {
-        return $this->postJson('/telegram/webhook', ['update_id' => 1] + $update, ['X-Telegram-Bot-Api-Secret-Token' => 'hook-secret']);
+        return $this->postJson(\App\Support\TelegramWebhook::path(), ['update_id' => 1] + $update, ['X-Telegram-Bot-Api-Secret-Token' => \App\Support\TelegramWebhook::key()]);
     }
 
     public function test_free_categories_each_ask_their_own_fields_and_packing(): void

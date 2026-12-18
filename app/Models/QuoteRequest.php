@@ -67,7 +67,7 @@ class QuoteRequest extends Model
         $this->loadMissing('listing', 'seller');
         // A buyer who sent it from the LabelStock bot hears about it there, in their own language (2026-12-18).
         if ($this->buyer_telegram_id && filled(config('services.telegram.bot_token'))) {
-            $buyer = \App\Models\TelegramBuyer::where('telegram_id', $this->buyer_telegram_id)->first();
+            $buyer = \App\Models\TelegramUser::where('telegram_id', $this->buyer_telegram_id)->first();
             \Illuminate\Support\Facades\Notification::route('telegram', (string) $this->buyer_telegram_id)
                 ->notify((new \App\Notifications\QuoteStatusForBuyer($this))->locale($buyer?->locale ?? $this->locale ?? config('app.locale')));
         }

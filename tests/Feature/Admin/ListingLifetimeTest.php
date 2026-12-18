@@ -82,15 +82,15 @@ class ListingLifetimeTest extends AdminTestCase
 
     public function test_telegram_prolong_button(): void
     {
-        config(['services.telegram.bot_token' => 'x', 'services.telegram.webhook_secret' => 's']);
+        config(['services.telegram.bot_token' => 'x']);
         \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response(['ok' => true, 'result' => true])]);
         $this->seller->forceFill(['telegram_chat_id' => '555'])->save();
         $listing = $this->liveBatch();
         $listing->forceFill(['status' => ListingStatus::Expired, 'active_until' => now()->subDay()])->save();
 
-        $this->postJson('/telegram/webhook', ['callback_query' => [
+        $this->postJson(\App\Support\TelegramWebhook::path(), ['callback_query' => [
             'id' => 'cb1', 'data' => "listing:prolong:{$listing->id}", 'message' => ['message_id' => 9, 'chat' => ['id' => 555]],
-        ]], ['X-Telegram-Bot-Api-Secret-Token' => 's'])->assertOk();
+        ]], ['X-Telegram-Bot-Api-Secret-Token' => \App\Support\TelegramWebhook::key()])->assertOk();
 
         $this->assertSame(ListingStatus::Approved, $listing->fresh()->status);
         $this->assertTrue($listing->fresh()->active_until->isFuture());

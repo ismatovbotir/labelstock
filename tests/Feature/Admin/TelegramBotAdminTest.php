@@ -19,7 +19,6 @@ class TelegramBotAdminTest extends AdminTestCase
         config([
             'services.telegram.bot_token' => 'TEST:TOKEN',
             'services.telegram.bot_username' => 'labelstock_test_bot',
-            'services.telegram.webhook_secret' => 'hook-secret',
         ]);
     }
 
@@ -59,7 +58,7 @@ class TelegramBotAdminTest extends AdminTestCase
             ->assertSee('Unauthorized');
     }
 
-    public function test_set_webhook_uses_https_and_the_secret(): void
+    public function test_set_webhook_uses_https_and_a_unique_address(): void
     {
         $this->fakeTelegram();
 
@@ -68,8 +67,17 @@ class TelegramBotAdminTest extends AdminTestCase
             ->set('webhookUrl', 'https://labelstock.uz/')->call('setWebhook')->assertHasNoErrors();
 
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/setWebhook')
-            && $r['url'] === 'https://labelstock.uz/telegram/webhook'
-            && $r['secret_token'] === 'hook-secret');
+            && $r['url'] === 'https://labelstock.uz/telegram/webhook/'.\App\Support\TelegramWebhook::key()
+            && $r['secret_token'] === \App\Support\TelegramWebhook::key());
+
+        // The key comes from the bot token: another token, another address; old addresses and wrong headers are refused.
+        $key = \App\Support\TelegramWebhook::key();
+        $this->assertMatchesRegularExpression('/^[a-f0-9]{40}$/', $key);
+        $this->postJson('/telegram/webhook/'.$key, [], ['X-Telegram-Bot-Api-Secret-Token' => 'wrong'])->assertForbidden();
+        $this->postJson('/telegram/webhook/'.str_repeat('0', 40), [], ['X-Telegram-Bot-Api-Secret-Token' => $key])->assertForbidden();
+        $this->postJson('/telegram/webhook', [])->assertNotFound();
+        config(['services.telegram.bot_token' => '999:OTHER']);
+        $this->assertNotSame($key, \App\Support\TelegramWebhook::key());
     }
 
     public function test_profile_texts_are_saved_and_published_per_language(): void
@@ -114,16 +122,32 @@ class TelegramBotAdminTest extends AdminTestCase
         Notification::assertSentTo($this->seller, TelegramAnnouncement::class);
         Notification::assertNotSentTo([$lapsed, $this->super], TelegramAnnouncement::class);
 
+        // Buyers / everyone: people who started the LabelStock bot and haven't blocked it.
+        $bot = \App\Models\TelegramBot::main();
+        $buyer = \App\Services\Telegram\TelegramAudience::message($bot, ['id' => 501, 'first_name' => 'B'])->user;
+        $buyer->forceFill(['registered_at' => now()])->save();
+        $visitor = \App\Services\Telegram\TelegramAudience::message($bot, ['id' => 502, 'first_name' => 'V'])->user;
+        $gone = \App\Services\Telegram\TelegramAudience::message($bot, ['id' => 503, 'first_name' => 'G'])->user;
+        \App\Services\Telegram\TelegramAudience::blocked($bot, 503);
+        $appOnly = \App\Services\Telegram\TelegramAudience::appOpened($bot, ['id' => 504])->user;   // never wrote: unreachable
+
+        Livewire::actingAs($this->super)->test(TelegramBot::class)
+            ->set('audience', 'buyers')->set('announcement', 'Yangi partiyalar')->call('sendAnnouncement');
+        Notification::assertSentTo($buyer, TelegramAnnouncement::class);
+        Notification::assertNotSentTo([$visitor, $gone, $appOnly], TelegramAnnouncement::class);
+
         Livewire::actingAs($this->super)->test(TelegramBot::class)
             ->set('audience', 'all')->set('announcement', 'Texnik ishlar')->call('sendAnnouncement');
-        Notification::assertSentTo([$lapsed, $this->super], TelegramAnnouncement::class);
+        Notification::assertSentTo($visitor, TelegramAnnouncement::class);
+        Notification::assertNotSentTo([$gone, $appOnly], TelegramAnnouncement::class);
+        $this->actingAs($this->super)->get(route('admin.telegram'))->assertOk()->assertSee(trans('Bots and their users', [], 'uz'));
     }
 
-    public function test_admin_can_disconnect_a_user_and_send_self_a_test(): void
+    public function test_admin_can_disconnect_a_user_and_send_a_test_to_the_admin_ids(): void
     {
         $this->fakeTelegram();
+        config(['services.telegram.admin_ids' => ['3']]);
         $this->seller->forceFill(['telegram_chat_id' => '1', 'telegram_linked_at' => now()])->save();
-        $this->super->forceFill(['telegram_chat_id' => '3'])->save();
 
         Livewire::actingAs($this->super)->test(TelegramBot::class)
             ->call('disconnect', $this->seller->id)
@@ -136,8 +160,8 @@ class TelegramBotAdminTest extends AdminTestCase
     public function test_help_command_replies(): void
     {
         $this->fakeTelegram();
-        $this->postJson('/telegram/webhook', ['message' => ['chat' => ['id' => 42, 'type' => 'private'], 'text' => '/help']],
-            ['X-Telegram-Bot-Api-Secret-Token' => 'hook-secret'])->assertOk();
+        $this->postJson(\App\Support\TelegramWebhook::path(), ['message' => ['chat' => ['id' => 42, 'type' => 'private'], 'text' => '/help']],
+            ['X-Telegram-Bot-Api-Secret-Token' => \App\Support\TelegramWebhook::key()])->assertOk();
 
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/sendMessage') && $r['chat_id'] === '42');
     }

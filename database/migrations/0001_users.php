@@ -20,8 +20,6 @@ return new class extends Migration
             // Each staff login links its own Telegram chat; notifications are sent there.
             $table->string('telegram_chat_id', 32)->nullable()->index();
             $table->timestamp('telegram_linked_at')->nullable();
-            $table->string('telegram_link_token', 64)->nullable()->unique();
-            $table->timestamp('telegram_link_expires_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

@@ -127,8 +127,10 @@ class QuoteRequestForm extends Component
         if ($this->shop !== null) {
             $seller = Seller::findForShop($this->shop);
             if ($seller?->id === $listing->seller_id && $seller->hasOwnBot()
-                && $user = TelegramWebAppData::verify($this->tgInitData, $seller->tg_bot_token)) {
-                return [QuoteSource::SellerBot, $seller->tg_bot_username, $user];
+                && $user = TelegramWebAppData::verify($this->tgInitData, $seller->bot->token)) {
+                \App\Services\Telegram\TelegramAudience::appOpened($seller->bot, $user);
+
+                return [QuoteSource::SellerBot, $seller->bot->username, $user];
             }
         }
 

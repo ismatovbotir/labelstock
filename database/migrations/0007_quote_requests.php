@@ -36,17 +36,51 @@ return new class extends Migration
             $table->index(['seller_id', 'status']);
         });
 
-        // Buyers registered in the LabelStock bot (2026-12-18): shared their phone once, so requests from the web app
-        // need one tap. Keyed by the Telegram user id (= the private chat id).
-        Schema::create('telegram_buyers', function (Blueprint $table) {
+        // Telegram audience (2026-12-18): every bot (the LabelStock bot and each seller's own bot), every Telegram person who
+        // wrote to one or opened its web app, and who is in which bot. A bot can only message people who started it.
+        Schema::create('telegram_bots', function (Blueprint $table) {
+            $table->id();
+            $table->string('kind', 10);                        // main (LabelStock, keys in .env) / seller
+            $table->foreignId('seller_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->string('username', 64)->nullable()->unique();
+            $table->unsignedBigInteger('telegram_id')->nullable();
+            $table->text('token')->nullable();                 // seller bots, encrypted; null once disconnected
+            $table->string('secret', 64)->nullable();          // seller bots' webhook secret
+            $table->timestamp('connected_at')->nullable();
+            $table->timestamp('disconnected_at')->nullable();  // kept for its history and audience
+            $table->timestamps();
+            $table->index(['kind', 'seller_id']);
+        });
+
+        Schema::create('telegram_users', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('telegram_id')->unique();
             $table->string('username', 64)->nullable();
-            $table->string('name', 100);
-            $table->string('phone', 30);
+            $table->string('first_name', 100)->nullable();
+            $table->string('last_name', 100)->nullable();
+            $table->string('language_code', 10)->nullable();   // Telegram's
+            $table->string('locale', 5)->nullable();           // chosen in the bot / at registration
+            // A buyer registered in the LabelStock bot (shared their phone): the request form comes filled in.
+            $table->string('name', 100)->nullable();
+            $table->string('phone', 30)->nullable()->index();
             $table->string('company', 120)->nullable();
-            $table->string('locale', 5)->default('uz');
+            $table->timestamp('registered_at')->nullable();
             $table->timestamps();
+        });
+
+        Schema::create('telegram_bot_users', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('telegram_bot_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('telegram_user_id')->constrained()->cascadeOnDelete();
+            $table->timestamp('started_at')->nullable();       // wrote to the bot: it may message them
+            $table->string('start_param', 64)->nullable();     // the first /start parameter (which QR / link)
+            $table->timestamp('app_opened_at')->nullable();    // last time they opened its web app
+            $table->timestamp('last_seen_at')->nullable();
+            $table->timestamp('blocked_at')->nullable();       // blocked the bot (403 / my_chat_member "kicked")
+            $table->unsignedInteger('messages')->default(0);   // messages and button presses received
+            $table->timestamps();
+            $table->unique(['telegram_bot_id', 'telegram_user_id']);
+            $table->index(['telegram_bot_id', 'last_seen_at']);
         });
 
         // Questions written to the bot and the AI's answers (2026-12-18): limits, cost and what to teach it next.
@@ -85,7 +119,9 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('batch_feedback');
-        Schema::dropIfExists('telegram_buyers');
+        Schema::dropIfExists('telegram_bot_users');
+        Schema::dropIfExists('telegram_users');
+        Schema::dropIfExists('telegram_bots');
         Schema::dropIfExists('bot_questions');
         Schema::dropIfExists('quote_requests');
     }

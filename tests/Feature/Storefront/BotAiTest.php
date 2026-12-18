@@ -11,7 +11,7 @@ use App\Models\BotQuestion;
 use App\Models\Listing;
 use App\Models\QuoteRequest;
 use App\Models\Setting;
-use App\Models\TelegramBuyer;
+use App\Models\TelegramUser;
 use App\Notifications\QuoteStatusForBuyer;
 use App\Services\Bot\BotAnswer;
 use App\Services\Bot\BotConversation;
@@ -34,7 +34,6 @@ class BotAiTest extends AdminTestCase
         parent::setUp();
         config([
             'services.telegram.bot_token' => '123:TEST',
-            'services.telegram.webhook_secret' => 'hook-secret',
             'labelstock.ai.per_chat_per_day' => 2,
         ]);
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
@@ -61,9 +60,9 @@ class BotAiTest extends AdminTestCase
 
     private function say(string $text, int $chat = 555, string $lang = 'ru')
     {
-        return $this->postJson('/telegram/webhook', ['update_id' => 1, 'message' => [
+        return $this->postJson(\App\Support\TelegramWebhook::path(), ['update_id' => 1, 'message' => [
             'chat' => ['id' => $chat, 'type' => 'private'], 'from' => ['id' => $chat, 'language_code' => $lang], 'text' => $text,
-        ]], ['X-Telegram-Bot-Api-Secret-Token' => 'hook-secret'])->assertOk();
+        ]], ['X-Telegram-Bot-Api-Secret-Token' => \App\Support\TelegramWebhook::key()])->assertOk();
     }
 
     private function sentText(): string
@@ -81,6 +80,12 @@ class BotAiTest extends AdminTestCase
         // Sent escaped: the AI's text can never inject Telegram HTML.
         $this->assertStringContainsString('Answer &lt;b&gt;to&lt;/b&gt;: Есть этикетки 58x40?', $this->sentText());
 
+        // Counted in the LabelStock bot's audience: it may write to this person now.
+        $member = \App\Models\TelegramBotUser::sole();
+        $this->assertSame(\App\Models\TelegramBot::main()->id, $member->telegram_bot_id);
+        $this->assertSame(555, $member->user->telegram_id);
+        $this->assertNotNull($member->started_at);
+
         $row = BotQuestion::sole();
         $this->assertSame('answered', $row->status);
         $this->assertSame(['58x40'], $row->searches);
@@ -96,7 +101,7 @@ class BotAiTest extends AdminTestCase
         $this->say('/help');
         $this->assertSame([], $this->asked);
 
-        TelegramBuyer::create(['telegram_id' => 556, 'name' => 'B', 'phone' => '+998901112233', 'locale' => 'uz']);
+        TelegramUser::create(['registered_at' => now(), 'telegram_id' => 556, 'name' => 'B', 'phone' => '+998901112233', 'locale' => 'uz']);
         $this->say('salom', 556, 'ru');
         $this->assertSame('buyer', $this->asked[0]['role']);
         $this->assertSame('uz', $this->asked[0]['locale']);              // the language they registered with
@@ -159,7 +164,7 @@ class BotAiTest extends AdminTestCase
         $service = app(ListingService::class);
         $listing = $service->save($this->seller->seller, ['category_id' => $this->labels->id, 'name_suffix' => 'Q', 'quantity' => 10, 'unit' => 'rolls', 'price' => 30000], $this->labelValues());
         $service->approve($listing);
-        TelegramBuyer::create(['telegram_id' => 777, 'name' => 'B', 'phone' => '+998901112233', 'locale' => 'ru']);
+        TelegramUser::create(['registered_at' => now(), 'telegram_id' => 777, 'name' => 'B', 'phone' => '+998901112233', 'locale' => 'ru']);
         $quote = (new QuoteRequest)->forceFill(['listing_id' => $listing->id, 'seller_id' => $listing->seller_id, 'buyer_name' => 'B',
             'buyer_phone' => '+998901112233', 'quantity' => 1, 'buyer_telegram_id' => 777, 'status' => QuoteStatus::New, 'locale' => 'uz']);
         $quote->save();

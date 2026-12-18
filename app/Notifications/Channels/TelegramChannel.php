@@ -32,8 +32,11 @@ class TelegramChannel
             );
         } catch (RequestException $e) {
             // 403 = the user blocked the bot or deleted the chat: unlink instead of retrying forever.
-            if ($e->response->status() === 403 && $notifiable instanceof User) {
-                $notifiable->forceFill(['telegram_chat_id' => null])->save();
+            if ($e->response->status() === 403) {
+                \App\Services\Telegram\TelegramAudience::blocked(\App\Models\TelegramBot::main(), (string) $chatId);
+                if ($notifiable instanceof User) {
+                    $notifiable->forceFill(['telegram_chat_id' => null])->save();
+                }
 
                 return;
             }

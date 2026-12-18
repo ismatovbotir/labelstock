@@ -106,8 +106,10 @@
       @elseif ($seller->hasOwnBot())
         <div class="full own-bot">
           <span class="dot ok"></span>
-          <div><b>{{ '@'.$seller->tg_bot_username }}</b><small>{{ __('Connected :date. Its menu button opens your catalog.', ['date' => $seller->tg_bot_connected_at?->format('d.m.Y')]) }}</small></div>
-          <a class="btn btn-ghost btn-sm" href="https://t.me/{{ $seller->tg_bot_username }}" target="_blank" rel="noopener">{{ __('Open') }}</a>
+          <div><b>{{ '@'.$seller->bot->username }}</b><small>{{ __('Connected :date. Its menu button opens your catalog.', ['date' => $seller->bot->connected_at?->format('d.m.Y')]) }}</small>
+            @php $aud = \App\Support\BotStats::forBot($seller->bot); @endphp
+            <small>👥 {{ __(':users people · :active this week · :new new this week · :blocked blocked', $aud) }}</small></div>
+          <a class="btn btn-ghost btn-sm" href="https://t.me/{{ $seller->bot->username }}" target="_blank" rel="noopener">{{ __('Open') }}</a>
           <button class="btn btn-ghost btn-sm" type="button" wire:click="syncBot">{{ __('Update the bot') }}</button>
           <button class="btn btn-ghost btn-sm" type="button" wire:click="disconnectBot" wire:confirm="{{ __('Disconnect your bot? Its menu button stops opening your catalog.') }}">{{ __('Disconnect') }}</button>
         </div>

@@ -41,13 +41,10 @@
         @elseif ($telegramLink)
           <p>{{ __('Get buyers’ requests and status changes in Telegram.') }}</p>
           <a class="btn btn-primary btn-sm" href="{{ $telegramLink }}" target="_blank" rel="noopener">{{ __('Follow in the bot') }}</a>
-          <small class="hint">{{ __('Or open the bot later and share your phone number: if it matches, your offer opens there.') }}</small>
-          @if ($bot = config('services.telegram.bot_username'))
-            <div class="bot-qr">
-              <x-qr :data="'https://t.me/'.$bot.'?start=seller'" size="168" />
-              <small class="hint">{{ __('On a computer? Scan with your phone camera: the bot asks your language and your mobile number.') }}</small>
-            </div>
-          @endif
+          <div class="bot-qr">
+            <x-qr :data="$telegramLink" size="168" />
+            <small class="hint">{{ __('On a computer? Scan with your phone camera: the bot asks your language and your mobile number.') }}</small>
+          </div>
         @endif
       </section>
       @php $boxItems = \App\Http\Controllers\Storefront\OfferBoxLabelsController::listings($seller->id); @endphp

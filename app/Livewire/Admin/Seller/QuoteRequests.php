@@ -22,7 +22,6 @@ class QuoteRequests extends Component
     #[Url]
     public string $status = '';
 
-    public ?string $telegramLink = null;
 
     public function mount(): void
     {
@@ -40,15 +39,9 @@ class QuoteRequests extends Component
         $quote->moveTo(QuoteStatus::from($status));
     }
 
-    public function connectTelegram(TelegramLinker $linker): void
-    {
-        $this->telegramLink = $linker->linkUrl(auth()->user());
-    }
-
     public function disconnectTelegram(TelegramLinker $linker): void
     {
         $linker->unlink(auth()->user());
-        $this->telegramLink = null;
     }
 
     private function find(int $id): QuoteRequest
@@ -72,7 +65,9 @@ class QuoteRequests extends Component
             'feedback' => \App\Models\BatchFeedback::where('seller_id', auth()->user()->seller_id)->with('listing')->latest()->limit(30)->get(),
             'user' => auth()->user()->fresh(),
             'botConfigured' => filled(config('services.telegram.bot_token')) && filled(config('services.telegram.bot_username')),
-            'linkMinutes' => TelegramLinker::TOKEN_MINUTES,
+            'botUrl' => TelegramLinker::botUrl(),
+            // The phones that link a chat when shared in the bot.
+            'phones' => collect([auth()->user()->seller?->mobile_phone, auth()->user()->seller?->phone])->filter()->unique()->values(),
         ])->title(__('Quote requests'));
     }
 }

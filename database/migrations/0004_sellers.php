@@ -35,11 +35,6 @@ return new class extends Migration
             // Subscription: one free month, then paid monthly (paid categories only).
             $table->timestamp('trial_ends_at')->nullable();
             $table->timestamp('paid_until')->nullable()->index();
-            // Seller's own Telegram bot (token encrypted); it only opens this seller's web app.
-            $table->text('tg_bot_token')->nullable();
-            $table->string('tg_bot_username', 64)->nullable()->unique();
-            $table->string('tg_bot_secret', 64)->nullable();
-            $table->timestamp('tg_bot_connected_at')->nullable();
             // Quick offer: managed through a private link; only the SHA-256 of its token is stored.
             $table->string('offer_token_hash', 64)->nullable()->unique();
             $table->boolean('quick_offer')->default(false);

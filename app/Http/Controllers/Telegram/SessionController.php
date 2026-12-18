@@ -5,20 +5,36 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Telegram;
 
 use App\Http\Controllers\Controller;
+use App\Models\TelegramBot;
+use App\Services\Telegram\TelegramAudience;
 use App\Support\TelegramIdentity;
 use App\Support\TelegramWebAppData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** The web app's handshake: Telegram's signed initData → the Telegram user for this session (LabelStock bot only). */
+/**
+ * The web app's handshake. LabelStock bot: Telegram's signed initData → the Telegram user for this session (seller /
+ * buyer pages). A seller's shop app (shop = its ulid): signed by that seller's bot, only counted in its audience.
+ */
 class SessionController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
+        if ($shop = $request->input('shop')) {
+            $seller = \App\Models\Seller::findForShop((string) $shop);
+            $user = $seller?->hasOwnBot() ? TelegramWebAppData::verify((string) $request->input('initData'), $seller->bot->token) : null;
+            if (is_array($user) && ! empty($user['id'])) {
+                TelegramAudience::appOpened($seller->bot, $user);
+            }
+
+            return response()->json(['role' => 'guest', 'changed' => false]);
+        }
+
         $user = TelegramWebAppData::verify((string) $request->input('initData'), config('services.telegram.bot_token'));
         if (! is_array($user) || empty($user['id'])) {
             return response()->json(['role' => 'guest', 'changed' => false], 422);
         }
+        TelegramAudience::appOpened(TelegramBot::main(), $user);
         $before = TelegramIdentity::id();
         TelegramIdentity::remember($user);
 

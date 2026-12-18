@@ -258,7 +258,7 @@ class CompanyProfile extends Component
         }
 
         $this->reset('botToken');
-        app(AdminAlerts::class)->send('seller_bot_connected', ['seller' => $seller->name, 'bot' => '@'.$seller->tg_bot_username], route('admin.sellers'));
+        app(AdminAlerts::class)->send('seller_bot_connected', ['seller' => $seller->name, 'bot' => '@'.$seller->fresh()->bot?->username], route('admin.sellers'));
         $this->notice = __('Your bot is connected. Its menu button opens a catalog of only your products.');
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Telegram;
 
 use App\Models\Seller;
+use App\Models\TelegramBot;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -42,16 +43,26 @@ final class SellerBot
         if (! ($me['is_bot'] ?? false) || $username === '') {
             throw new InvalidArgumentException(__('Telegram did not accept this token. Check it in @BotFather.'));
         }
-        if (Seller::where('tg_bot_username', $username)->whereKeyNot($seller->id)->exists()) {
+        // One row per bot (its username): reconnecting the same bot keeps its audience and history.
+        $bot = TelegramBot::firstOrNew(['username' => $username]);
+        if ($bot->exists && ($bot->isMain() || ($bot->seller_id !== $seller->id && $bot->disconnected_at === null))) {
             throw new InvalidArgumentException(__('This bot is already connected to another company.'));
         }
+        // A company has one connected bot: a new one replaces the old.
+        if (($old = $seller->bot) && $old->id !== $bot->id) {
+            $this->disconnect($seller);
+        }
 
-        $seller->forceFill([
-            'tg_bot_token' => $token,
-            'tg_bot_username' => $username,
-            'tg_bot_secret' => Str::random(48),
-            'tg_bot_connected_at' => now(),
+        $bot->forceFill([
+            'kind' => TelegramBot::SELLER,
+            'seller_id' => $seller->id,
+            'telegram_id' => isset($me['id']) ? (int) $me['id'] : null,
+            'token' => $token,
+            'secret' => Str::random(48),
+            'connected_at' => now(),
+            'disconnected_at' => null,
         ])->save();
+        $seller->unsetRelation('bot');
 
         return $this->sync($seller);
     }
@@ -69,9 +80,9 @@ final class SellerBot
             return [__('The bot is saved. Telegram opens web apps only over https, so the menu button is set once the site runs on https (press “Update the bot” then).')];
         }
 
-        $bot = new TelegramClient($seller->tg_bot_token);
+        $bot = $seller->bot->client();
         try {
-            $bot->setWebhook($hookUrl, $seller->tg_bot_secret);
+            $bot->setWebhook($hookUrl, (string) $seller->bot->secret);
             $bot->setMenuButton(__('Catalog'), $appUrl);
             $bot->setMyCommands([['command' => 'start', 'description' => __('Open the catalog')]]);
         } catch (RequestException $e) {
@@ -83,8 +94,9 @@ final class SellerBot
 
     public function disconnect(Seller $seller): void
     {
-        if ($seller->tg_bot_token) {
-            $bot = new TelegramClient($seller->tg_bot_token);
+        $row = $seller->bot;
+        if ($row?->token) {
+            $bot = $row->client();
             try {
                 $bot->deleteWebhook();
                 $bot->setMenuButton(null, null);
@@ -93,6 +105,8 @@ final class SellerBot
             }
         }
 
-        $seller->forceFill(['tg_bot_token' => null, 'tg_bot_username' => null, 'tg_bot_secret' => null, 'tg_bot_connected_at' => null])->save();
+        // The row stays (audience and history); the token is forgotten.
+        $row?->forceFill(['token' => null, 'secret' => null, 'disconnected_at' => now()])->save();
+        $seller->unsetRelation('bot');
     }
 }

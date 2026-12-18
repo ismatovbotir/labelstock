@@ -86,9 +86,8 @@
         <div class="tg-connect">
           <x-qr :data="$telegramLink" size="180" class="tg-qr" />
           <div>
-            <p>{{ __('Get buyers’ requests and review results in Telegram. Scan the code with your phone camera, or press the button on this phone. The bot asks your language; nothing else to type.') }}</p>
+            <p>{{ __('Get buyers’ requests and review results in Telegram. Scan the code with your phone camera, or press the button on this phone. The bot asks your language, then your phone number: share the number you entered here.') }}</p>
             <a class="btn btn-primary" href="{{ $telegramLink }}" target="_blank" rel="noopener">{{ __('Open the bot') }}</a>
-            <small class="hint">{{ __('The code works for 30 minutes. Later, open the bot and share your phone number instead.') }}</small>
           </div>
         </div>
       @else

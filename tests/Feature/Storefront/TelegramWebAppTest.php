@@ -120,7 +120,7 @@ class TelegramWebAppTest extends AdminTestCase
     public function test_request_from_sellers_own_bot_is_marked_with_the_bot(): void
     {
         $seller = $this->seller->seller;
-        $seller->forceFill(['tg_bot_token' => self::SELLER_TOKEN, 'tg_bot_username' => 'etiket_shop_bot', 'tg_bot_secret' => 's'])->save();
+        $this->ownBot($seller, 's');
         $listing = $this->live('Shop');
 
         Livewire::test(QuoteRequestForm::class, ['listing' => $listing, 'shop' => $seller->ulid])
@@ -156,44 +156,69 @@ class TelegramWebAppTest extends AdminTestCase
             ->set('botToken', 'not a token')->call('connectBot')->assertHasErrors('botToken')
             ->set('botToken', self::SELLER_TOKEN)->call('connectBot')->assertHasNoErrors();
 
-        $seller = $this->seller->seller->fresh();
-        $this->assertSame('etiket_shop_bot', $seller->tg_bot_username);
-        $this->assertSame(self::SELLER_TOKEN, $seller->tg_bot_token);
-        $this->assertStringNotContainsString(self::SELLER_TOKEN, (string) \DB::table('sellers')->where('id', $seller->id)->value('tg_bot_token'));
-        $this->assertArrayNotHasKey('tg_bot_token', $seller->toArray());
+        $bot = $this->seller->seller->fresh()->bot;
+        $this->assertSame('etiket_shop_bot', $bot->username);
+        $this->assertSame(self::SELLER_TOKEN, $bot->token);
+        $this->assertStringNotContainsString(self::SELLER_TOKEN, (string) \DB::table('telegram_bots')->where('id', $bot->id)->value('token'));
+        $this->assertArrayNotHasKey('token', $bot->toArray());
+
+        // Disconnecting keeps the row (its audience), forgets the token; reconnecting the same bot reuses it.
+        Livewire::test(CompanyProfile::class)->call('disconnectBot');
+        $this->assertNull($this->seller->seller->fresh()->bot);
+        $this->assertNull($bot->fresh()->token);
+        Livewire::test(CompanyProfile::class)->set('botToken', self::SELLER_TOKEN)->call('connectBot')->assertHasNoErrors();
+        $this->assertSame($bot->id, $this->seller->seller->fresh()->bot->id);
+        $this->assertSame(1, \App\Models\TelegramBot::where('kind', 'seller')->count());
     }
 
     public function test_main_bot_token_and_taken_bot_are_refused(): void
     {
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['is_bot' => true, 'username' => 'taken_bot']])]);
-        $this->otherSeller()->forceFill(['tg_bot_username' => 'taken_bot', 'tg_bot_token' => 'x'])->save();
+        $this->ownBot($this->otherSeller(), 'x', 'taken_bot', 'x');
         $this->actingAs($this->seller);
 
         Livewire::test(CompanyProfile::class)
             ->set('botToken', config('services.telegram.bot_token'))->call('connectBot')->assertHasErrors('botToken')
             ->set('botToken', self::SELLER_TOKEN)->call('connectBot')->assertHasErrors('botToken');
 
-        $this->assertNull($this->seller->seller->fresh()->tg_bot_username);
+        $this->assertNull($this->seller->seller->fresh()->bot);
     }
 
     public function test_seller_bot_webhook_needs_its_secret_and_answers_with_the_catalog(): void
     {
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
         $seller = $this->seller->seller;
-        $seller->forceFill(['tg_bot_token' => self::SELLER_TOKEN, 'tg_bot_username' => 'etiket_shop_bot', 'tg_bot_secret' => 'shop-secret'])->save();
-        $update = ['message' => ['chat' => ['id' => 99, 'type' => 'private'], 'from' => ['language_code' => 'ru'], 'text' => '/start']];
+        $bot = $this->ownBot($seller, 'shop-secret');
+        $update = ['message' => ['chat' => ['id' => 99, 'type' => 'private'], 'from' => ['id' => 99, 'first_name' => 'Ali', 'language_code' => 'ru'], 'text' => '/start qr-box']];
 
         $this->postJson(route('telegram.seller-webhook', $seller), $update, ['X-Telegram-Bot-Api-Secret-Token' => 'wrong'])->assertForbidden();
         $this->postJson(route('telegram.seller-webhook', $seller), $update, ['X-Telegram-Bot-Api-Secret-Token' => 'shop-secret'])->assertOk();
 
         Http::assertSent(fn ($r) => str_contains($r->url(), 'bot'.self::SELLER_TOKEN.'/sendMessage') && $r['chat_id'] === '99');
+
+        // Counted in this seller's bot only, with the link it came from; blocking is recorded too.
+        $member = \App\Models\TelegramBotUser::sole();
+        $this->assertSame($bot->id, $member->telegram_bot_id);
+        $this->assertSame('qr-box', $member->start_param);
+        $this->assertNotNull($member->started_at);
+        $this->assertSame('Ali', $member->user->first_name);
+        $this->postJson(route('telegram.seller-webhook', $seller), ['my_chat_member' => ['chat' => ['id' => 99, 'type' => 'private'], 'from' => ['id' => 99],
+            'new_chat_member' => ['status' => 'kicked']]], ['X-Telegram-Bot-Api-Secret-Token' => 'shop-secret'])->assertOk();
+        $this->assertNotNull($member->fresh()->blocked_at);
+        $this->assertSame(['users' => 1, 'reachable' => 0, 'active' => 1, 'new' => 1, 'blocked' => 1, 'app' => 0, 'requests' => 0], \App\Support\BotStats::forBot($bot));
+    }
+
+    private function ownBot(\App\Models\Seller $seller, string $secret, string $username = 'etiket_shop_bot', ?string $token = null): \App\Models\TelegramBot
+    {
+        return \App\Models\TelegramBot::create(['kind' => 'seller', 'seller_id' => $seller->id, 'username' => $username,
+            'token' => $token ?? self::SELLER_TOKEN, 'secret' => $secret, 'connected_at' => now()]);
     }
 
     public function test_default_views_come_from_the_cache_and_changes_refresh_it(): void
     {
         $mine = $this->live('Cached');
         $company = $this->seller->seller;
-        $company->forceFill(['tg_bot_username' => 'etiket_shop_bot', 'tg_bot_token' => '1:x'])->save();
+        $this->ownBot($company, 's', 'etiket_shop_bot', '1:x');
 
         // Daily build: the LabelStock app and every seller bot, each language and tab.
         $this->artisan('telegram:catalog-cache')->assertSuccessful();

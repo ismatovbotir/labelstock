@@ -15,9 +15,8 @@ class TelegramSetWebhook extends Command
 
     public function handle(TelegramClient $telegram): int
     {
-        $secret = (string) config('services.telegram.webhook_secret');
-        if (! $telegram->isConfigured() || $secret === '') {
-            $this->error('Set TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET in .env first.');
+        if (! $telegram->isConfigured()) {
+            $this->error('Set TELEGRAM_BOT_TOKEN in .env first.');
 
             return self::FAILURE;
         }
@@ -29,8 +28,9 @@ class TelegramSetWebhook extends Command
             return self::FAILURE;
         }
 
-        $telegram->setWebhook($base.'/telegram/webhook', $secret);
-        $this->info("Webhook set to {$base}/telegram/webhook");
+        $url = \App\Support\TelegramWebhook::url($base);
+        $telegram->setWebhook($url, (string) \App\Support\TelegramWebhook::key());
+        $this->info("Webhook set to {$url}");
 
         return self::SUCCESS;
     }

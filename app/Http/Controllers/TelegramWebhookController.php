@@ -8,7 +8,9 @@ use App\Models\QuoteRequest;
 use App\Services\ListingService;
 use App\Enums\QuoteStatus;
 use App\Models\Listing;
-use App\Models\TelegramBuyer;
+use App\Models\TelegramBot;
+use App\Models\TelegramUser;
+use App\Services\Telegram\TelegramAudience;
 use App\Models\User;
 use App\Support\OfferSummary;
 use App\Services\Telegram\TelegramClient;
@@ -18,7 +20,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Http\Response;
 use Illuminate\Support\Traits\Localizable;
 
-/** Receives bot updates: "/start <token>" links a login, "/stop" unlinks, button presses mark quotes answered. */
+/** Receives bot updates: a shared phone links a seller, "/stop" unlinks, button presses mark quotes answered. */
 class TelegramWebhookController extends Controller
 {
     use Localizable;
@@ -27,12 +29,19 @@ class TelegramWebhookController extends Controller
 
     public function __invoke(Request $request): Response
     {
-        $secret = (string) config('services.telegram.webhook_secret');
-        abort_if($secret === '' || ! hash_equals($secret, (string) $request->header('X-Telegram-Bot-Api-Secret-Token')), 403);
+        abort_unless(\App\Support\TelegramWebhook::valid($request->route('key'), $request->header('X-Telegram-Bot-Api-Secret-Token')), 403);
 
-        if ($callback = $request->input('callback_query')) {
+        // Who uses the bot (2026-12-18): analytics, and messages only to people who started it.
+        $bot = TelegramBot::main();
+        if ($member = $request->input('my_chat_member')) {
+            TelegramAudience::chatMember($bot, (array) $member);
+        } elseif ($callback = $request->input('callback_query')) {
+            TelegramAudience::message($bot, (array) data_get($callback, 'from', []));
             $this->handleCallback($callback);
         } elseif ($message = $request->input('message')) {
+            if (data_get($message, 'chat.type', 'private') === 'private') {
+                TelegramAudience::message($bot, (array) data_get($message, 'from', []), (string) data_get($message, 'text', ''));
+            }
             $this->handleMessage($message);
         }
 
@@ -86,19 +95,7 @@ class TelegramWebhookController extends Controller
             return;
         }
 
-        if (preg_match('~^/start(?:\s+([A-Za-z0-9]{40}))?$~', $text, $m)) {
-            $user = isset($m[1]) ? $this->linker->complete($m[1], $chatId) : null;
-            if ($user) {
-                $this->inUserLocale($user, fn () => $this->telegram->sendMessage($chatId, e(
-                    __('Telegram connected. New quote requests for :seller will arrive here.', ['seller' => $user->seller?->name ?? 'LabelStock']))));
-                // Linked from the sell page's QR: let them pick the bot's language.
-                if ($user->seller?->quick_offer) {
-                    $this->telegram->sendMessage($chatId, "🌐 Tilni tanlang · Choose your language\nВыберите язык · 选择语言", self::languageKeyboard());
-                }
-
-                return;
-            }
-
+        if ($text === '/start' || str_starts_with($text, '/start ')) {
             // One bot for both (2026-12-18): a linked seller gets their Stock, a registered buyer the catalog and their
             // requests, anyone new chooses: buying or selling.
             $known = User::where('telegram_chat_id', $chatId)->first();
@@ -109,7 +106,7 @@ class TelegramWebhookController extends Controller
 
                 return;
             }
-            if ($buyer = TelegramBuyer::where('telegram_id', (int) data_get($message, 'from.id'))->first()) {
+            if ($buyer = TelegramUser::buyers()->where('telegram_id', (int) data_get($message, 'from.id'))->first()) {
                 $this->withLocale($buyer->locale, fn () => $this->telegram->sendMessage($chatId,
                     e(__('Welcome back, :name! Pick a batch in the catalog and send a request: your phone is already filled in.', ['name' => $buyer->name])),
                     $this->appButtons([['🛒 '.__('Catalog'), 'tg.home'], ['📋 '.__('My requests'), 'tg.requests']])));
@@ -162,7 +159,7 @@ class TelegramWebhookController extends Controller
         // Anything else written in words: the AI answers from LabelStock's knowledge (2026-12-18).
         if ($text !== '' && ! str_starts_with($text, '/')) {
             $user = User::where('telegram_chat_id', $chatId)->first();
-            $buyer = TelegramBuyer::where('telegram_id', (int) data_get($message, 'from.id'))->first();
+            $buyer = TelegramUser::buyers()->where('telegram_id', (int) data_get($message, 'from.id'))->first();
             $lang = substr((string) data_get($message, 'from.language_code', ''), 0, 2);
             $locale = $user?->preferredLocale() ?? $buyer?->locale ?? self::chosenLanguage($chatId)
                 ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale'));
@@ -287,8 +284,9 @@ class TelegramWebhookController extends Controller
         $chatId = (string) data_get($message, 'chat.id');
         $lang = self::chosenLanguage($chatId) ?? substr((string) data_get($message, 'from.language_code', ''), 0, 2);
         $lang = array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale');
-        $buyer = TelegramBuyer::updateOrCreate(['telegram_id' => (int) data_get($message, 'from.id')], [
+        $buyer = TelegramUser::updateOrCreate(['telegram_id' => (int) data_get($message, 'from.id')], [
             'username' => data_get($message, 'from.username'),
+            'registered_at' => now(),
             'name' => mb_substr(trim(data_get($contact, 'first_name', '').' '.data_get($contact, 'last_name', '')) ?: 'Telegram', 0, 100),
             'phone' => '+'.ltrim(preg_replace('/[^0-9]/', '', (string) data_get($contact, 'phone_number')), '+'),
             'locale' => $lang,

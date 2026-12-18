@@ -117,7 +117,7 @@ class QuickSell extends Component
             && \App\Models\User::whereKey($this->userId)->whereNotNull('telegram_chat_id')->exists();
     }
 
-    public function submit(QuickOffer $offers, CompanyRegistry $registry, \App\Services\Telegram\TelegramLinker $linker): void
+    public function submit(QuickOffer $offers, CompanyRegistry $registry): void
     {
         if ($this->step !== 2) {
             return;
@@ -174,12 +174,12 @@ class QuickSell extends Component
             QuickOffer::find($token)?->verifyByRegistry($this->registryInfo); // found in hippo.uz
         }
 
-        // Step 3 on the same page: the offer link, and Telegram by QR / button (a one-time link for this login,
-        // so it works even when the phone in Telegram is not the one typed here).
+        // Step 3 on the same page: the offer link, and Telegram by QR / button (the bot asks the language, then the
+        // phone number, which links this company when it matches the phone typed here).
         $user = QuickOffer::find($token)?->users()->first();
         $this->offerToken = $token;
         $this->userId = $user?->id;
-        $this->telegramLink = $user ? $linker->linkUrl($user) : null;
+        $this->telegramLink = \App\Services\Telegram\TelegramLinker::botUrl();
         $this->step = 3;
     }
 

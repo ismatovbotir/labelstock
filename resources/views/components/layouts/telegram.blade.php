@@ -31,15 +31,18 @@
         var u = new URL(location.href); u.searchParams.set('lang', lang); location.replace(u); return;
       }
     @endif
-    @unless ($shop || \App\Support\TelegramIdentity::known())
-      // Who opened the app (LabelStock bot): sellers and registered buyers get their own pages. Once per session.
+    // Who opened the app, once per opening (sessionStorage lives as long as this web app window): the LabelStock bot gives
+    // sellers and registered buyers their own pages; every app (a seller's shop too) counts its users.
+    var opened = 'ls-tg-opened-{{ $shop?->ulid ?? 'main' }}';
+    if (!sessionStorage.getItem(opened)) {
+      sessionStorage.setItem(opened, '1');
       fetch(@json(route('tg.session')), { method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
-        body: JSON.stringify({ initData: tg.initData }) })
+        body: JSON.stringify({ initData: tg.initData, shop: @json($shop?->ulid) }) })
         .then(function (r) { return r.json(); })
         .then(function (d) { if (d.changed && d.role !== 'guest') location.reload(); })
         .catch(function () {});
-    @endunless
+    }
   })();
 </script>
 @livewireStyles

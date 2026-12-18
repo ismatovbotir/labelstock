@@ -28,7 +28,6 @@ class User extends Authenticatable implements HasLocalePreference
     protected $hidden = [
         'password',
         'remember_token',
-        'telegram_link_token',
     ];
 
     protected function casts(): array
@@ -37,7 +36,6 @@ class User extends Authenticatable implements HasLocalePreference
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => Role::class,
-            'telegram_link_expires_at' => 'datetime',
             'telegram_linked_at' => 'datetime',
         ];
     }

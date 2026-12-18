@@ -20,7 +20,7 @@ class TelegramCatalogCacheCommand extends Command
         TelegramCatalogCache::forgetAll();
         $views = TelegramCatalogCache::warm(null);
         $shops = 0;
-        Seller::query()->whereNotNull('tg_bot_username')->get()
+        Seller::query()->whereHas('bot')->with('bot')->get()
             ->filter(fn (Seller $s) => $s->isVerified() && $s->hasOwnBot())
             ->each(function (Seller $s) use (&$views, &$shops): void {
                 $views += TelegramCatalogCache::warm($s->id);
