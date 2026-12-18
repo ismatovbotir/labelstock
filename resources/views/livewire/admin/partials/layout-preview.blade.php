@@ -19,6 +19,10 @@
           </div>
         @endif
       </div>
+      @if ($p['seal'] ?? null)
+        <div class="layout-stage seal-stage"><x-admin.seal-design :seal="$p['seal']" /></div>
+        <div class="layout-caption">{{ $p['seal']['caption'] }}</div>
+      @endif
     @else
       <div class="layout-stage layout-empty">{{ __('Enter the size to see the label.') }}</div>
     @endif

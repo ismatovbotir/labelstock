@@ -71,6 +71,8 @@
     @default
       @if ($a->code === 'label_color_code')
         <x-color-code :model="'values.'.$a->id" />
+      @elseif ($a->code === 'description')
+        <textarea class="input" rows="3" wire:model.blur="values.{{ $a->id }}" maxlength="255" placeholder="{{ __('What it is, what it fits, what is included…') }}"></textarea>
       @else
         <input class="input" wire:model.live.debounce.400ms="values.{{ $a->id }}" maxlength="120">
       @endif

@@ -72,6 +72,9 @@
         <a href="{{ route('admin.items') }}" wire:navigate @class(['active' => request()->routeIs('admin.items')])>
           <x-admin.icon name="roll" /> {{ __('Items') }}
         </a>
+        <a href="{{ route('admin.spare-parts') }}" wire:navigate @class(['active' => request()->routeIs('admin.spare-parts')])>
+          <x-admin.icon name="params" /> {{ __('Spare parts') }}
+        </a>
         <a href="{{ route('admin.category-links') }}" wire:navigate @class(['active' => request()->routeIs('admin.category-links')])>
           <x-admin.icon name="sliders" /> {{ __('Related categories') }}
         </a>

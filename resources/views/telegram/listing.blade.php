@@ -6,6 +6,7 @@
     <div class="tg-drawings">
       <figure><x-admin.label-layout :shape="$layout['shape']" :w="$layout['w']" :h="$layout['h']" :across="$layout['across']" :gap="$layout['gap']" :liner-color="$layout['liner']" :face="$layout['face'] ?? null" /><figcaption>{{ $layout['caption'] }}</figcaption></figure>
       @if ($layout['roll'])<figure><x-admin.label-roll :roll="$layout['roll']" :label-h="$layout['h']" /><figcaption>{{ $layout['roll']['caption'] }}</figcaption></figure>@endif
+      @if ($layout['seal'] ?? null)<figure><x-admin.seal-design :seal="$layout['seal']" /><figcaption>{{ $layout['seal']['caption'] }}</figcaption></figure>@endif
     </div>
   @elseif ($paper = app(\App\Support\ListingPresenter::class)->paper($listing))
     <div class="tg-drawings"><figure><x-admin.paper-roll :paper="$paper" /><figcaption>{{ $paper['caption'] }}</figcaption></figure></div>
@@ -29,6 +30,7 @@
 
   <dl class="tg-specs">
     @foreach ($specs as $spec)<div><dt>{{ $spec['label'] }}</dt><dd>@if ($spec['code'] === 'label_color_code' && ($hex = \App\Support\LabelDrawing::hex($spec['value'])))<i class="swatch" style="background:{{ $hex }}"></i>@endif{{ $spec['value'] }}</dd></div>@endforeach
+    @if ($listing->fits->isNotEmpty())<div><dt>{{ __('Fits') }}</dt><dd>{{ $listing->fits->map->label()->implode(', ') }}</dd></div>@endif
   </dl>
 
   @if ($listing->description)<p class="tg-desc">{{ $listing->description }}</p>@endif
@@ -49,7 +51,7 @@
 
   @foreach ($goesWith as $block)
     <section class="tg-related">
-      <h2>{{ __('Goes well with') }}: {{ $block['title'] }}</h2>
+      <h2>{{ ! empty($block['parts']) ? $block['title'] : __('Goes well with').': '.$block['title'] }}</h2>
       <div class="tg-grid">
         @foreach ($block['items'] as $item)
           @include('telegram.partials.card', ['listing' => $item, 'presenter' => app(\App\Support\ListingPresenter::class)])

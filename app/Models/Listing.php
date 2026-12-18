@@ -116,6 +116,12 @@ class Listing extends Model
         return $this->belongsTo(Item::class);
     }
 
+    /** Accessories: the device models this part fits, confirmed by the super admin (2026-12-18). */
+    public function fits(): HasMany
+    {
+        return $this->hasMany(PartFit::class)->orderBy('brand')->orderBy('model');
+    }
+
     public function values(): HasMany
     {
         return $this->hasMany(ListingAttributeValue::class);

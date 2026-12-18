@@ -765,7 +765,7 @@ trait ListingFields
             AttributeType::Number => ['numeric', 'min:0', 'max:1000000000'],
             AttributeType::Text => $attribute->code === 'label_color_code'
                 ? ['string', 'max:40', 'regex:/^[\pL\pN #.\-\/·]+$/u']
-                : ['string', 'max:120'],
+                : ['string', $attribute->code === 'description' ? 'max:255' : 'max:120'],
             AttributeType::Size => ['array'],
         }];
     }

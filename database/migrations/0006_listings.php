@@ -84,10 +84,25 @@ return new class extends Migration
             $table->index(['attribute_id', 'label_shape_id']);
             $table->index(['attribute_id', 'value_number', 'value_number_2'], 'lav_attribute_size_index');
         });
+
+        // Spare parts (2026-12-18): which device models an accessory listing fits, confirmed by the super admin.
+        // A model = brand + model of a printer / PDA / scanner (kept as text, so it outlives the device listings).
+        Schema::create('part_fits', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('listing_id')->constrained()->cascadeOnDelete();     // the accessory
+            $table->foreignId('category_id')->constrained()->cascadeOnDelete();    // printers / pdas / scanners
+            $table->string('brand', 60);
+            $table->string('model', 80);
+            $table->string('model_key', 150)->index();                            // DeviceModels::key()
+            $table->foreignId('confirmed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->timestamps();
+            $table->unique(['listing_id', 'model_key']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('part_fits');
         Schema::dropIfExists('listing_attribute_values');
         Schema::dropIfExists('listings');
         Schema::dropIfExists('items');

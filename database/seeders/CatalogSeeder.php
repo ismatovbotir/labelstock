@@ -149,7 +149,7 @@ class CatalogSeeder extends Seeder
                     ['Bosma kallagi', 'Printhead', 'Печатающая головка', '打印头'], ['Val (platen)', 'Platen roller', 'Прижимной вал', '胶辊'],
                     ['Batareya', 'Battery', 'Аккумулятор', '电池'], ['Zaryad stantsiyasi', 'Charging cradle', 'Зарядная подставка', '充电座'], ['Kabel', 'Cable', 'Кабель', '数据线'],
                 ]],
-                [['Mos keladi', 'Compatible with', 'Совместимость', '适用型号'], 'compatible_with', AttributeType::Text, null, false, 2, []],
+                [['Model', 'Model', 'Модель', '型号'], 'model', AttributeType::Text, null, false, 2, []],
             ]],
         ];
 

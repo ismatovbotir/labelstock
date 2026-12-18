@@ -366,3 +366,8 @@ a.bnr-hero:hover { transform: none; box-shadow: none; }
   .hx-bnr > .container { padding-top: 30px; padding-bottom: 52px; }
 }
 @media (prefers-reduced-motion: reduce) { .hx-slide, .hx-slide.on, .hx-dot { transition: none; } }
+
+/* Seal design picture (security seal / VOID labels) */
+.seal-stage { height: auto; padding: 10px; }
+.seal-design { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
+.seal-design .seal-cap { font: 600 12px 'IBM Plex Sans', sans-serif; fill: #5c6166; }

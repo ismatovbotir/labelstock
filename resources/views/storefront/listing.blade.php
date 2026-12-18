@@ -48,6 +48,12 @@
             </figure>
           @endif
         </div>
+        @if ($layout['seal'] ?? null)
+          <figure style="margin:8px 0 0">
+            <div class="layout-stage seal-stage"><x-admin.seal-design :seal="$layout['seal']" /></div>
+            <figcaption class="layout-caption">{{ $layout['seal']['caption'] }}</figcaption>
+          </figure>
+        @endif
       @elseif ($listing->images->isEmpty() && ($paper = app(\App\Support\ListingPresenter::class)->paper($listing)))
         <figure style="margin:8px 0 0">
           <div class="layout-stage paper-stage" style="height:300px"><x-admin.paper-roll :paper="$paper" /></div>
@@ -77,6 +83,12 @@
             {{ $spec['value'] }}
           </td></tr>
         @endforeach
+        @if ($listing->fits->isNotEmpty())
+          {{-- A spare part: the device models the LabelStock team confirmed it fits. --}}
+          <tr><td>{{ __('Fits') }}</td><td class="fits">
+            @foreach ($listing->fits as $fit)<a href="{{ lroute('catalog.category', $fit->category).'?'.http_build_query(['q' => $fit->model]) }}" wire:navigate>{{ $fit->label() }}</a>@endforeach
+          </td></tr>
+        @endif
       </table>
 
       <table class="spec-table">
@@ -135,7 +147,7 @@
 
   @foreach ($goesWith as $block)
     <section class="related goes-with">
-      <div class="section-head"><h2>{{ __('Goes well with') }}: {{ $block['title'] }}</h2>
+      <div class="section-head"><h2>{{ ! empty($block['parts']) ? $block['title'] : __('Goes well with').': '.$block['title'] }}</h2>
         <a href="{{ $block['url'] }}" wire:navigate>{{ __('See all') }} →</a></div>
       <div class="results-grid">
         @foreach ($block['items'] as $item)

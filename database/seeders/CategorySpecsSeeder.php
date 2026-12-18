@@ -197,10 +197,19 @@ class CategorySpecsSeeder extends CatalogSeeder
                     ]],
                     [['Artikul (part number)', 'Part number', 'Артикул (part number)', '料号'], 'part_number', AttributeType::Text, null, false, null, []],
                     [['Holati', 'Condition', 'Состояние', '成色'], 'condition', AttributeType::Select, null, false, null, $condition],
+                    // 2026-12-18: "Compatible with" replaced by the model (in the name) and a short description (not filtered).
+                    [['Model', 'Model', 'Модель', '型号'], 'model', AttributeType::Text, null, false, 2, []],
+                    [['Tavsif', 'Description', 'Описание', '描述'], 'description', AttributeType::Text, null, false, null, [], false],
                 ],
+                'drop' => ['compatible_with'],
                 'options' => ['type' => [
                     ['Kesgich moduli', 'Cutter module', 'Модуль резака', '切刀模块'], ['Ajratgich moduli', 'Peeler module', 'Модуль отделителя', '剥离模块'],
                     ['Quvvat bloki', 'Power supply', 'Блок питания', '电源适配器'], ['G\'ilof / qopqoq', 'Case / holster', 'Чехол / кобура', '保护套'],
+                    // 2026-12-18: stand-alone devices next to the printer.
+                    ['Etiketka o\'ragich (rewinder)', 'Label rewinder', 'Перемотчик этикеток', '标签回卷器'],
+                    ['Etiketka dispenseri', 'Label dispenser', 'Диспенсер этикеток', '标签剥离机'],
+                    ['Etiketka applikatori', 'Label applicator', 'Аппликатор этикеток', '贴标机'],
+                    $other, // last: the seller types what it is
                 ]],
             ],
         ];

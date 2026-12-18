@@ -15,6 +15,13 @@ final class RelatedListings
     public static function for(Listing $listing, int $perBlock = 4, ?int $sellerId = null): array
     {
         $blocks = [];
+        // A printer / PDA / scanner: the spare parts the super admin matched to its model come first (2026-12-18).
+        if (($parts = DeviceModels::partsFor($listing, $perBlock, $sellerId))->isNotEmpty()) {
+            $model = DeviceModels::forListing($listing);
+            $root = \App\Models\Category::whereNull('parent_id')->where('slug', DeviceModels::PARTS)->first();
+            $blocks[] = ['title' => __('Spare parts for :model', ['model' => trim($model['brand'].' '.$model['model'])]), 'items' => $parts,
+                'url' => $root ? lroute('catalog.category', $root).'?'.http_build_query(['q' => $model['model']]) : lroute('catalog'), 'category' => $root, 'parts' => true];
+        }
         foreach (CategoryLink::forListing($listing) as $link) {
             $target = $link->targetCategory;
             $ids = $target->children()->pluck('id')->push($target->id);

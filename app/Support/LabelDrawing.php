@@ -93,6 +93,8 @@ final class LabelDrawing
             'shape' => $shape, 'w' => $w, 'h' => $h, 'across' => $across, 'gap' => $gap,
             'linerWidth' => $linerWidth, 'caption' => $caption, 'liner' => $liner, 'face' => $face,
             'roll' => $roll,
+            // Security seal (VOID) labels: the seal design, a third picture (2026-12-18).
+            'seal' => SealDrawing::build($fields, $values, $w, $h, $round),
         ];
     }
 

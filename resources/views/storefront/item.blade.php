@@ -15,6 +15,10 @@
           <x-admin.label-layout :shape="$drawing['shape']" :w="$drawing['w']" :h="$drawing['h']" :across="1" :gap="0" :liner-color="$drawing['liner']" :face="$drawing['face'] ?? null" />
         </div>
         <div class="layout-caption">{{ __('One label to scale') }}</div>
+        @if ($drawing['seal'] ?? null)
+          <div class="layout-stage seal-stage" style="margin-top:8px"><x-admin.seal-design :seal="$drawing['seal']" /></div>
+          <div class="layout-caption">{{ $drawing['seal']['caption'] }}</div>
+        @endif
       @endif
     </div>
     <div>
