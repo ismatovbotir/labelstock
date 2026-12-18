@@ -111,6 +111,22 @@ class BotAiTest extends AdminTestCase
         $this->assertSame('seller', $this->asked[1]['role']);
     }
 
+    public function test_the_answer_follows_the_language_the_question_is_typed_in(): void
+    {
+        // A buyer registered in Uzbek writes in Russian, English and Chinese: each answer follows the question.
+        config(['labelstock.ai.per_chat_per_day' => 10]);
+        TelegramUser::create(['registered_at' => now(), 'telegram_id' => 558, 'name' => 'B', 'phone' => '+998901112234', 'locale' => 'uz']);
+        $this->say('Сколько стоит рулон 58x40?', 558);
+        $this->say('How much is a roll of 58x40 labels?', 558);
+        $this->say('58x40 标签多少钱？', 558);
+        $this->say('58x40 etiketka bormi?', 558);
+        $this->say('58x40', 558);                                         // no clue in the text: the chat's language
+        $this->assertSame(['ru', 'en', 'zh', 'uz', 'uz'], array_column($this->asked, 'locale'));
+
+        $this->assertSame('uz', \App\Support\TextLanguage::detect('Салом, қанча туради?'));
+        $this->assertSame('uz', \App\Support\TextLanguage::detect('Narxi qancha, yetkazib berasizlarmi?'));
+    }
+
     public function test_daily_limit_failures_and_switching_off(): void
     {
         $this->say('one');

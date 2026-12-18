@@ -1462,5 +1462,12 @@
     "Sent back to the queue. It goes out within a minute.": "Возвращено в очередь. Уйдёт в течение минуты.",
     "All failed jobs are back in the queue.": "Все неудачные задания возвращены в очередь.",
     "Deleted.": "Удалено.",
-    "Monitoring": "Мониторинг"
+    "Monitoring": "Мониторинг",
+    "To register, share your mobile number with the button below. If it is your company’s number on LabelStock, your Stock and buyers’ requests open here; otherwise you are registered as a buyer.": "Чтобы зарегистрироваться, отправьте свой мобильный номер кнопкой ниже. Если это номер вашей компании на LabelStock, здесь откроются ваш Stock и заявки покупателей; иначе вы будете зарегистрированы как покупатель.",
+    "Want to sell your labels? List them in 2 minutes, no password:": "Хотите продать этикетки? Разместите их за 2 минуты, без пароля:",
+    ":from–:to of :total": ":from–:to из :total",
+    "👋 You are a LabelStock admin. Alerts come to this chat, and photos, files and voice messages people send to the bot are forwarded here.": "👋 Вы администратор LabelStock. Уведомления приходят в этот чат, а фото, файлы и голосовые сообщения, которые люди присылают боту, пересылаются сюда.",
+    "seller": "продавец",
+    "buyer": "покупатель",
+    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "Спасибо! Мы передали это команде LabelStock, ответ придёт сюда. Вопросы можно также просто написать текстом."
 }

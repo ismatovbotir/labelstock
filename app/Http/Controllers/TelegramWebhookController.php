@@ -65,8 +65,8 @@ class TelegramWebhookController extends Controller
             if ($user && ($lang = self::chosenLanguage($chatId))) {
                 $user->forceFill(['locale' => $lang])->save(); // the language picked in the bot
             }
-            // No company with this phone, and the person didn't say they sell: register them as a buyer.
-            if (! $user && $own && Cache::get(self::roleKey($chatId)) !== 'seller') {
+            // No company with this phone: register them as a buyer (a "Sell labels" button comes with it).
+            if (! $user && $own) {
                 $this->registerBuyer($message, $contact);
 
                 return;
@@ -75,6 +75,13 @@ class TelegramWebhookController extends Controller
                 ? e(__('Your phone matches :seller. Buyers’ requests and status changes will come here. /offers shows your items.', ['seller' => $user->seller->name]))."\n\n".OfferSummary::telegram($user->seller)
                 : e($own ? __('No offer on LabelStock uses this phone number. Use the number you gave in the form, or open the link from your email.') : __('Please share your own phone number with the button below.')),
                 ['remove_keyboard' => true]));
+
+            return;
+        }
+
+        // Not text (photo, file, voice, video, sticker, location…): forward it to the admins (2026-12-18).
+        if ($text === '' && ! data_get($message, 'contact')) {
+            $this->forwardToAdmins($message, $chatId);
 
             return;
         }
@@ -99,6 +106,15 @@ class TelegramWebhookController extends Controller
             // One bot for both (2026-12-18): a linked seller gets their Stock, a registered buyer the catalog and their
             // requests, anyone new chooses: buying or selling.
             $known = User::where('telegram_chat_id', $chatId)->first();
+            // An admin (TELEGRAM_ADMIN_IDS or a linked super admin) is recognised by their Telegram id, not asked to register.
+            if (self::isAdmin($message, $known)) {
+                $admin = str_starts_with(route('admin.dashboard'), 'https://') ? route('admin.dashboard') : null; // buttons need https
+                $this->withLocale($known?->preferredLocale() ?? self::chosenLanguage($chatId) ?? config('app.locale'), fn () => $this->telegram->sendMessage($chatId,
+                    e(__('👋 You are a LabelStock admin. Alerts come to this chat, and photos, files and voice messages people send to the bot are forwarded here.')),
+                    $admin ? ['inline_keyboard' => [[['text' => '⚙️ '.__('Admin panel'), 'url' => $admin]], [['text' => '🛒 '.__('Catalog'), 'web_app' => ['url' => route('tg.home')]]]]] : null));
+
+                return;
+            }
             if ($known?->isSeller()) {
                 $this->inUserLocale($known, fn () => $this->telegram->sendMessage($chatId,
                     e(__(':seller on LabelStock. Open your Stock: batches, time left, requests, add items.', ['seller' => $known->seller->name])),
@@ -113,11 +129,9 @@ class TelegramWebhookController extends Controller
 
                 return;
             }
+            // Someone new (2026-12-18): 1) language, 2) mobile number → a seller when it is a company's number, else a buyer.
             if (! $known) {
-                $lang = substr((string) data_get($message, 'from.language_code', ''), 0, 2);
-                $this->withLocale(array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale'), fn () => $this->telegram->sendMessage($chatId,
-                    e(__('LabelStock: surplus labels, ribbons and equipment from verified companies in Uzbekistan.'))."\n\n".e(__('Are you buying or selling?')),
-                    ['inline_keyboard' => [[['text' => '🛒 '.__('I’m buying'), 'callback_data' => 'role:buyer'], ['text' => '🏷 '.__('I’m selling'), 'callback_data' => 'role:seller']]]]));
+                $this->telegram->sendMessage($chatId, "🌐 Tilni tanlang · Choose your language\nВыберите язык · 选择语言", self::languageKeyboard());
 
                 return;
             }
@@ -163,6 +177,7 @@ class TelegramWebhookController extends Controller
             $lang = substr((string) data_get($message, 'from.language_code', ''), 0, 2);
             $locale = $user?->preferredLocale() ?? $buyer?->locale ?? self::chosenLanguage($chatId)
                 ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale'));
+            $locale = \App\Support\TextLanguage::detect($text) ?? $locale; // answer in the language they typed
             $role = $user?->isSeller() ? 'seller' : ($buyer ? 'buyer' : 'guest');
             $this->withLocale($locale, fn () => app(\App\Services\Bot\BotConversation::class)->reply($chatId, $text, $locale, $role));
         }
@@ -180,27 +195,17 @@ class TelegramWebhookController extends Controller
                 $this->telegram->answerCallbackQuery((string) $callback['id'], '✓ '.config('labelstock.locales.'.app()->getLocale()));
                 $user?->seller
                     ? $this->telegram->sendMessage($chatId, OfferSummary::telegram($user->seller))
-                    : $this->telegram->sendMessage($chatId, e(__('Now share your mobile number with the button below. If it is the number you gave with your offer, you will see its status here and get buyers’ requests.')), self::contactKeyboard());
+                    : $this->telegram->sendMessage($chatId, e(__('LabelStock: surplus labels, ribbons and equipment from verified companies in Uzbekistan.'))."\n\n"
+                        .e(__('To register, share your mobile number with the button below. If it is your company’s number on LabelStock, your Stock and buyers’ requests open here; otherwise you are registered as a buyer.')), self::contactKeyboard());
             });
 
             return;
         }
 
-        if (preg_match('~^role:(buyer|seller)$~', (string) data_get($callback, 'data'), $m)) {
-            Cache::put(self::roleKey($chatId), $m[1], now()->addDays(30));
-            $lang = substr((string) data_get($callback, 'from.language_code', ''), 0, 2);
-            $this->withLocale(self::chosenLanguage($chatId) ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale')), function () use ($callback, $chatId, $m) {
-                $this->telegram->answerCallbackQuery((string) $callback['id']);
-                if ($m[1] === 'buyer') {
-                    $this->telegram->sendMessage($chatId, e(__('Share your mobile number once: sellers call you back on it, and every request then takes one tap.')), self::contactKeyboard());
-                    $this->telegram->sendMessage($chatId, e(__('Or just look around first:')), $this->appButtons([['🛒 '.__('Open the catalog'), 'tg.home']]));
-                } else {
-                    $this->telegram->sendMessage($chatId, e(__('Already selling on LabelStock? Share your phone number: if it matches your company, your Stock opens here.')), self::contactKeyboard());
-                    $sell = lroute('sell');
-                    $this->telegram->sendMessage($chatId, e(__('New here? List your labels in 2 minutes, no password:')).(str_starts_with($sell, 'https://') ? '' : ' '.$sell),
-                        str_starts_with($sell, 'https://') ? ['inline_keyboard' => [[['text' => '🏷 '.__('Sell labels'), 'url' => $sell]]]] : null);
-                }
-            });
+        // Older "I'm buying / I'm selling" buttons: start again with the language.
+        if (preg_match('~^role:(buyer|seller)$~', (string) data_get($callback, 'data'))) {
+            $this->telegram->answerCallbackQuery((string) $callback['id']);
+            $this->telegram->sendMessage($chatId, "🌐 Tilni tanlang · Choose your language\nВыберите язык · 选择语言", self::languageKeyboard());
 
             return;
         }
@@ -273,10 +278,6 @@ class TelegramWebhookController extends Controller
         $this->withLocale($user?->preferredLocale() ?? config('app.locale'), $fn);
     }
 
-    private static function roleKey(string $chatId): string
-    {
-        return 'tg:role:'.$chatId;
-    }
 
     /** A buyer shared their own number: register (or update) them and open the catalog. */
     private function registerBuyer(array $message, array $contact): void
@@ -295,6 +296,10 @@ class TelegramWebhookController extends Controller
             $this->telegram->sendMessage($chatId, e(__('✅ You are registered, :name. Your phone :phone goes with every request.', ['name' => $buyer->name, 'phone' => $buyer->phone])), ['remove_keyboard' => true]);
             $this->telegram->sendMessage($chatId, e(__('Pick a batch in the catalog and press “Send a request”. Status changes come here.')),
                 $this->appButtons([['🛒 '.__('Open the catalog'), 'tg.home'], ['📋 '.__('My requests'), 'tg.requests']]));
+            // Came to sell? The quick form needs no password; once its phone matches, the Stock opens here.
+            $sell = lroute('sell');
+            $this->telegram->sendMessage($chatId, e(__('Want to sell your labels? List them in 2 minutes, no password:')).(str_starts_with($sell, 'https://') ? '' : ' '.$sell),
+                str_starts_with($sell, 'https://') ? ['inline_keyboard' => [[['text' => '🏷 '.__('Sell labels'), 'url' => $sell]]]] : null);
         });
     }
 
@@ -322,4 +327,42 @@ class TelegramWebhookController extends Controller
     {
         return ['keyboard' => [[['text' => '📱 '.__('Share my phone number'), 'request_contact' => true]]], 'resize_keyboard' => true, 'one_time_keyboard' => true];
     }
+
+    /** Admins = TELEGRAM_ADMIN_IDS plus any super admin login linked to this chat. */
+    private static function isAdmin(array $message, ?User $known): bool
+    {
+        return \App\Services\AdminAlerts::envIds()->contains((string) data_get($message, 'from.id'))
+            || $known?->role === \App\Enums\Role::SuperAdmin;
+    }
+
+    /** Forward a non-text message to every admin with a line saying who sent it; tell the sender it was passed on. */
+    private function forwardToAdmins(array $message, string $chatId): void
+    {
+        $known = User::where('telegram_chat_id', $chatId)->first();
+        if (self::isAdmin($message, $known)) {
+            return; // an admin's own photo or file stays with them
+        }
+        $from = (array) data_get($message, 'from', []);
+        $person = TelegramUser::where('telegram_id', (int) ($from['id'] ?? 0))->first();
+        $who = $known?->seller?->name ?? $person?->displayName() ?? trim(($from['first_name'] ?? '').' '.($from['last_name'] ?? ''));
+        $kind = collect(['photo', 'document', 'voice', 'audio', 'video', 'video_note', 'sticker', 'animation', 'location', 'venue', 'poll'])
+            ->first(fn ($k) => data_get($message, $k) !== null) ?? 'message';
+        $head = '📨 '.e($who ?: '?').(isset($from['username']) ? ' @'.e($from['username']) : '')
+            .' · <code>'.e((string) ($from['id'] ?? $chatId)).'</code>'.($known?->seller ? ' · '.e(__('seller')) : ($person?->isBuyer() ? ' · '.e(__('buyer')) : ''))
+            .' · '.e($kind).($person?->phone ? ' · '.e($person->phone) : '');
+
+        foreach (\App\Services\AdminAlerts::envIds() as $adminChat) {
+            try {
+                $this->telegram->sendMessage($adminChat, $head);
+                $this->telegram->forwardMessage($adminChat, $chatId, (int) data_get($message, 'message_id'));
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+        $lang = substr((string) ($from['language_code'] ?? ''), 0, 2);
+        $this->withLocale($known?->preferredLocale() ?? $person?->locale ?? self::chosenLanguage($chatId)
+            ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale')),
+            fn () => $this->telegram->sendMessage($chatId, e(__('Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.'))));
+    }
+
 }

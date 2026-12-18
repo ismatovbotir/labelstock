@@ -119,7 +119,7 @@
           @endforelse
         </tbody>
       </table>
-      <div class="pad">{{ $items->links() }}</div>
+      <div class="pad">{{ $items->links('admin.partials.pager') }}</div>
     </div>
   @endif
 </div>

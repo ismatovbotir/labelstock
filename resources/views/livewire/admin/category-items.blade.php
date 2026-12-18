@@ -135,7 +135,7 @@
           @endforeach
           </tbody>
         </table></div>
-        <div class="pad">{{ $items->links() }}</div>
+        <div class="pad">{{ $items->links('admin.partials.pager') }}</div>
       @endif
     </div>
 

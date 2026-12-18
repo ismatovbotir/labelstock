@@ -76,6 +76,12 @@ class TelegramClient
         }
     }
 
+    /** Forward a message (photo, file, voice…) from one chat to another, as it is. */
+    public function forwardMessage(string $toChatId, string $fromChatId, int $messageId): array
+    {
+        return $this->call('forwardMessage', ['chat_id' => $toChatId, 'from_chat_id' => $fromChatId, 'message_id' => $messageId]);
+    }
+
     /** "typing…" in the chat while an answer is being prepared. */
     public function sendChatAction(string $chatId, string $action = 'typing'): void
     {

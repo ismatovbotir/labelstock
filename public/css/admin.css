@@ -834,3 +834,14 @@ table.merge-table td:nth-child(3), table.merge-table th:nth-child(3), table.merg
 .mon-st.st-ok, .mon-st.st-sent { background: #e3f4e8; color: #1e7a3c; }
 .mon-st.st-failed, .mon-st.st-blocked { background: #fdeaea; color: #b3261e; }
 .mon-st.st-skipped, .mon-st.st-running { background: #fff4dc; color: #8a5a00; }
+
+/* Admin pagination (partials/pager) */
+.apager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0 4px; }
+.apager-info { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.apager-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.apager button { min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--ink-2); font-family: var(--font-mono); font-size: 13px; font-weight: 500; cursor: pointer; }
+.apager button:hover:not(:disabled) { border-color: var(--ink-2); }
+.apager button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.apager button:disabled { opacity: .4; cursor: default; }
+.apager .gap { color: var(--faint); padding: 0 3px; }
+.pad > .apager { padding-top: 0; }

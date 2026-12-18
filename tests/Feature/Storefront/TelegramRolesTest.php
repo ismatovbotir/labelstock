@@ -135,10 +135,11 @@ class TelegramRolesTest extends AdminTestCase
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
         $from = ['id' => 777, 'first_name' => 'Dilshod', 'username' => 'dil', 'language_code' => 'ru'];
 
-        // New in the bot: buying or selling?
+        // New in the bot: first the language, then the mobile number.
         $this->webhook(['message' => ['chat' => ['id' => 777, 'type' => 'private'], 'from' => $from, 'text' => '/start']])->assertOk();
-        $this->assertTrue($this->sent('role:buyer'));
-        $this->webhook(['callback_query' => ['id' => 'c1', 'from' => $from, 'data' => 'role:buyer', 'message' => ['message_id' => 5, 'chat' => ['id' => 777]]]])->assertOk();
+        $this->assertTrue($this->sent('lang:uz'));
+        $this->assertFalse($this->sent('request_contact'));
+        $this->webhook(['callback_query' => ['id' => 'c1', 'from' => $from, 'data' => 'lang:ru', 'message' => ['message_id' => 5, 'chat' => ['id' => 777]]]])->assertOk();
         $this->assertTrue($this->sent('request_contact'));
 
         // Shares their own phone: registered.
@@ -156,10 +157,10 @@ class TelegramRolesTest extends AdminTestCase
         $this->assertSame(777, (int) QuoteRequest::sole()->buyer_telegram_id);
         $this->get(route('tg.requests'))->assertOk()->assertSee($listing->t('name'))->assertSee(QuoteStatus::New->label());
 
-        // /start again: welcome back, no role question.
+        // /start again: welcome back, no language question.
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 2]])]);
         $this->webhook(['message' => ['chat' => ['id' => 777, 'type' => 'private'], 'from' => $from, 'text' => '/start']])->assertOk();
-        $this->assertFalse($this->sent('role:buyer'));
+        $this->assertFalse($this->sent('lang:uz'));
         $this->assertTrue($this->sent('Dilshod K'));
     }
 
@@ -169,16 +170,50 @@ class TelegramRolesTest extends AdminTestCase
         $this->seller->forceFill(['telegram_chat_id' => '4242'])->save();
         $this->webhook(['message' => ['chat' => ['id' => 4242, 'type' => 'private'], 'from' => ['id' => 4242], 'text' => '/start']])->assertOk();
         $this->assertTrue($this->sent($this->seller->seller->name));
-        $this->assertFalse($this->sent('role:buyer'));
+        $this->assertFalse($this->sent('lang:uz'));
     }
 
-    public function test_someone_who_sells_is_not_registered_as_a_buyer(): void
+    public function test_a_company_phone_links_the_seller_instead_of_registering_a_buyer(): void
     {
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
+        $this->seller->seller->forceFill(['mobile_phone' => '+998901234567'])->save();
         $from = ['id' => 888, 'first_name' => 'S'];
-        $this->webhook(['callback_query' => ['id' => 'c1', 'from' => $from, 'data' => 'role:seller', 'message' => ['message_id' => 5, 'chat' => ['id' => 888]]]]);
+        $this->webhook(['message' => ['chat' => ['id' => 888, 'type' => 'private'], 'from' => $from, 'text' => '/start']]);
+        $this->webhook(['callback_query' => ['id' => 'c1', 'from' => $from, 'data' => 'lang:uz', 'message' => ['message_id' => 5, 'chat' => ['id' => 888]]]]);
         $this->webhook(['message' => ['chat' => ['id' => 888, 'type' => 'private'], 'from' => $from,
-            'contact' => ['user_id' => 888, 'phone_number' => '998900000000', 'first_name' => 'S']]]);
+            'contact' => ['user_id' => 888, 'phone_number' => '998901234567', 'first_name' => 'S']]]);
+
+        $this->assertSame('888', $this->seller->fresh()->telegram_chat_id);
+        $this->assertSame('uz', $this->seller->fresh()->locale);
         $this->assertSame(0, TelegramUser::buyers()->count());
+    }
+
+    public function test_an_admin_is_recognised_by_their_telegram_id(): void
+    {
+        config(['services.telegram.admin_ids' => ['4100']]);
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
+        $this->webhook(['message' => ['chat' => ['id' => 4100, 'type' => 'private'], 'from' => ['id' => 4100, 'first_name' => 'A'], 'text' => '/start']])->assertOk();
+        $this->assertTrue($this->sent('LabelStock admin'));
+        $this->assertFalse($this->sent('lang:uz'));                    // not asked to register
+    }
+
+    public function test_photos_files_and_voice_are_forwarded_to_the_admins(): void
+    {
+        config(['services.telegram.admin_ids' => ['4100', '4200']]);
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
+        TelegramUser::create(['registered_at' => now(), 'telegram_id' => 901, 'name' => 'Dilshod K', 'phone' => '+998905556677', 'locale' => 'ru']);
+        $this->webhook(['message' => ['message_id' => 33, 'chat' => ['id' => 901, 'type' => 'private'], 'from' => ['id' => 901, 'first_name' => 'Dilshod', 'username' => 'dil'],
+            'photo' => [['file_id' => 'abc', 'width' => 90, 'height' => 90]], 'caption' => 'вот такие']])->assertOk();
+
+        $forwards = Http::recorded()->filter(fn ($p) => str_ends_with($p[0]->url(), '/forwardMessage'))->map(fn ($p) => $p[0]->data())->values();
+        $this->assertSame(['4100', '4200'], $forwards->pluck('chat_id')->all());
+        $this->assertSame([901, 33], [(int) $forwards[0]['from_chat_id'], $forwards[0]['message_id']]);
+        $this->assertTrue($this->sent('Dilshod K'));                   // who sent it, before the forward
+        $this->assertTrue($this->sent('+998905556677'));
+
+        // An admin's own photo isn't bounced back to the admins.
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 2]])]);
+        $this->webhook(['message' => ['message_id' => 34, 'chat' => ['id' => 4100, 'type' => 'private'], 'from' => ['id' => 4100], 'photo' => [['file_id' => 'x']]]]);
+        $this->assertFalse(Http::recorded()->contains(fn ($p) => str_ends_with($p[0]->url(), '/forwardMessage')));
     }
 }

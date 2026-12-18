@@ -1462,5 +1462,12 @@
     "Sent back to the queue. It goes out within a minute.": "已放回队列，一分钟内发送。",
     "All failed jobs are back in the queue.": "所有失败任务已放回队列。",
     "Deleted.": "已删除。",
-    "Monitoring": "监控"
+    "Monitoring": "监控",
+    "To register, share your mobile number with the button below. If it is your company’s number on LabelStock, your Stock and buyers’ requests open here; otherwise you are registered as a buyer.": "请用下方按钮分享您的手机号码完成注册。如果这是您公司在 LabelStock 上的号码，这里会打开您的 Stock 和买家请求；否则您将注册为买家。",
+    "Want to sell your labels? List them in 2 minutes, no password:": "想出售您的标签？2 分钟内上架，无需密码：",
+    ":from–:to of :total": ":from–:to，共 :total",
+    "👋 You are a LabelStock admin. Alerts come to this chat, and photos, files and voice messages people send to the bot are forwarded here.": "👋 您是 LabelStock 管理员。提醒会发送到此聊天，用户发给机器人的图片、文件和语音也会转发到这里。",
+    "seller": "卖家",
+    "buyer": "买家",
+    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "谢谢！我们已转给 LabelStock 团队，回复会发到这里。您也可以直接用文字提问。"
 }

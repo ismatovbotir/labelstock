@@ -49,7 +49,7 @@
         @endforeach
         </tbody>
       </table>
-      <div class="pad">{{ $quotes->links() }}</div>
+      <div class="pad">{{ $quotes->links('admin.partials.pager') }}</div>
     @endif
   </div>
 

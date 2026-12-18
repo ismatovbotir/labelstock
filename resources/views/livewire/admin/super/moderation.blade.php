@@ -49,6 +49,6 @@
       @endforeach
       </tbody>
     </table>
-    <div class="pad">{{ $listings->links() }}</div>
+    <div class="pad">{{ $listings->links('admin.partials.pager') }}</div>
   @endif
 </div>

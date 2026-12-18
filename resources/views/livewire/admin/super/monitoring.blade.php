@@ -125,7 +125,7 @@
       @empty
         <p class="pad hint">{{ __('No messages yet.') }}</p>
       @endforelse
-      @if ($log)<div class="pad">{{ $log->links() }}</div>@endif
+      @if ($log)<div class="pad">{{ $log->links('admin.partials.pager') }}</div>@endif
     </div>
   @endif
 </div>

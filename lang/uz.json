@@ -1462,5 +1462,12 @@
     "Sent back to the queue. It goes out within a minute.": "Navbatga qaytarildi. Bir daqiqa ichida yuboriladi.",
     "All failed jobs are back in the queue.": "Barcha muvaffaqiyatsiz ishlar navbatga qaytarildi.",
     "Deleted.": "O‘chirildi.",
-    "Monitoring": "Monitoring"
+    "Monitoring": "Monitoring",
+    "To register, share your mobile number with the button below. If it is your company’s number on LabelStock, your Stock and buyers’ requests open here; otherwise you are registered as a buyer.": "Ro‘yxatdan o‘tish uchun quyidagi tugma bilan mobil raqamingizni yuboring. Agar bu kompaniyangizning LabelStock dagi raqami bo‘lsa, Stockingiz va xaridorlar so‘rovlari shu yerda ochiladi; aks holda xaridor sifatida ro‘yxatdan o‘tasiz.",
+    "Want to sell your labels? List them in 2 minutes, no password:": "Etiketkalaringizni sotmoqchimisiz? 2 daqiqada, parolsiz joylang:",
+    ":from–:to of :total": ":from–:to / jami :total",
+    "👋 You are a LabelStock admin. Alerts come to this chat, and photos, files and voice messages people send to the bot are forwarded here.": "👋 Siz LabelStock adminisiz. Ogohlantirishlar shu chatga keladi, odamlar botga yuborgan rasm, fayl va ovozli xabarlar ham shu yerga uzatiladi.",
+    "seller": "sotuvchi",
+    "buyer": "xaridor",
+    "Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.": "Rahmat! Uni LabelStock jamoasiga yetkazdik, javob shu yerga keladi. Savollarni matn bilan ham yozishingiz mumkin."
 }

@@ -52,7 +52,7 @@ final class ClaudeBotAssistant implements BotAssistant
     {
         $who = ['seller' => 'a seller whose company is linked to this chat', 'buyer' => 'a registered buyer', 'guest' => 'a visitor (not registered)'][$role] ?? 'a visitor';
         $messages = [...$history, ['role' => 'user', 'content' => [
-            ['type' => 'text', 'text' => "Context: the person is {$who}; reply in language \"{$locale}\"."],
+            ['type' => 'text', 'text' => "Context: the person is {$who}; reply in the language the question is written in; if that is unclear, in \"{$locale}\"."],
             ['type' => 'text', 'text' => $question],
         ]]];
         $tools = [[

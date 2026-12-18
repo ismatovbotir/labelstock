@@ -25,7 +25,7 @@
           </figure>
         @endforeach
       </div>
-      <div class="pad">{{ $images->links() }}</div>
+      <div class="pad">{{ $images->links('admin.partials.pager') }}</div>
     @endif
   </div>
 

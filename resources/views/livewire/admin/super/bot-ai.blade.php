@@ -66,6 +66,6 @@
     @empty
       <p class="pad hint">{{ __('No questions yet. Write something to the bot to try it.') }}</p>
     @endforelse
-    <div class="pad">{{ $questions->links() }}</div>
+    <div class="pad">{{ $questions->links('admin.partials.pager') }}</div>
   </div>
 </div>

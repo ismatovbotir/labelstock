@@ -115,6 +115,6 @@
       @endforelse
       </tbody>
     </table>
-    @if ($items->hasPages())<div class="pad">{{ $items->links() }}</div>@endif
+    @if ($items->hasPages())<div class="pad">{{ $items->links('admin.partials.pager') }}</div>@endif
   </div>
 </div>
