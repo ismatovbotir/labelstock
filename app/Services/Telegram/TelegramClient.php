@@ -12,7 +12,17 @@ use RuntimeException;
 /** Thin wrapper over the Telegram Bot API (https://core.telegram.org/bots/api). */
 class TelegramClient
 {
+    /** The telegram_bots row this client speaks as (null = work it out: the LabelStock bot when it's its token). */
+    private ?int $botId = null;
+
     public function __construct(private readonly ?string $token) {}
+
+    public function forBot(int $botId): static
+    {
+        $this->botId = $botId;
+
+        return $this;
+    }
 
     public function isConfigured(): bool
     {
@@ -25,13 +35,45 @@ class TelegramClient
      */
     public function sendMessage(string $chatId, string $html, ?array $replyMarkup = null): array
     {
-        return $this->call('sendMessage', array_filter([
+        try {
+            $result = $this->call('sendMessage', array_filter([
             'chat_id' => $chatId,
             'text' => $html,
             'parse_mode' => 'HTML',
             'link_preview_options' => ['is_disabled' => true],
             'reply_markup' => $replyMarkup,
-        ], fn ($v) => $v !== null));
+            ], fn ($v) => $v !== null));
+        } catch (RequestException $e) {
+            $this->log($chatId, $html, $e->response->status() === 403 ? 'blocked' : 'failed', null,
+                (string) $e->response->json('description', $e->getMessage()));
+            throw $e;
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            $this->log($chatId, $html, 'failed', null, 'Connection: '.$e->getMessage());
+            throw $e;
+        }
+        $this->log($chatId, $html, 'sent', isset($result['message_id']) ? (int) $result['message_id'] : null);
+
+        return $result;
+    }
+
+    /** Monitoring (2026-12-18): every outgoing message, kept 30 days. Never breaks sending. */
+    private function log(string $chatId, string $html, string $status, ?int $messageId, ?string $error = null): void
+    {
+        try {
+            if ($this->botId === null && $this->token !== null && $this->token === config('services.telegram.bot_token')) {
+                $this->botId = \App\Models\TelegramBot::main()->id;
+            }
+            \App\Models\TelegramMessage::create([
+                'telegram_bot_id' => $this->botId,
+                'chat_id' => mb_substr($chatId, 0, 32),
+                'text' => \Illuminate\Support\Str::limit(trim(html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5)), 500),
+                'status' => $status,
+                'message_id' => $messageId,
+                'error' => $error !== null ? mb_substr($error, 0, 250) : null,
+            ]);
+        } catch (\Throwable) {
+            // Logging must never stop a message.
+        }
     }
 
     /** "typing…" in the chat while an answer is being prepared. */
@@ -108,7 +150,7 @@ class TelegramClient
         $this->call('setWebhook', [
             'url' => $url,
             'secret_token' => $secret,
-            'allowed_updates' => ['message', 'callback_query'],
+            'allowed_updates' => ['message', 'callback_query', 'my_chat_member'],
         ]);
     }
 

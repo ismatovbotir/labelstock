@@ -82,6 +82,6 @@ class TelegramBot extends Model
     /** The client that speaks as this bot. */
     public function client(): \App\Services\Telegram\TelegramClient
     {
-        return $this->isMain() ? app(\App\Services\Telegram\TelegramClient::class) : new \App\Services\Telegram\TelegramClient($this->token);
+        return $this->isMain() ? app(\App\Services\Telegram\TelegramClient::class) : (new \App\Services\Telegram\TelegramClient($this->token))->forBot($this->id);
     }
 }

@@ -92,6 +92,9 @@
         <a href="{{ route('admin.seo') }}" wire:navigate @class(['active' => request()->routeIs('admin.seo')])>
           <x-admin.icon name="search" /> {{ __('SEO') }}
         </a>
+        <a href="{{ route('admin.monitoring') }}" wire:navigate @class(['active' => request()->routeIs('admin.monitoring')])>
+          <x-admin.icon name="dashboard" /> {{ __('Monitoring') }}
+        </a>
         <a href="{{ route('admin.bot-ai') }}" wire:navigate @class(['active' => request()->routeIs('admin.bot-ai')])>
           <x-admin.icon name="quote" /> {{ __('Bot AI') }}
         </a>

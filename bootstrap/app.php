@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
         // Telegram authenticates with its secret header, not a CSRF token.
-        $middleware->validateCsrfTokens(except: ['telegram/webhook', 'telegram/seller/*/webhook']);
+        $middleware->validateCsrfTokens(except: ['telegram/webhook/*', 'telegram/seller/*/webhook']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

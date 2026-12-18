@@ -105,6 +105,7 @@ Route::prefix('admin')->name('admin.')->middleware([EnsureAdminPanelUser::class,
         Route::get('/banners', Admin\Super\Banners::class)->name('banners');
         Route::get('/seo', Admin\Super\SeoManager::class)->name('seo');
         Route::get('/bot-ai', Admin\Super\BotAi::class)->name('bot-ai');
+        Route::get('/monitoring', Admin\Super\Monitoring::class)->name('monitoring');
     });
 
     // Seller (stock owner). Company is open to a new seller login before its company exists (it creates it there).

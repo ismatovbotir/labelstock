@@ -83,6 +83,19 @@ return new class extends Migration
             $table->index(['telegram_bot_id', 'last_seen_at']);
         });
 
+        // Every message a bot sends (2026-12-18), for monitoring: sent / failed / blocked. Kept 30 days.
+        Schema::create('telegram_messages', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('telegram_bot_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('chat_id', 32)->index();
+            $table->text('text');
+            $table->string('status', 10);                      // sent / failed / blocked
+            $table->unsignedBigInteger('message_id')->nullable();
+            $table->string('error')->nullable();
+            $table->timestamp('created_at')->nullable()->index();
+            $table->index(['status', 'created_at']);
+        });
+
         // Questions written to the bot and the AI's answers (2026-12-18): limits, cost and what to teach it next.
         Schema::create('bot_questions', function (Blueprint $table) {
             $table->id();
@@ -119,6 +132,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('batch_feedback');
+        Schema::dropIfExists('telegram_messages');
         Schema::dropIfExists('telegram_bot_users');
         Schema::dropIfExists('telegram_users');
         Schema::dropIfExists('telegram_bots');

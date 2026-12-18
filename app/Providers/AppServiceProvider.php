@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \App\Support\Monitor::listen();
         // Livewire updates keep the page's URL language (/ru/c/labels stays Russian).
         \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\UrlLocale::class]);
         // "Stock" in bold orange inside Livewire components too (their updates skip the page middleware).
