@@ -125,7 +125,7 @@ class TelegramWebhookController extends Controller
             // An admin (TELEGRAM_ADMIN_IDS or a linked super admin) is recognised by their Telegram id, not asked to register.
             if (self::isAdmin($message, $known)) {
                 $admin = str_starts_with(route('admin.dashboard'), 'https://') ? route('admin.dashboard') : null; // buttons need https
-                $this->withLocale($known?->preferredLocale() ?? self::chosenLanguage($chatId) ?? config('app.locale'), fn () => $this->telegram->sendMessage($chatId,
+                $this->withLocale(\App\Support\BotLocale::for($chatId, $known), fn () => $this->telegram->sendMessage($chatId,
                     e(__('👋 You are a LabelStock admin. Alerts come to this chat, and photos, files and voice messages people send to the bot are forwarded here.')),
                     $admin ? ['inline_keyboard' => [[['text' => '⚙️ '.__('Admin panel'), 'url' => $admin]], [['text' => '🛒 '.__('Catalog'), 'web_app' => ['url' => route('tg.home')]]]]] : null));
 
@@ -191,8 +191,7 @@ class TelegramWebhookController extends Controller
             $user = User::where('telegram_chat_id', $chatId)->first();
             $buyer = TelegramUser::buyers()->where('telegram_id', (int) data_get($message, 'from.id'))->first();
             $lang = substr((string) data_get($message, 'from.language_code', ''), 0, 2);
-            $locale = $user?->preferredLocale() ?? $buyer?->locale ?? self::chosenLanguage($chatId)
-                ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale'));
+            $locale = \App\Support\BotLocale::for($chatId, $user, $lang);
             $locale = \App\Support\TextLanguage::detect($text) ?? $locale; // answer in the language they typed
             $role = $user?->isSeller() ? 'seller' : ($buyer ? 'buyer' : 'guest');
             $this->withLocale($locale, fn () => app(\App\Services\Bot\BotConversation::class)->reply($chatId, $text, $locale, $role));
@@ -205,7 +204,7 @@ class TelegramWebhookController extends Controller
         $user = User::where('telegram_chat_id', $chatId)->first();
 
         if (preg_match('~^lang:([a-z]{2})$~', (string) data_get($callback, 'data'), $m) && array_key_exists($m[1], config('labelstock.locales'))) {
-            Cache::put(self::langKey($chatId), $m[1], now()->addDays(30));
+            \App\Support\BotLocale::remember($chatId, (array) data_get($callback, 'from'), $m[1]);
             $user?->forceFill(['locale' => $m[1]])->save();
             $this->withLocale($m[1], function () use ($callback, $chatId, $user) {
                 $this->telegram->answerCallbackQuery((string) $callback['id'], '✓ '.config('labelstock.locales.'.app()->getLocale()));
@@ -244,7 +243,7 @@ class TelegramWebhookController extends Controller
             }
         }
 
-        // "Confirm" under a new seller alert (admins only): verifies the company, the message shows who did it.
+        // "Accept" under a new seller alert (admins only): verifies the company, the message shows who did it.
         if (preg_match('~^seller:verify:(\d+):(keep|yes|no)$~', $data, $m)) {
             $this->verifySeller($callback, $chatId, $user, (int) $m[1], $m[2]);
 
@@ -308,7 +307,7 @@ class TelegramWebhookController extends Controller
             $this->telegram->answerCallbackQuery((string) $callback['id'], $done ? '✅ '.__(':seller verified.', ['seller' => $seller->name]) : __('Already verified'));
             $messageId = (int) data_get($callback, 'message.message_id');
             $text = '🏢 '.e(__('New seller waiting for verification: :seller', ['seller' => $seller->name]))."\n\n".\App\Support\SellerCard::telegram($seller->fresh())
-                .($done ? "\n\n".e(__('Confirmed by :name', ['name' => $actor])) : '');
+                .($done ? "\n\n".e(__('Accepted by :name', ['name' => $actor])) : '');
             try {
                 $this->telegram->editMessageText($chatId, $messageId, $text);
             } catch (\Throwable) {
@@ -320,17 +319,12 @@ class TelegramWebhookController extends Controller
     /** The user's language, else the one picked in the bot before linking. */
     private function inChatLocale(string $chatId, ?User $user, callable $fn): void
     {
-        $this->withLocale($user?->preferredLocale() ?? self::chosenLanguage($chatId) ?? config('app.locale'), $fn);
-    }
-
-    private static function langKey(string $chatId): string
-    {
-        return 'tg:lang:'.$chatId;
+        $this->withLocale(\App\Support\BotLocale::for($chatId, $user), $fn);
     }
 
     private static function chosenLanguage(string $chatId): ?string
     {
-        return Cache::get(self::langKey($chatId));
+        return \App\Support\BotLocale::chosen($chatId);
     }
 
     /** uz / en / ru / zh as buttons, each in its own language. */
@@ -345,7 +339,7 @@ class TelegramWebhookController extends Controller
 
     private function inUserLocale(?User $user, callable $fn): void
     {
-        $this->withLocale($user?->preferredLocale() ?? config('app.locale'), $fn);
+        $this->withLocale(\App\Support\BotLocale::for($user?->telegram_chat_id, $user), $fn);
     }
 
 
@@ -438,8 +432,7 @@ class TelegramWebhookController extends Controller
             return;
         }
         $lang = substr((string) ($from['language_code'] ?? ''), 0, 2);
-        $this->withLocale($known?->preferredLocale() ?? $person?->locale ?? self::chosenLanguage($chatId)
-            ?? (array_key_exists($lang, config('labelstock.locales')) ? $lang : config('app.locale')),
+        $this->withLocale(\App\Support\BotLocale::for($chatId, $known, $lang),
             fn () => $this->telegram->sendMessage($chatId, e(__('Thank you! We passed it to the LabelStock team; they will answer here. For questions you can also just write text.'))));
     }
 
@@ -449,7 +442,7 @@ class TelegramWebhookController extends Controller
     {
         $person = TelegramUser::where('telegram_id', (int) $userChat)->first();
         $seller = User::where('telegram_chat_id', $userChat)->first();
-        $locale = $seller?->preferredLocale() ?? $person?->locale ?? self::chosenLanguage($userChat) ?? config('app.locale');
+        $locale = \App\Support\BotLocale::for($userChat, $seller);
         try {
             $text = (string) data_get($message, 'text', '');
             $sent = $this->withLocale($locale, fn () => $text !== ''

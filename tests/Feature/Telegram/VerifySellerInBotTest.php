@@ -97,4 +97,44 @@ class VerifySellerInBotTest extends AdminTestCase
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/answerCallbackQuery'));
         Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/editMessageText'));
     }
+
+    public function test_the_seller_hears_that_the_company_is_verified(): void
+    {
+        $seller = $this->newSeller(['vat_payer' => true]);
+        $linked = \App\Models\User::factory()->forSeller($seller)->create(['telegram_chat_id' => '4242', 'locale' => 'ru']);
+        $unlinked = \App\Models\User::factory()->forSeller($seller)->create();
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => true])]);
+
+        $this->press("seller:verify:{$seller->id}:keep")->assertOk();
+
+        Notification::assertSentTo($linked, \App\Notifications\SellerVerified::class, function ($n) use ($linked) {
+            app()->setLocale('ru');
+            $text = $n->toTelegram($linked)['text'];
+
+            return str_contains($text, 'Yangi Etiket MCHJ') && str_contains($text, 'Плательщик НДС');
+        });
+        Notification::assertNotSentTo($unlinked, \App\Notifications\SellerVerified::class);
+
+        // Pressed again: nothing more.
+        $this->press("seller:verify:{$seller->id}:keep")->assertOk();
+        Notification::assertSentToTimes($linked, \App\Notifications\SellerVerified::class, 1);
+    }
+
+    public function test_the_bot_speaks_the_language_picked_in_the_bot(): void
+    {
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
+        // Admin 700 (from .env) picked Russian in the bot.
+        $this->postJson(\App\Support\TelegramWebhook::path(), ['update_id' => 1, 'callback_query' => ['id' => 'l', 'from' => ['id' => 700],
+            'data' => 'lang:ru', 'message' => ['message_id' => 1, 'chat' => ['id' => 700]]]], ['X-Telegram-Bot-Api-Secret-Token' => \App\Support\TelegramWebhook::key()]);
+
+        $seller = Seller::factory()->create(['status' => 'pending', 'name' => 'Til MCHJ', 'vat_payer' => true]);
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/sendMessage') && $r['chat_id'] === '700'
+            && str_contains($r['text'], 'Til MCHJ') && str_contains(json_encode($r['reply_markup'], JSON_UNESCAPED_UNICODE), 'Принять'));
+
+        // The seller's site language is English, but in the bot they picked Uzbek: the bot writes Uzbek.
+        $login = \App\Models\User::factory()->forSeller($seller)->create(['telegram_chat_id' => '4343', 'locale' => 'en']);
+        \App\Models\TelegramUser::create(['telegram_id' => 4343, 'locale' => 'uz']);
+        $this->press("seller:verify:{$seller->id}:keep")->assertOk();
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/sendMessage') && $r['chat_id'] === '4343' && str_contains($r['text'], 'Kompaniyangiz tasdiqlandi'));
+    }
 }

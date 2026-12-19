@@ -1518,12 +1518,15 @@
     "Quick sell": "Tezkor sotuv",
     "Cabinet sign-up": "Kabinet orqali ro'yxatdan o'tish",
     "Already verified": "Allaqachon tasdiqlangan",
-    "Confirm the company": "Kompaniyani tasdiqlash",
-    "Confirm · VAT payer": "Tasdiqlash · QQS to'lovchi",
-    "Confirm · no VAT": "Tasdiqlash · QQSsiz",
     "This company no longer exists.": "Bu kompaniya endi mavjud emas.",
     "Only LabelStock admins can do this.": "Buni faqat LabelStock adminlari qila oladi.",
     ":seller verified.": ":seller tasdiqlandi.",
-    "Confirmed by :name": "✅ Tasdiqladi: :name",
-    "VAT status unknown": "QQS holati noma'lum"
+    "VAT status unknown": "QQS holati noma'lum",
+    "Your company is verified:": "Kompaniyangiz tasdiqlandi:",
+    "Buyers now see your approved batches with the “Verified company” badge. You can also upload your logo and connect your own Telegram shop on the Company page.": "Endi xaridorlar tasdiqlangan partiyalaringizni «Tasdiqlangan kompaniya» belgisi bilan ko'radi. Kompaniya sahifasida logotipingizni yuklashingiz va o'z Telegram do'koningizni ulashingiz mumkin.",
+    "Company page": "Kompaniya sahifasi",
+    "Accept": "Qabul qilish",
+    "Accept · VAT payer": "Qabul qilish · QQS to'lovchi",
+    "Accept · no VAT": "Qabul qilish · QQSsiz",
+    "Accepted by :name": "✅ Qabul qildi: :name"
 }

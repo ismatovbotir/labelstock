@@ -27,6 +27,14 @@ class Seller extends Model
             'vat_payer' => $info->vatPayer ?? $this->vat_payer,
             'verification_note' => 'hippo.uz',
         ])->save();
+        $this->tellVerified();
+    }
+
+    /** The company's staff who linked Telegram hear that it is verified. */
+    public function tellVerified(): void
+    {
+        $this->users()->whereNotNull('telegram_chat_id')->get()
+            ->each(fn (User $user) => $user->notify(new \App\Notifications\SellerVerified($this)));
     }
 
     /**
@@ -50,6 +58,7 @@ class Seller extends Model
         app(\App\Services\AdminAlerts::class)->send('seller_verified', [
             'seller' => $this->name, 'inn' => (string) $this->inn, 'actor' => $actor,
         ], route('admin.sellers'), ['vat' => $this->vat_payer === null ? 'VAT status unknown' : ($this->vat_payer ? 'VAT payer' : 'not a VAT payer')]);
+        $this->tellVerified();
 
         return true;
     }

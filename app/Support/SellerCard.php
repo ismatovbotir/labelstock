@@ -8,7 +8,7 @@ use App\Models\Seller;
 
 /**
  * A new company as the super admins see it in Telegram (2026-12-19): its details under the "New seller waiting for
- * verification" alert, and the buttons that verify it from the bot (TelegramWebhookController, "seller:verify:<id>:<vat>").
+ * verification" alert, and the "Accept" buttons that verify it from the bot (TelegramWebhookController, "seller:verify:<id>:<vat>").
  * The text is built when the alert is sent, so a company that hippo.uz verified meanwhile gets no button.
  */
 final class SellerCard
@@ -46,7 +46,7 @@ final class SellerCard
     }
 
     /**
-     * "Confirm" while the company waits: one button when the VAT status is known (from the register), else two that
+     * "Accept" while the company waits: one button when the VAT status is known (from the register), else two that
      * record it as well.
      *
      * @return list<list<array{text: string, callback_data: string}>>
@@ -57,12 +57,12 @@ final class SellerCard
             return [];
         }
         if ($seller->vat_payer !== null) {
-            return [[['text' => '✅ '.__('Confirm the company'), 'callback_data' => "seller:verify:{$seller->id}:keep"]]];
+            return [[['text' => '✅ '.__('Accept'), 'callback_data' => "seller:verify:{$seller->id}:keep"]]];
         }
 
         return [[
-            ['text' => '✅ '.__('Confirm · VAT payer'), 'callback_data' => "seller:verify:{$seller->id}:yes"],
-            ['text' => '✅ '.__('Confirm · no VAT'), 'callback_data' => "seller:verify:{$seller->id}:no"],
+            ['text' => '✅ '.__('Accept · VAT payer'), 'callback_data' => "seller:verify:{$seller->id}:yes"],
+            ['text' => '✅ '.__('Accept · no VAT'), 'callback_data' => "seller:verify:{$seller->id}:no"],
         ]];
     }
 }

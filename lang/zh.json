@@ -1518,12 +1518,15 @@
     "Quick sell": "快速出售",
     "Cabinet sign-up": "后台注册",
     "Already verified": "已验证",
-    "Confirm the company": "确认公司",
-    "Confirm · VAT payer": "确认 · 增值税纳税人",
-    "Confirm · no VAT": "确认 · 非增值税",
     "This company no longer exists.": "该公司已不存在。",
     "Only LabelStock admins can do this.": "只有 LabelStock 管理员可以操作。",
     ":seller verified.": ":seller 已验证。",
-    "Confirmed by :name": "✅ 确认人：:name",
-    "VAT status unknown": "增值税状态未知"
+    "VAT status unknown": "增值税状态未知",
+    "Your company is verified:": "您的公司已通过验证：",
+    "Buyers now see your approved batches with the “Verified company” badge. You can also upload your logo and connect your own Telegram shop on the Company page.": "买家现在可以看到您已审核通过的批次，并带有“已验证公司”标志。您还可以在公司页面上传标志并连接自己的 Telegram 店铺。",
+    "Company page": "公司页面",
+    "Accept": "接受",
+    "Accept · VAT payer": "接受 · 增值税纳税人",
+    "Accept · no VAT": "接受 · 非增值税",
+    "Accepted by :name": "✅ 接受人：:name"
 }

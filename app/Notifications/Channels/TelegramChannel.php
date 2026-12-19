@@ -22,7 +22,15 @@ class TelegramChannel
             return;
         }
 
-        $message = $notification->toTelegram($notifiable);
+        // In the language picked in the bot (BotLocale), else the login's: also for the TELEGRAM_ADMIN_IDS chats.
+        $locale = \App\Support\BotLocale::for((string) $chatId, $notifiable instanceof User ? $notifiable : null);
+        $previous = app()->getLocale();
+        app()->setLocale($locale);
+        try {
+            $message = $notification->toTelegram($notifiable);
+        } finally {
+            app()->setLocale($previous);
+        }
 
         try {
             $this->telegram->sendMessage(

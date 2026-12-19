@@ -1518,12 +1518,15 @@
     "Quick sell": "Быстрая продажа",
     "Cabinet sign-up": "Регистрация в кабинете",
     "Already verified": "Уже подтверждена",
-    "Confirm the company": "Подтвердить компанию",
-    "Confirm · VAT payer": "Подтвердить · плательщик НДС",
-    "Confirm · no VAT": "Подтвердить · без НДС",
     "This company no longer exists.": "Этой компании больше нет.",
     "Only LabelStock admins can do this.": "Это могут только админы LabelStock.",
     ":seller verified.": ":seller подтверждена.",
-    "Confirmed by :name": "✅ Подтвердил(а): :name",
-    "VAT status unknown": "статус НДС неизвестен"
+    "VAT status unknown": "статус НДС неизвестен",
+    "Your company is verified:": "Ваша компания подтверждена:",
+    "Buyers now see your approved batches with the “Verified company” badge. You can also upload your logo and connect your own Telegram shop on the Company page.": "Теперь покупатели видят ваши одобренные партии с отметкой «Проверенная компания». На странице «Компания» можно загрузить логотип и подключить свой Telegram-магазин.",
+    "Company page": "Страница компании",
+    "Accept": "Принять",
+    "Accept · VAT payer": "Принять · плательщик НДС",
+    "Accept · no VAT": "Принять · без НДС",
+    "Accepted by :name": "✅ Принял(а): :name"
 }
