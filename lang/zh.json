@@ -1533,5 +1533,7 @@
     "No packing given: one box.": "未填写包装：按一箱计。",
     "Making the PDF: it comes to your Telegram chat within a minute or two.": "正在生成 PDF：一两分钟内发送到您的 Telegram 聊天。",
     "Connect Telegram first.": "请先连接 Telegram。",
-    "Open LabelStock from the bot in Telegram: press “My Stock” there.": "请在 Telegram 机器人中打开 LabelStock：点击“我的 Stock”。"
+    "Open LabelStock from the bot in Telegram: press “My Stock” there.": "请在 Telegram 机器人中打开 LabelStock：点击“我的 Stock”。",
+    "First name": "名",
+    "Surname": "姓"
 }

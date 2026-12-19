@@ -62,9 +62,24 @@ class SellerRegistrationTest extends TestCase
     {
         $region = \App\Models\Region::where('code', '27')->first();
 
-        return $component->set('mobile_phone', '93 111 22 33')->set('region_id', $region->id)
+        return $component->set('first_name', 'Aziz')->set('last_name', 'Karimov')->set('mobile_phone', '93 111 22 33')->set('region_id', $region->id)
             ->set('city_id', (string) $region->cities()->where('name', 'Chirchiq')->value('id'))->set('address', 'Chilonzor 9')
             ->set('about', 'We print thermal labels and resell surplus rolls.');
+    }
+
+    public function test_the_profile_asks_the_persons_first_name_and_surname(): void
+    {
+        $this->seed(\Database\Seeders\PlacesSeeder::class);
+        $user = User::factory()->create(['name' => 'Old Name', 'role' => \App\Enums\Role::Seller, 'seller_id' => null]);
+
+        $page = Livewire::actingAs($user)->test(CompanyProfile::class)
+            ->assertSet('first_name', 'Old')->assertSet('last_name', 'Name') // an older login's name is split once
+            ->set('first_name', '')->set('last_name', 'K')->call('saveProfile')->assertHasErrors(['first_name', 'last_name']);
+        $this->profile($page->set('inn', '305123456')->set('company', 'Aziz Labels'))->set('first_name', ' Aziz ')->set('last_name', 'Karimov')
+            ->call('saveProfile')->assertHasNoErrors();
+
+        $user->refresh();
+        $this->assertSame(['Aziz', 'Karimov', 'Aziz Karimov'], [$user->first_name, $user->last_name, $user->name]);
     }
 
     public function test_sign_up_asks_only_language_email_and_password(): void
@@ -178,7 +193,7 @@ class SellerRegistrationTest extends TestCase
 
         // A town not in the list is typed.
         $samarqand = \App\Models\Region::where('code', '18')->first();
-        $page->set('mobile_phone', '93 111 22 33')->set('address', 'Mustaqillik 1')->set('about', 'We print thermal labels and resell surplus rolls.')
+        $page->set('first_name', 'Aziz')->set('last_name', 'Karimov')->set('mobile_phone', '93 111 22 33')->set('address', 'Mustaqillik 1')->set('about', 'We print thermal labels and resell surplus rolls.')
             ->set('region_id', $samarqand->id)->assertSet('city_id', '')
             ->call('saveProfile')->assertHasErrors(['city_id'])
             ->set('city_id', 'other')->call('saveProfile')->assertHasErrors(['city_other'])

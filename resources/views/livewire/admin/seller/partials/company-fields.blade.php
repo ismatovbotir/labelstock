@@ -1,4 +1,10 @@
 {{-- Company profile fields, shared by the first set-up and later edits. --}}
+      <label class="field"><span>{{ __('First name') }} <em>*</em></span>
+        <input class="input" wire:model="first_name" autocomplete="given-name" maxlength="60">
+        @error('first_name') <span class="err">{{ $message }}</span> @enderror</label>
+      <label class="field"><span>{{ __('Surname') }} <em>*</em></span>
+        <input class="input" wire:model="last_name" autocomplete="family-name" maxlength="60">
+        @error('last_name') <span class="err">{{ $message }}</span> @enderror</label>
       <label class="field"><span>{{ __('Mobile phone') }} <em>*</em></span>
         <input class="input mono" wire:model="mobile_phone" type="tel" placeholder="+998 90 123 45 67">
         @error('mobile_phone') <span class="err">{{ $message }}</span> @enderror</label>

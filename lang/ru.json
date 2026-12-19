@@ -1533,5 +1533,7 @@
     "No packing given: one box.": "Упаковка не указана: одна коробка.",
     "Making the PDF: it comes to your Telegram chat within a minute or two.": "Готовим PDF: он придёт в ваш чат Telegram через минуту-две.",
     "Connect Telegram first.": "Сначала подключите Telegram.",
-    "Open LabelStock from the bot in Telegram: press “My Stock” there.": "Откройте LabelStock из бота в Telegram: нажмите там «Мой Stock»."
+    "Open LabelStock from the bot in Telegram: press “My Stock” there.": "Откройте LabelStock из бота в Telegram: нажмите там «Мой Stock».",
+    "First name": "Имя",
+    "Surname": "Фамилия"
 }

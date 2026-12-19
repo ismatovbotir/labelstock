@@ -62,6 +62,8 @@
           <button type="button" class="act" wire:click="$set('formFilter', true)">{{ __('Filter by the form') }}</button></div></div>
       @endif
 
+      {{-- The list keeps room for 15 batches (a full page), so the box and the pager don't jump with fewer. --}}
+      <div @class(['items-list', 'items-list-seller' => ! $isSuper])>
       @if ($items->isEmpty())
         <div class="empty">{{ $filterCount ? __('No batch with these values yet. Save it as a new batch with the form.') : (auth()->user()->isSuperAdmin() ? __('No items from sellers in this category yet.') : __('No items yet. Add the first one with the form on the right.')) }}</div>
       @else
@@ -135,8 +137,9 @@
           @endforeach
           </tbody>
         </table></div>
-        <div class="pad">{{ $items->links('admin.partials.pager') }}</div>
+        <div class="pad items-pager">{{ $items->links('admin.partials.pager') }}</div>
       @endif
+      </div>
     </div>
 
     {{-- RIGHT: add / edit form (sellers only; the super admin reviews, never adds) --}}

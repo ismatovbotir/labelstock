@@ -872,3 +872,12 @@ table.merge-table td:nth-child(3), table.merge-table th:nth-child(3), table.merg
 .tgc-cats a span { color: var(--muted); font: 500 11px var(--font-mono); }
 .tgc-cats a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .tgc-cats a.on span { color: #c9ced3; }
+
+/* Category pages: the batch list keeps room for 15 rows (one full page) on both roles; the pager sits at the bottom.
+   Phones (cards, one under another) keep their natural height. */
+@media (min-width: 761px) {
+  .items-list { display: flex; flex-direction: column; min-height: calc(46px + 15 * 76px); }
+  .items-list-seller { min-height: calc(46px + 15 * 96px); }
+  .items-list > .empty { flex: 1; display: grid; place-items: center; }
+  .items-list > .items-pager { margin-top: auto; }
+}

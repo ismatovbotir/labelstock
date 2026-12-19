@@ -35,6 +35,11 @@ class CompanyProfile extends Component
 
     public ?string $notice = null;
 
+    /** The person filling the profile (this login): first name and surname. */
+    public string $first_name = '';
+
+    public string $last_name = '';
+
     public string $phone = '';
 
     public string $mobile_phone = '';
@@ -85,6 +90,11 @@ class CompanyProfile extends Component
         abort_unless(auth()->user()->hasSellerRole(), 403);
         $seller = auth()->user()->seller;
         $this->notice = session('notice');
+        $user = auth()->user();
+        // Older logins have only "name": split it once as a starting point.
+        $parts = preg_split('/\s+/', trim((string) $user->name), 2);
+        $this->first_name = (string) ($user->first_name ?? (str_contains((string) $user->name, '@') ? '' : ($parts[0] ?? '')));
+        $this->last_name = (string) ($user->last_name ?? (str_contains((string) $user->name, '@') ? '' : ($parts[1] ?? '')));
         $this->country_id = $seller?->country_id ?? Country::default()?->id;
         if (! $seller) {
             return;
@@ -217,6 +227,13 @@ class CompanyProfile extends Component
             }
         };
         $this->telegram = ltrim(trim($this->telegram), '@');
+
+        $person = $this->validate([
+            'first_name' => ['required', 'string', 'min:2', 'max:60'],
+            'last_name' => ['required', 'string', 'min:2', 'max:60'],
+        ], [], ['first_name' => __('First name'), 'last_name' => __('Surname')]);
+        $person = array_map(fn ($v) => trim(preg_replace('/\s+/', ' ', $v)), $person);
+        auth()->user()->forceFill($person + ['name' => $person['first_name'].' '.$person['last_name']])->save();
 
         $data = $this->validate([
             'phone' => ['nullable', $phoneRule($phone)],
