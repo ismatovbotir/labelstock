@@ -73,7 +73,7 @@
           @foreach ($items as $l)
             <tr wire:key="item-{{ $l->id }}" @class(['row-on' => $editingId === $l->id, 'row-out' => ! $l->in_stock])>
               <td><div style="font-weight:600">{{ $l->t('name') }}</div>
-                <div class="mono" style="font-size:11px;color:var(--muted)">{{ $l->updated_at->diffForHumans() }}</div>
+                <div class="mono" style="font-size:11px;color:var(--muted)">@if ($l->erp_code)<span title="{{ __('Code in your ERP / 1C') }}">1C/ERP: {{ $l->erp_code }}</span> · @endif{{ $l->updated_at->diffForHumans() }}</div>
                 @if ($l->images->isNotEmpty())
                   <div class="row-thumbs">@foreach ($l->images->take(4) as $img)<img src="{{ $img->url() }}" alt="">@endforeach</div>
                 @endif

@@ -35,6 +35,7 @@ return new class extends Migration
             $table->string('name_suffix', 60)->nullable();
             $table->string('class_code', 17)->nullable();   // soliq.uz MXIK / ИКПУ (17 digits)
             $table->string('package_code', 20)->nullable(); // soliq.uz package code
+            $table->string('erp_code', 64)->nullable(); // the seller's own code in their ERP / 1C / accounting; never shown to buyers
             $table->string('slug')->unique();
             $table->string('status', 20)->default('draft'); // draft|pending|approved|rejected|sold|expired
             $table->string('rejection_reason')->nullable();

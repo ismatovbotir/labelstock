@@ -47,6 +47,10 @@
         <input class="input mono" wire:model.blur="package_code" inputmode="numeric" maxlength="24" autocomplete="off">
         @error('package_code') <span class="err">{{ $message }}</span> @enderror</label>
       <small class="hint">{{ __('Optional, for soliq.uz invoices (ESF). Find the codes at') }} <a href="https://tasnif.soliq.uz" target="_blank" rel="noopener">tasnif.soliq.uz</a>.</small>
+      <label class="field full"><span>{{ __('Code in your ERP / 1C') }}</span>
+        <input class="input mono" wire:model.blur="erp_code" maxlength="64" autocomplete="off" placeholder="{{ __('optional') }}">
+        @error('erp_code') <span class="err">{{ $message }}</span> @enderror
+        <small class="hint">{{ __('Your own code for this item in your accounting system (1C, ERP…). Only you see it; buyers don\'t.') }}</small></label>
     </div>
     @if ($this->category?->usesItems())
       @include('livewire.admin.partials.item-picker')

@@ -1535,5 +1535,7 @@
     "Connect Telegram first.": "Avval Telegramni ulang.",
     "Open LabelStock from the bot in Telegram: press “My Stock” there.": "LabelStockni Telegramdagi botdan oching: u yerda «Mening Stockim» tugmasini bosing.",
     "First name": "Ism",
-    "Surname": "Familiya"
+    "Surname": "Familiya",
+    "Code in your ERP / 1C": "ERP / 1C dagi kodingiz",
+    "Your own code for this item in your accounting system (1C, ERP…). Only you see it; buyers don't.": "Hisob tizimingizdagi (1C, ERP…) bu tovar kodi. Faqat siz ko'rasiz, xaridorlar ko'rmaydi."
 }

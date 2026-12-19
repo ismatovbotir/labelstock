@@ -102,4 +102,24 @@ class ListingNameTest extends AdminTestCase
             ->set('class_code', '')->set('package_code', '')->call('save')->assertHasNoErrors();
         $this->assertNull($listing->fresh()->class_code ?: null);
     }
+
+    public function test_the_seller_keeps_an_own_erp_code_that_buyers_never_see(): void
+    {
+        $page = \Livewire\Livewire::actingAs($this->seller)->test(\App\Livewire\Admin\CategoryItems::class, ['category' => $this->labels])
+            ->set('values', $this->labelValues())->set('erp_code', '  ЦБ-000123   rolls ')->call('nextStep')->assertHasNoErrors()
+            ->assertSet('erp_code', 'ЦБ-000123 rolls')
+            ->set('quantity', 5)->set('price', 1000)->call('save')->assertHasNoErrors();
+
+        $listing = $this->seller->seller->listings()->latest('id')->first();
+        $this->assertSame('ЦБ-000123 rolls', $listing->erp_code);
+
+        // The seller finds the batch by it and sees it in the list; editing brings it back.
+        $page->set('search', '000123')->assertSee($listing->t('name'))->assertSee('1C/ERP: ЦБ-000123 rolls')
+            ->call('edit', $listing->id)->assertSet('erp_code', 'ЦБ-000123 rolls')
+            ->set('erp_code', str_repeat('x', 65))->call('save')->assertHasErrors('erp_code');
+
+        // Never on the public page.
+        $listing->forceFill(['status' => 'approved', 'approved_at' => now(), 'active_until' => now()->addMonth()])->save();
+        $this->get(route('listings.show', $listing->slug))->assertDontSee('ЦБ-000123');
+    }
 }

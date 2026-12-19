@@ -1535,5 +1535,7 @@
     "Connect Telegram first.": "请先连接 Telegram。",
     "Open LabelStock from the bot in Telegram: press “My Stock” there.": "请在 Telegram 机器人中打开 LabelStock：点击“我的 Stock”。",
     "First name": "名",
-    "Surname": "姓"
+    "Surname": "姓",
+    "Code in your ERP / 1C": "您在 ERP / 1C 中的编码",
+    "Your own code for this item in your accounting system (1C, ERP…). Only you see it; buyers don't.": "此商品在您的记账系统（1C、ERP…）中的编码。仅您可见，买家看不到。"
 }

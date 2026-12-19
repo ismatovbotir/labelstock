@@ -36,6 +36,9 @@ trait ListingFields
 
     public string $package_code = '';
 
+    /** The seller's own code for this batch in their ERP / 1C / accounting system (optional, private). */
+    public string $erp_code = '';
+
     public int|string $quantity = '';
 
     public string $unit = 'rolls';
@@ -175,7 +178,7 @@ trait ListingFields
         if (in_array($step, [self::STEP_SPECS, self::STEP_DETAILS], true)) {
             $ids = $this->fieldsOfStep($step)->pluck('id')->map(fn ($id) => (string) $id)->all();
 
-            return array_values(array_filter($all, fn ($k) => ($step === self::STEP_SPECS && in_array($k, ['category_id', 'class_code', 'package_code'], true))
+            return array_values(array_filter($all, fn ($k) => ($step === self::STEP_SPECS && in_array($k, ['category_id', 'class_code', 'package_code', 'erp_code'], true))
                 || (str_starts_with($k, 'values.') && in_array(explode('.', $k)[1] ?? '', $ids, true))));
         }
 
@@ -453,6 +456,7 @@ trait ListingFields
         $this->class_code = (string) $listing->class_code;
         $this->sell_by = $listing->sell_by ?? \App\Support\SellTerms::DEFAULT;
         $this->package_code = (string) $listing->package_code;
+        $this->erp_code = (string) $listing->erp_code;
         $this->price = $listing->price;
         $this->description = (string) $listing->description;
         $this->values = $listing->loadMissing('values.attribute')->formValues();
@@ -462,7 +466,7 @@ trait ListingFields
     /** Empty the form but keep the category. */
     protected function resetListingFields(): void
     {
-        $this->reset(['values', 'name_suffix', 'class_code', 'sell_by', 'package_code', 'quantity', 'unit', 'itemId', 'batch_price', 'price_on_request', 'price', 'currency', 'description', 'unit_prices', 'pcs_per_roll', 'rolls_per_box', 'pcs_per_box', 'boxes_per_carton']);
+        $this->reset(['values', 'name_suffix', 'class_code', 'sell_by', 'package_code', 'erp_code', 'quantity', 'unit', 'itemId', 'batch_price', 'price_on_request', 'price', 'currency', 'description', 'unit_prices', 'pcs_per_roll', 'rolls_per_box', 'pcs_per_box', 'boxes_per_carton']);
         $this->resetSteps();
         $this->resetValidation();
         $this->applyCategoryDefaults();
@@ -481,6 +485,7 @@ trait ListingFields
     {
         $this->class_code = preg_replace('/\D+/', '', $this->class_code);
         $this->package_code = preg_replace('/\D+/', '', $this->package_code);
+        $this->erp_code = trim(preg_replace('/\s+/', ' ', $this->erp_code));
     }
 
     /** Validated listing data: [fields, attribute values]. */
@@ -691,6 +696,7 @@ trait ListingFields
             'name_suffix' => ['nullable', 'string', 'max:60'],
             'class_code' => ['nullable', 'digits:17'],
             'package_code' => ['nullable', 'digits_between:1,20'],
+            'erp_code' => ['nullable', 'string', 'max:64'],
             'quantity' => ['required', 'integer', 'min:1', 'max:100000000'],
             'unit' => ['required', Rule::in($this->quantityUnits)],
             // Every batch has a price (decided 2026-12-15: no "price on request" in the seller's form).
@@ -786,7 +792,7 @@ trait ListingFields
         return [
             'quantity' => __('Quantity'), 'price' => __('Price'),
             'unit' => __('Unit'), 'name_suffix' => __('Name suffix'),
-            'class_code' => __('Class code (MXIK)'), 'package_code' => __('Package code'),
+            'class_code' => __('Class code (MXIK)'), 'package_code' => __('Package code'), 'erp_code' => __('Code in your ERP / 1C'),
         ] + $this->fields
             ->flatMap(fn (Attribute $a) => [
                 "values.{$a->id}" => $a->t('name'),

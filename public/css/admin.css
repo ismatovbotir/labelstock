@@ -553,7 +553,7 @@ tr.row-out td:last-child, tr.row-out td:nth-last-child(3) { opacity: 1; }
 .def-pill { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 6px; background: #e8f0f7; color: #1C5C8C; font-size: 11px; }
 .tax-codes { display: grid; gap: 8px 12px; padding: 10px 12px; border: 1px dashed var(--line-strong, #cfcabb); border-radius: 10px; }
 .tax-codes .hint { color: var(--muted); }
-@media (min-width: 561px) { .tax-codes { grid-template-columns: 1fr 1fr; } .tax-codes .hint { grid-column: 1 / -1; } }
+@media (min-width: 561px) { .tax-codes { grid-template-columns: 1fr 1fr; } .tax-codes .hint, .tax-codes .field.full { grid-column: 1 / -1; } }
 /* related categories */
 .link-form { display: grid; gap: 12px; }
 .link-side { display: grid; gap: 10px; }

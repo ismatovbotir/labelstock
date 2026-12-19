@@ -21,7 +21,7 @@ class Listing extends Model
 
     /** name, slug and status are set by the app, never mass-assigned from input. */
     protected $fillable = [
-        'category_id', 'item_id', 'name_suffix', 'class_code', 'package_code', 'quantity', 'in_stock', 'unit', 'sell_by',
+        'category_id', 'item_id', 'name_suffix', 'class_code', 'package_code', 'erp_code', 'quantity', 'in_stock', 'unit', 'sell_by',
         'price', 'currency', 'price_on_request', 'description',
         'unit_prices', 'pcs_per_roll', 'rolls_per_box', 'pcs_per_box', 'boxes_per_carton',
     ];

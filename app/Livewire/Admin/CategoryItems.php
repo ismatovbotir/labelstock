@@ -337,7 +337,7 @@ class CategoryItems extends Component
             'items' => $query
                 ->when($status, fn ($q) => $q->status($status))
                 ->when($isSuper && $this->sellerFilter !== '', fn ($q) => $q->where('seller_id', (int) $this->sellerFilter))
-                ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('name_i18n', 'like', "%{$search}%")))
+                ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', "%{$search}%")->orWhere('name_i18n', 'like', "%{$search}%")->orWhere('erp_code', 'like', "%{$search}%")))
                 ->with(['seller', 'category', 'images'])
                 ->latest('updated_at')
                 ->paginate(15),

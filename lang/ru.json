@@ -1535,5 +1535,7 @@
     "Connect Telegram first.": "Сначала подключите Telegram.",
     "Open LabelStock from the bot in Telegram: press “My Stock” there.": "Откройте LabelStock из бота в Telegram: нажмите там «Мой Stock».",
     "First name": "Имя",
-    "Surname": "Фамилия"
+    "Surname": "Фамилия",
+    "Code in your ERP / 1C": "Код в вашей ERP / 1С",
+    "Your own code for this item in your accounting system (1C, ERP…). Only you see it; buyers don't.": "Ваш код этого товара в учётной системе (1С, ERP…). Видите только вы, покупатели — нет."
 }
