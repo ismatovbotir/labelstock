@@ -53,7 +53,7 @@
             <div class="br-main">
               <div class="br-seller">
                 @if ($b->seller->logoUrl())<img class="seller-logo" src="{{ $b->seller->logoUrl() }}" alt="">@endif
-                <b>{{ $b->seller->name }}</b>@if ($b->seller->city)<span> · {{ $b->seller->city }}</span>@endif
+                <b>{{ $b->seller->name }}</b>@if ($b->seller->cityName())<span> · {{ $b->seller->cityName() }}</span>@endif
                 <span class="badge ok">✓ {{ __('Verified') }}</span>
                 @if ($b->seller->vat_payer)<span class="badge vat">{{ __('VAT payer') }}</span>@endif
               </div>

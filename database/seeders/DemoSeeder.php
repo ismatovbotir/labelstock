@@ -23,10 +23,11 @@ class DemoSeeder extends Seeder
             $super->forceFill(['role' => Role::SuperAdmin, 'email_verified_at' => now()])->save();
         }
 
-        $seller = Seller::create(['name' => 'Etiket Print LLC', 'slug' => 'etiket-print', 'email' => 'sales@etiket.test', 'phone' => '+998 90 000 00 00', 'city' => 'Tashkent', 'status' => 'verified', 'inn' => '301234567', 'vat_payer' => true]);
-        $seller->forceFill(['verified_at' => now()->subWeeks(2), 'address' => 'Chilonzor 9, Tashkent', 'about' => 'Label printing house: thermal and self-adhesive labels, surplus stock from our own production.', 'mobile_phone' => '+998901234567', 'profile_completed_at' => now()])->save();
-        $other = Seller::create(['name' => 'Samarkand Label Co', 'slug' => 'samarkand-label', 'email' => 'info@samlabel.test', 'phone' => '+998 91 000 00 00', 'city' => 'Samarkand', 'status' => 'pending']);
-        $other->forceFill(['address' => 'Registon 5, Samarkand', 'about' => 'Reseller of labels and ribbons in Samarkand region.', 'profile_completed_at' => now()])->save();
+        $seller = Seller::create(['name' => 'Etiket Print LLC', 'slug' => 'etiket-print', 'email' => 'sales@etiket.test', 'phone' => '+998 90 000 00 00', 'status' => 'verified', 'inn' => '301234567', 'vat_payer' => true]);
+        $seller->forceFill(['verified_at' => now()->subWeeks(2), 'address' => 'Chilonzor 9, Tashkent', 'about' => 'Label printing house: thermal and self-adhesive labels, surplus stock from our own production.', 'mobile_phone' => '+998901234567', 'profile_completed_at' => now()] + \App\Support\Places::fromRegistry('Toshkent'))->save();
+        $other = Seller::create(['name' => 'Samarkand Label Co', 'slug' => 'samarkand-label', 'email' => 'info@samlabel.test', 'phone' => '+998 91 000 00 00', 'status' => 'pending']);
+        $other->forceFill(['address' => 'Registon 5, Samarkand', 'about' => 'Reseller of labels and ribbons in Samarkand region.', 'profile_completed_at' => now()]
+            + ['city_id' => \App\Models\City::where('name', 'Samarqand')->value('id')] + \App\Support\Places::fromRegistry('Samarqand viloyati'))->save();
 
         // Demo: one seller in its free period (as if its first paid-category batch was approved), one whose period has
         // lapsed (paid-category listings hidden from buyers).

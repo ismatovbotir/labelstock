@@ -18,7 +18,6 @@ class SellerFactory extends Factory
             'slug' => Str::slug($name).'-'.Str::lower(Str::random(4)),
             'email' => fake()->companyEmail(),
             'phone' => fake()->phoneNumber(),
-            'city' => fake()->city(),
             'status' => 'verified',
             'address' => fake()->streetAddress(),
             'about' => fake()->sentence(12),

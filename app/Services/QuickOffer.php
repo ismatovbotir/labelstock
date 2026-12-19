@@ -41,8 +41,8 @@ final class QuickOffer
             $token = (string) Str::uuid();
             $seller = new Seller([
                 'name' => $contact['company'], 'inn' => $contact['inn'], 'phone' => $contact['phone'],
-                'mobile_phone' => $contact['phone'], 'email' => $user->email, 'status' => 'pending', 'city' => $contact['city'] ?? null,
-            ]);
+                'mobile_phone' => $contact['phone'], 'email' => $user->email, 'status' => 'pending',
+            ] + \App\Support\Places::fromRegistry($contact['city'] ?? null)); // region from hippo.uz; the city is picked on the Company page
             $seller->forceFill(['slug' => $this->uniqueSlug($contact['company']), 'quick_offer' => true, 'offer_token_hash' => self::hash($token)])->save();
             $user->forceFill(['seller_id' => $seller->id])->save();
 
@@ -111,8 +111,8 @@ final class QuickOffer
     }
 
     /**
-     * The few fields a quick offer asks for: the size, the fields that make the listing name, the required ones and
-     * labels per roll. No shape (a rectangle is assumed), no multiple choice, no step/height of a mark.
+     * The few fields a quick offer asks for: the shape (picture tiles, rectangle preset), the size, the fields that make
+     * the listing name, the required ones and labels per roll. No multiple choice, no step/height of a mark.
      *
      * @return Collection<int, \App\Models\Attribute>
      */
@@ -122,11 +122,11 @@ final class QuickOffer
     public static function quickFields(Category $category): Collection
     {
         return once(fn () => $category->fieldAttributes()
-            ->reject(fn ($a) => in_array($a->type, [AttributeType::Shape, AttributeType::Multi], true)
+            ->reject(fn ($a) => $a->type === AttributeType::Multi
                 || (DependentFields::parentCode($a->code) && ! in_array($a->code, self::ALWAYS, true)))
             ->reject(fn ($a) => $a->code === 'labels_per_roll') // asked as "in a roll" with the quantity
-            ->filter(fn ($a) => $a->type === AttributeType::Size || $a->in_name || $a->is_required || in_array($a->code, self::ALWAYS, true))
-            ->sortBy(fn ($a) => [$a->type === AttributeType::Size ? 0 : 1, $a->in_name ? 0 : 1, $a->in_name ? sprintf('%d-%03d', $a->category_id === $category->id ? 1 : 0, $a->name_order) : sprintf('%05d', $a->sort)])
+            ->filter(fn ($a) => in_array($a->type, [AttributeType::Shape, AttributeType::Size], true) || $a->in_name || $a->is_required || in_array($a->code, self::ALWAYS, true))
+            ->sortBy(fn ($a) => [match ($a->type) { AttributeType::Shape => 0, AttributeType::Size => 1, default => 2 }, $a->in_name ? 0 : 1, $a->in_name ? sprintf('%d-%03d', $a->category_id === $category->id ? 1 : 0, $a->name_order) : sprintf('%05d', $a->sort)])
             ->values());
     }
 
@@ -173,7 +173,13 @@ final class QuickOffer
         ];
     }
 
-    /** Attribute values of one line: its quick fields (a rectangle shape when the category has shapes). */
+    /** The shape a quick offer starts with (and falls back to): the rectangle. */
+    public static function defaultShapeId(): ?int
+    {
+        return once(fn () => LabelShape::where('slug', 'rectangle')->value('id'));
+    }
+
+    /** Attribute values of one line: its quick fields (the picked shape, else a rectangle, when the category has shapes). */
     private function lineValues(Category $category, array $line): array
     {
         $values = [];
@@ -185,10 +191,11 @@ final class QuickOffer
             }
             if ($a->type === AttributeType::Size) {
                 if (is_array($v) && is_numeric($v['w'] ?? null)) {
-                    $values[$a->id] = ['w' => (float) $v['w'], 'h' => (float) (is_numeric($v['h'] ?? null) ? $v['h'] : $v['w'])];
+                    $single = self::lineShape($category, $line)?->hasSingleSize(); // circle, square: one size
+                    $values[$a->id] = ['w' => (float) $v['w'], 'h' => (float) (! $single && is_numeric($v['h'] ?? null) ? $v['h'] : $v['w'])];
                 }
             } elseif (filled($v)) {
-                $values[$a->id] = $a->type === AttributeType::Select ? (int) $v : $v;
+                $values[$a->id] = in_array($a->type, [AttributeType::Select, AttributeType::Shape], true) ? (int) $v : $v;
             }
         }
         $perRoll = $category->fieldAttributes()->firstWhere('code', 'labels_per_roll');
@@ -201,11 +208,20 @@ final class QuickOffer
             }
         }
         $shape = $category->fieldAttributes()->firstWhere('type', AttributeType::Shape);
-        if ($shape && ($rect = LabelShape::where('slug', 'rectangle')->value('id'))) {
+        if ($shape && empty($values[$shape->id]) && ($rect = self::defaultShapeId())) {
             $values[$shape->id] = $rect;
         }
 
         return $values;
+    }
+
+    /** The shape a line picked (null when its category has none). */
+    public static function lineShape(Category $category, array $line): ?LabelShape
+    {
+        $attr = $category->fieldAttributes()->firstWhere('type', AttributeType::Shape);
+        $id = $attr ? (int) ($line['values'][$attr->id] ?? 0) : 0;
+
+        return $id ? LabelShape::active()->get()->firstWhere('id', $id) : null;
     }
 
     private function uniqueSlug(string $company): string

@@ -310,7 +310,7 @@ class Banners extends Component
             'preview' => $this->editing ? $this->previewBanner() : null,
             'previewImage' => $tmp($this->image),
             'previewMobile' => $tmp($this->imageMobile),
-            'sellers' => Seller::verified()->orderBy('name')->get(['id', 'name', 'city']),
+            'sellers' => Seller::verified()->orderBy('name')->with('city')->get(['id', 'name', 'city_id', 'city_other']),
             // One entry per brand name (Zebra is a printer, terminal, scanner, ribbon and accessory brand): the banner
             // opens every product of that name anyway.
             'brands' => $this->editing && $this->kind === 'brand'

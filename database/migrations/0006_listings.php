@@ -62,6 +62,10 @@ return new class extends Migration
             // Label batches are published for one month; reminded_at = "ends soon" reminder sent.
             $table->timestamp('active_until')->nullable()->index();
             $table->timestamp('reminded_at')->nullable();
+            // Box labels PDF made on the server and sent in Telegram (2026-12-19): Telegram's file_id (sent again without
+            // making it anew) and the key of what it shows (name, boxes, packing, language; a change makes a new one).
+            $table->string('box_labels_file_id', 200)->nullable();
+            $table->char('box_labels_key', 40)->nullable();
             $table->timestamps();
             $table->index(['category_id', 'status']);
             $table->index(['seller_id', 'status']);

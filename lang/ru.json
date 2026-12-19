@@ -1500,5 +1500,15 @@
     "Applied": "Наклеена",
     "After peeling": "После снятия",
     "Trying to peel": "Попытка снять",
-    "Start listing names with this word (or the category name). Off: names start with the first name part, e.g. “Battery · DT50”.": "Начинать названия объявлений с этого слова (или названия категории). Выключено: название начинается с первой части, например «Аккумулятор · DT50»."
+    "Start listing names with this word (or the category name). Off: names start with the first name part, e.g. “Battery · DT50”.": "Начинать названия объявлений с этого слова (или названия категории). Выключено: название начинается с первой части, например «Аккумулятор · DT50».",
+    "Country": "Страна",
+    "Region": "Регион",
+    "Choose…": "Выберите…",
+    "Other town…": "Другой город…",
+    "Town": "Город / район",
+    "Type the town or district": "Введите город или район",
+    "Box labels PDF": "Этикетки на коробки PDF",
+    "Making the PDF: it comes here within a minute or two.": "Готовим PDF: он придёт сюда через минуту-две.",
+    "Box labels are for labels, thermal paper and ribbons.": "Этикетки на коробки — для этикеток, термобумаги и риббонов.",
+    "The box labels PDF could not be made. Try again later, or print them from your cabinet.": "Не удалось сделать PDF этикеток на коробки. Попробуйте позже или распечатайте их в кабинете."
 }

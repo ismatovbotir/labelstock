@@ -17,7 +17,7 @@ return [
         ['t' => 'Your own wholesale shop', 'p' => 'A verified company can connect its own Telegram bot (from @BotFather) on the Company page. The bot opens a shop with only your items and your logo: send it to your regular customers and you have a wholesale storefront without building a website. Requests from it still come to you through LabelStock.'],
         ['t' => 'A company buyers trust', 'p' => 'Your INN is checked in the state register. Buyers see "Verified company", whether you pay VAT, and your logo on your batches.'],
         ['t' => 'Ready for invoices', 'p' => 'Each batch can carry its class code (MXIK) and package code for the ESF invoice; buyers see them before they ask.'],
-        ['t' => 'Box labels for your Stock', 'p' => 'Print a 58 × 40 mm label for every box of a batch: batch №, box N of M, what the box holds and a QR code to the batch page. Boxes in your Stock stay sorted, and a buyer who scans the code sees the batch. Quick sell offers get them right after sending.'],
+        ['t' => 'Box labels for your Stock', 'p' => 'Print a 58 × 40 mm label for every box of a batch: batch №, box N of M, what the box holds and a QR code to the batch page. Boxes in your Stock stay sorted, and a buyer who scans the code sees the batch. Quick sell offers get them right after sending. When a batch is approved, the bot\'s message has a "Box labels PDF" button: the file comes to your Telegram within a minute or two.'],
         ['t' => 'One label, many sellers', 'p' => 'The same label from several sellers shows as one card with every seller\'s batch, price and stock. A buyer compares in one place, and your batch is next to the others even if you listed it later.'],
     ],
 

@@ -23,6 +23,7 @@ class SellerRegistrationTest extends TestCase
     {
         parent::setUp();
         config(['labelstock.demo_role_switcher' => false]);
+        $this->seed(\Database\Seeders\PlacesSeeder::class);
     }
 
     /** A register that knows one INN (or is down). */
@@ -59,7 +60,10 @@ class SellerRegistrationTest extends TestCase
 
     private function profile($component)
     {
-        return $component->set('mobile_phone', '93 111 22 33')->set('city', 'Tashkent')->set('address', 'Chilonzor 9')
+        $region = \App\Models\Region::where('code', '27')->first();
+
+        return $component->set('mobile_phone', '93 111 22 33')->set('region_id', $region->id)
+            ->set('city_id', (string) $region->cities()->where('name', 'Chirchiq')->value('id'))->set('address', 'Chilonzor 9')
             ->set('about', 'We print thermal labels and resell surplus rolls.');
     }
 
@@ -159,5 +163,37 @@ class SellerRegistrationTest extends TestCase
     {
         Livewire::test(Register::class)->set('language', 'ru')->assertSee('Пароль');
         $this->assertSame('ru', session('locale'));
+    }
+
+    public function test_company_needs_country_region_and_city(): void
+    {
+        $user = $this->signUp();
+        $this->fakeRegistry();
+        $page = Livewire::actingAs($user)->test(CompanyProfile::class)->set('inn', '303414502')->call('getInfo');
+
+        // hippo.uz says "Toshkent": Uzbekistan, Tashkent city, and its only city picked.
+        $tashkent = \App\Models\Region::where('code', '26')->first();
+        $page->assertSet('country_id', \App\Models\Country::default()->id)->assertSet('region_id', $tashkent->id)
+            ->assertSet('city_id', (string) $tashkent->cities()->value('id'));
+
+        // A town not in the list is typed.
+        $samarqand = \App\Models\Region::where('code', '18')->first();
+        $page->set('mobile_phone', '93 111 22 33')->set('address', 'Mustaqillik 1')->set('about', 'We print thermal labels and resell surplus rolls.')
+            ->set('region_id', $samarqand->id)->assertSet('city_id', '')
+            ->call('saveProfile')->assertHasErrors(['city_id'])
+            ->set('city_id', 'other')->call('saveProfile')->assertHasErrors(['city_other'])
+            ->set('city_other', 'Daxbet')->call('saveProfile')->assertHasNoErrors();
+
+        $seller = $user->fresh()->seller;
+        $this->assertSame($samarqand->id, $seller->region_id);
+        $this->assertNull($seller->city_id);
+        $this->assertSame('Daxbet, Samarqand viloyati', $seller->location('uz'));
+        $this->assertSame('Daxbet, Самаркандская область', $seller->location('ru'));
+
+        // A listed city; a region's centre stands alone.
+        $centre = $samarqand->cities()->first();
+        $seller->forceFill(['city_id' => $centre->id, 'city_other' => null])->save();
+        $this->assertSame('Samarkand', $seller->fresh()->location('en'));
+        $this->assertSame('撒马尔罕', $seller->fresh()->cityName('zh'));
     }
 }

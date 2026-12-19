@@ -24,18 +24,36 @@
         @foreach ($fields as $a)
           @continue (! \App\Support\DependentFields::active($fields, $a, $line['values'] ?? []))
           @php $key = "draft.values.{$a->id}"; $dependent = \App\Support\DependentFields::parentCode($a->code) !== null; @endphp
-          <div @class(['ol-field', 'ol-wide' => $a->code === 'label_color_code']) wire:key="df-{{ $line['category'] }}-{{ $a->id }}">
+          <div @class(['ol-field', 'ol-wide' => in_array($a->code, ['label_color_code'], true) || $a->type->value === 'shape']) wire:key="df-{{ $line['category'] }}-{{ $a->id }}">
             <span>{{ $a->t('name') }}@if ($a->is_required || $dependent)<em>*</em>@endif</span>
             @if ($a->code === 'label_color_code')
               <x-color-code :model="$key" />
             @else
             @switch($a->type->value)
+              @case('shape')
+                {{-- Same picture tiles as the cabinet form. --}}
+                @php $picked = (int) ($line['values'][$a->id] ?? 0); @endphp
+                <div class="shape-picker" role="radiogroup" aria-label="{{ $a->t('name') }}">
+                  @foreach ($lineShapes as $s)
+                    <label @class(['shape-opt', 'on' => $picked === $s->id]) wire:key="ol-shape-{{ $a->id }}-{{ $s->id }}" title="{{ $s->label() }}">
+                      <input type="radio" name="ol-shape-{{ $a->id }}" value="{{ $s->id }}" wire:model.live="{{ $key }}">
+                      <span class="thumb" aria-hidden="true"><x-admin.label-layout :shape="$s" :w="$s->hasSingleSize() ? 30 : ($s->width_mm ?: 46)" :h="$s->hasSingleSize() ? 30 : ($s->height_mm ?: 30)" :liner="false" :dims="false" /></span>
+                      <span class="nm">{{ $s->label() }}</span>
+                    </label>
+                  @endforeach
+                </div>
+                @break
               @case('size')
+                @php $lineShape = $cat ? \App\Services\QuickOffer::lineShape($cat, $line) : null; @endphp
                 <div class="size-in">
-                  <input class="input mono" wire:model="{{ $key }}.w" inputmode="decimal" placeholder="58" aria-label="{{ __('Width') }}">
+                  <input class="input mono" wire:model="{{ $key }}.w" inputmode="decimal" placeholder="{{ $lineShape?->hasSingleSize() ? 40 : 58 }}"
+                    aria-label="{{ $lineShape?->isRound() ? __('Diameter') : ($lineShape?->hasSingleSize() ? __('Side') : __('Width')) }}">
+                  @unless ($lineShape?->hasSingleSize())
                   <b>×</b>
                   <input class="input mono" wire:model="{{ $key }}.h" inputmode="decimal" placeholder="40" aria-label="{{ __('Height') }}">
+                  @endunless
                 </div>
+                @if ($lineShape?->isRound())<small class="hint">{{ __('Diameter') }}, mm</small>@endif
                 @break
               @case('select')
                 <select class="input" wire:model.live="{{ $key }}">

@@ -12,7 +12,7 @@
       <div class="title-row">
         <div>
           <h1 class="dt">{{ $listing->t('name') }}</h1>
-          <div class="sub">{{ $listing->category->isStock() ? __('Surplus lot') : __('For sale') }} · {{ __('Sold by') }} @if ($listing->seller->logoUrl())<img class="seller-logo" src="{{ $listing->seller->logoUrl() }}" alt="">@endif<b>{{ $listing->seller->name }}</b>@if ($listing->seller->city) · {{ $listing->seller->city }}@endif
+          <div class="sub">{{ $listing->category->isStock() ? __('Surplus lot') : __('For sale') }} · {{ __('Sold by') }} @if ($listing->seller->logoUrl())<img class="seller-logo" src="{{ $listing->seller->logoUrl() }}" alt="">@endif<b>{{ $listing->seller->name }}</b>@if ($listing->seller->location()) · {{ $listing->seller->location() }}@endif
             <span class="seller-badges"><span class="badge ok">✓ {{ __('Verified company') }}</span>
               @if ($listing->seller->vat_payer !== null)<span @class(['badge', 'vat' => $listing->seller->vat_payer])>{{ $listing->seller->vat_payer ? __('VAT payer') : __('Not a VAT payer') }}</span>@endif</span></div>
         </div>

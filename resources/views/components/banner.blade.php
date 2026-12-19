@@ -14,7 +14,7 @@
   $seller = $banner->kind === 'seller' ? $banner->seller : null;
   $brand = $banner->kind === 'brand' ? $banner->brand : null;
   $kicker = match (true) {
-      $seller !== null => trim(($seller->isVerified() ? __('Verified company') : __('Company')).($seller->city ? ' · '.$seller->city : '')),
+      $seller !== null => trim(($seller->isVerified() ? __('Verified company') : __('Company')).($seller->cityName() ? ' · '.$seller->cityName() : '')),
       $brand !== null => __('Brand'),
       default => null,
   };

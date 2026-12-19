@@ -8,6 +8,33 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Places (2026-12-19): country → region → city, seeded by PlacesSeeder (Uzbekistan). Names: uz base + *_i18n.
+        Schema::create('countries', function (Blueprint $table) {
+            $table->id();
+            $table->char('code', 2)->unique(); // ISO 3166-1 alpha-2
+            $table->string('name', 100);
+            $table->json('name_i18n')->nullable();
+            $table->unsignedSmallInteger('sort')->default(0);
+        });
+        Schema::create('regions', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('country_id')->constrained()->cascadeOnDelete();
+            $table->string('code', 10)->nullable(); // Uzbekistan: SOATO region code (26 = Tashkent city), as hippo.uz districts start with it
+            $table->string('name', 100);
+            $table->json('name_i18n')->nullable();
+            $table->unsignedSmallInteger('sort')->default(0);
+            $table->unique(['country_id', 'code']);
+        });
+        Schema::create('cities', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('region_id')->constrained()->cascadeOnDelete();
+            $table->string('name', 100);
+            $table->json('name_i18n')->nullable();
+            $table->boolean('is_center')->default(false); // the region's centre, listed first
+            $table->unsignedSmallInteger('sort')->default(0);
+            $table->unique(['region_id', 'name']);
+        });
+
         Schema::create('sellers', function (Blueprint $table) {
             $table->id();
             $table->char('ulid', 26)->nullable()->unique(); // permanent public id for links (/tg/shop/{ulid})
@@ -16,7 +43,10 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->string('phone')->nullable();
             $table->string('mobile_phone', 20)->nullable();
-            $table->string('city')->nullable();
+            $table->foreignId('country_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('region_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('city_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('city_other', 80)->nullable(); // a town not in the list, typed by the seller
             // Company profile, filled in after sign-up; until profile_completed_at only Welcome and Company open.
             $table->string('address', 255)->nullable();
             $table->text('about')->nullable();
@@ -72,5 +102,8 @@ return new class extends Migration
         });
 
         Schema::dropIfExists('sellers');
+        Schema::dropIfExists('cities');
+        Schema::dropIfExists('regions');
+        Schema::dropIfExists('countries');
     }
 };

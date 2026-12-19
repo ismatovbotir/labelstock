@@ -37,7 +37,7 @@
 
   <div class="tg-seller">
     @if ($listing->seller->logoUrl())<img src="{{ $listing->seller->logoUrl() }}" alt="">@endif
-    <div><b>{{ $listing->seller->name }}</b><small>✓ {{ __('Verified company') }}@if ($listing->seller->city) · {{ $listing->seller->city }}@endif</small></div>
+    <div><b>{{ $listing->seller->name }}</b><small>✓ {{ __('Verified company') }}@if ($listing->seller->cityName()) · {{ $listing->seller->cityName() }}@endif</small></div>
   </div>
 
   <section class="tg-quote">

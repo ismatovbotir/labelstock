@@ -1500,5 +1500,15 @@
     "Applied": "已粘贴",
     "After peeling": "揭下后",
     "Trying to peel": "试图揭下",
-    "Start listing names with this word (or the category name). Off: names start with the first name part, e.g. “Battery · DT50”.": "商品名称以此词（或类目名称）开头。关闭时：名称从第一部分开始，例如“电池 · DT50”。"
+    "Start listing names with this word (or the category name). Off: names start with the first name part, e.g. “Battery · DT50”.": "商品名称以此词（或类目名称）开头。关闭时：名称从第一部分开始，例如“电池 · DT50”。",
+    "Country": "国家",
+    "Region": "地区",
+    "Choose…": "请选择…",
+    "Other town…": "其他城镇…",
+    "Town": "城镇",
+    "Type the town or district": "输入城镇或区",
+    "Box labels PDF": "箱标 PDF",
+    "Making the PDF: it comes here within a minute or two.": "正在生成 PDF：一两分钟内发送到这里。",
+    "Box labels are for labels, thermal paper and ribbons.": "箱标适用于标签、热敏纸和碳带。",
+    "The box labels PDF could not be made. Try again later, or print them from your cabinet.": "箱标 PDF 生成失败。请稍后再试，或在后台打印。"
 }

@@ -122,7 +122,7 @@ final class Seo
         $parts[] = $listing->in_stock
             ? __(':qty :unit available.', ['qty' => $qty, 'unit' => $unit])
             : __('Out of stock for now.');
-        $parts[] = $seller->name.($seller->city ? ', '.$seller->city : '').'.';
+        $parts[] = $seller->name.($seller->location() ? ', '.$seller->location() : '').'.';
         $specLine = $specs->reject(fn ($s) => in_array($s['code'], ['labels_across', 'gap'], true))->take(4)->map(fn ($s) => $s['label'].': '.$s['value'])->implode('; ');
         if ($specLine !== '') {
             $parts[] = $specLine.'.';

@@ -66,7 +66,7 @@ class RenameLegacyMigrations extends Command
         'jobs' => ['id', 'queue', 'payload', 'attempts', 'reserved_at', 'available_at', 'created_at'],
         'job_batches' => ['id', 'name', 'total_jobs', 'pending_jobs', 'failed_jobs', 'failed_job_ids', 'options', 'cancelled_at', 'created_at', 'finished_at'],
         'failed_jobs' => ['id', 'uuid', 'connection', 'queue', 'payload', 'exception', 'failed_at'],
-        'sellers' => ['id', 'name', 'slug', 'email', 'phone', 'mobile_phone', 'city', 'address', 'about', 'website', 'telegram', 'profile_completed_at', 'logo_path', 'inn', 'vat_payer', 'status', 'verified_at', 'verified_by', 'verification_note', 'trial_ends_at', 'paid_until', 'offer_token_hash', 'quick_offer', 'created_at', 'updated_at'],
+        'sellers' => ['id', 'name', 'slug', 'email', 'phone', 'mobile_phone', 'city_id', 'address', 'about', 'website', 'telegram', 'profile_completed_at', 'logo_path', 'inn', 'vat_payer', 'status', 'verified_at', 'verified_by', 'verification_note', 'trial_ends_at', 'paid_until', 'offer_token_hash', 'quick_offer', 'created_at', 'updated_at'],
         'subscription_payments' => ['id', 'seller_id', 'recorded_by', 'amount', 'currency', 'period_start', 'period_end', 'note', 'created_at', 'updated_at'],
         'categories' => ['id', 'parent_id', 'name', 'name_i18n', 'slug', 'listing_prefix', 'listing_prefix_i18n', 'is_primary', 'sale_mode', 'requires_subscription', 'is_active', 'access_level', 'sort', 'created_at', 'updated_at'],
         'label_shapes' => ['id', 'name', 'name_i18n', 'slug', 'type', 'width_mm', 'height_mm', 'corner_radius_mm', 'svg_path', 'outline', 'is_active', 'sort', 'created_at', 'updated_at'],

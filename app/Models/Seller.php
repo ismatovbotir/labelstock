@@ -15,7 +15,7 @@ class Seller extends Model
 
     protected $hidden = ['offer_token_hash'];
 
-    protected $fillable = ['name', 'slug', 'email', 'phone', 'city', 'status', 'inn', 'vat_payer', 'mobile_phone', 'address', 'about', 'website', 'telegram', 'brand'];
+    protected $fillable = ['name', 'slug', 'email', 'phone', 'country_id', 'region_id', 'city_id', 'city_other', 'status', 'inn', 'vat_payer', 'mobile_phone', 'address', 'about', 'website', 'telegram', 'brand'];
 
     /** The INN was confirmed by the business register (hippo.uz): verified without the super admin. */
     public function verifyByRegistry(\App\Support\Company\CompanyInfo $info): void
@@ -67,6 +67,39 @@ class Seller extends Model
             $seller->ulid ??= strtolower((string) \Illuminate\Support\Str::ulid());
             // No free period yet: it starts with the first approved batch in a paid category (startTrial).
         });
+    }
+
+    public function country(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Country::class);
+    }
+
+    public function region(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Region::class);
+    }
+
+    public function city(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(City::class);
+    }
+
+    /** The city in the given (or current) language: the listed one, else the one the seller typed. */
+    public function cityName(?string $locale = null): ?string
+    {
+        return $this->city?->t('name', $locale) ?? ($this->city_other ?: null);
+    }
+
+    /** "Urgut, Samarqand viloyati"; a region's centre (Samarqand, Toshkent) stands alone. */
+    public function location(?string $locale = null): ?string
+    {
+        $city = $this->cityName($locale);
+        $region = $this->region?->t('name', $locale);
+        if ($city === null || $region === null || $this->city?->is_center) {
+            return $city ?? $region;
+        }
+
+        return $city.', '.$region;
     }
 
     public function users(): HasMany

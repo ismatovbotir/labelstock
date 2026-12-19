@@ -371,3 +371,16 @@ a.bnr-hero:hover { transform: none; box-shadow: none; }
 .seal-stage { height: auto; padding: 10px; }
 .seal-design { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; }
 .seal-design .seal-cap { font: 600 12px 'IBM Plex Sans', sans-serif; fill: #5c6166; }
+
+/* label shape tiles (seller forms: cabinet, quick sell, Telegram web app) */
+.shape-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+.shape-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px 7px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); cursor: pointer; transition: border-color .12s, box-shadow .12s; }
+.shape-opt:hover { border-color: var(--ink-2); }
+.shape-opt.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.shape-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.shape-opt:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.shape-opt .thumb { width: 100%; height: 40px; display: grid; place-items: center; }
+.shape-opt .thumb svg { max-height: 40px; }
+.shape-opt .nm { font-size: 11px; line-height: 1.2; text-align: center; color: var(--ink-2); }
+.shape-opt.on .nm { color: var(--accent-ink); font-weight: 600; }
+

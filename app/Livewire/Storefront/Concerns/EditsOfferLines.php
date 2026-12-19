@@ -44,7 +44,7 @@ trait EditsOfferLines
     protected function lineDefaults(?Category $category): array
     {
         return $category ? QuickOffer::quickFields($category)
-            ->mapWithKeys(fn ($a) => [$a->id => \App\Support\FieldDefaults::for($a)])
+            ->mapWithKeys(fn ($a) => [$a->id => $a->type === AttributeType::Shape ? QuickOffer::defaultShapeId() : \App\Support\FieldDefaults::for($a)])
             ->filter(fn ($v) => $v !== null)->all() : [];
     }
 
@@ -191,6 +191,7 @@ trait EditsOfferLines
                 "$key.h" => ['nullable', 'numeric', 'min:5', 'max:1000'],
             ],
             AttributeType::Select => [$key => [$need, 'integer', Rule::in($a->options->pluck('id')->all())]],
+            AttributeType::Shape => [$key => ['nullable', 'integer', Rule::in(\App\Models\LabelShape::active()->pluck('id')->all())]],
             AttributeType::Number => [$key => [$need, 'numeric', 'min:0', 'max:100000000']],
             default => [$key => [$need, 'string', 'max:120']],
         };
@@ -229,7 +230,10 @@ trait EditsOfferLines
                 continue;
             }
             $parts[] = match ($a->type) {
-                AttributeType::Size => is_array($v) && filled($v['w'] ?? null) ? $v['w'].(filled($v['h'] ?? null) ? '×'.$v['h'] : '').' mm' : null,
+                AttributeType::Shape => $category ? QuickOffer::lineShape($category, $line)?->label() : null,
+                AttributeType::Size => is_array($v) && filled($v['w'] ?? null)
+                    ? ($category && QuickOffer::lineShape($category, $line)?->isRound() ? 'Ø'.$v['w']
+                        : $v['w'].(filled($v['h'] ?? null) && ! ($category && QuickOffer::lineShape($category, $line)?->hasSingleSize()) ? '×'.$v['h'] : '')).' mm' : null,
                 AttributeType::Select => filled($v) ? $a->options->firstWhere('id', (int) $v)?->t('value') : null,
                 default => filled($v) ? trim($v.' '.($a->unit ? __($a->unit) : '')) : null,
             };
@@ -256,6 +260,7 @@ trait EditsOfferLines
         return [
             'lineCategories' => $categories,
             'lineFields' => $categories->mapWithKeys(fn (Category $c) => [$c->id => QuickOffer::quickFields($c)]),
+            'lineShapes' => \App\Models\LabelShape::active()->get(),
             'summaries' => array_map(fn ($l) => $this->lineSummary($l), $this->lines),
         ];
     }

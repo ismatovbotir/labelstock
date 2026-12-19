@@ -244,6 +244,25 @@ class TelegramWebhookController extends Controller
             }
         }
 
+        // "Box labels PDF" under an approval message: queued, made on the server, sent here within a minute or two.
+        if (preg_match('~^boxpdf:(\d+)$~', $data, $m) && $user?->isSeller()
+            && $listing = Listing::where('seller_id', $user->seller_id)->find((int) $m[1])) {
+            $this->inUserLocale($user, function () use ($callback, $chatId, $listing) {
+                if (! \App\Support\BoxLabels::applies($listing)) {
+                    $this->telegram->answerCallbackQuery((string) $callback['id'], __('Box labels are for labels, thermal paper and ribbons.'));
+
+                    return;
+                }
+                // One press at a time per batch and chat (a second press while it is being made does nothing).
+                if (Cache::add('tg:boxpdf:'.$listing->id.':'.$chatId, 1, now()->addMinutes(3))) {
+                    \App\Jobs\MakeBoxLabelsPdf::start($listing, $chatId, app()->getLocale());
+                }
+                $this->telegram->answerCallbackQuery((string) $callback['id'], '⏳ '.__('Making the PDF: it comes here within a minute or two.'));
+            });
+
+            return;
+        }
+
         if (preg_match('~^listing:prolong:(\d+)$~', (string) data_get($callback, 'data'), $m)
             && $user?->isSeller()
             && $listing = Listing::where('seller_id', $user->seller_id)->find((int) $m[1])) {

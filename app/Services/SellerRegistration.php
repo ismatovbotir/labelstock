@@ -28,7 +28,7 @@ final class SellerRegistration
     }
 
     /**
-     * @param  array{company: string, inn: string, vat_payer?: ?bool, phone?: ?string, mobile_phone: string, city: string, address: string, about: string, website?: ?string, telegram?: ?string}  $data
+     * @param  array{company: string, inn: string, vat_payer?: ?bool, phone?: ?string, mobile_phone: string, country_id: int, region_id: int, city_id: ?int, city_other: ?string, address: string, about: string, website?: ?string, telegram?: ?string}  $data
      */
     public function createCompany(User $user, array $data): Seller
     {
@@ -43,7 +43,10 @@ final class SellerRegistration
                 'phone' => $data['phone'] ?? null,
                 'mobile_phone' => $data['mobile_phone'],
                 'email' => $user->email,
-                'city' => $data['city'],
+                'country_id' => $data['country_id'],
+                'region_id' => $data['region_id'],
+                'city_id' => $data['city_id'] ?? null,
+                'city_other' => $data['city_other'] ?? null,
                 'address' => $data['address'],
                 'about' => $data['about'],
                 'website' => $data['website'] ?? null,

@@ -6,7 +6,7 @@
       <p>{{ __('Check the INN on the tax site (my.soliq.uz), call the company, then record whether it pays VAT.') }}</p></div>
       <button type="button" class="btn btn-ghost btn-sm" wire:click="cancelCheck">{{ __('Cancel') }}</button></div>
     <div class="pad form-grid">
-      <div class="field"><span>{{ __('Company') }}</span><div><b>{{ $checking->name }}</b> · {{ $checking->city }}<br>
+      <div class="field"><span>{{ __('Company') }}</span><div><b>{{ $checking->name }}</b> · {{ $checking->location() }}<br>
         <span class="mono" style="font-size:12px">{{ $checking->phone }} · {{ $checking->email }}</span></div></div>
       <label class="field"><span>{{ __('INN') }} <em>*</em></span>
         <input class="input mono" wire:model.blur="inn" wire:change="lookupRegister" inputmode="numeric" maxlength="20" placeholder="123456789">
@@ -51,7 +51,7 @@
     @forelse ($sellers as $s)
       @php $state = $s->subscriptionState(); @endphp
       <tr wire:key="seller-{{ $s->id }}">
-        <td>@if ($s->logoUrl())<img class="seller-logo" src="{{ $s->logoUrl() }}" alt="">@endif<b>{{ $s->name }}</b><div class="mono" style="font-size:11px;color:var(--muted)">{{ $s->city }} · {{ trans_choice(':count login|:count logins', $s->users_count) }}</div></td>
+        <td>@if ($s->logoUrl())<img class="seller-logo" src="{{ $s->logoUrl() }}" alt="">@endif<b>{{ $s->name }}</b><div class="mono" style="font-size:11px;color:var(--muted)">{{ $s->location() }} · {{ trans_choice(':count login|:count logins', $s->users_count) }}</div></td>
         <td class="mono" style="font-size:12px">{{ $s->email }}<br>{{ $s->phone }}</td>
         <td class="num">{{ $s->listings_count }}</td>
         <td><span @class(['st', 'st-approved' => $s->status === 'verified', 'st-pending' => $s->status === 'pending', 'st-rejected' => $s->status === 'blocked'])>{{ __(ucfirst($s->status)) }}</span>

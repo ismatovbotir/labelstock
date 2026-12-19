@@ -18,7 +18,7 @@
             <label class="field full"><span>{{ __('Seller') }} <em>*</em></span>
               <select class="select" wire:model.live="seller_id">
                 <option value="">—</option>
-                @foreach ($sellers as $s)<option value="{{ $s->id }}">{{ $s->name }}@if ($s->city) · {{ $s->city }}@endif</option>@endforeach
+                @foreach ($sellers as $s)<option value="{{ $s->id }}">{{ $s->name }}@if ($s->cityName()) · {{ $s->cityName() }}@endif</option>@endforeach
               </select>
               <small class="hint">{{ __('Only verified companies. Without a picture the banner shows the company logo.') }}</small>
               @error('seller_id') <span class="err">{{ $message }}</span> @enderror</label>

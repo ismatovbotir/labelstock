@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Livewire\Admin\Seller;
 
 use App\Contracts\CompanyRegistry;
+use App\Models\Country;
 use App\Services\AdminAlerts;
+use App\Support\Places;
 use App\Support\Company\CompanyRegistryUnavailable;
 use Illuminate\Validation\Rule;
 use App\Services\SellerRegistration;
@@ -37,7 +39,14 @@ class CompanyProfile extends Component
 
     public string $mobile_phone = '';
 
-    public string $city = '';
+    /** Country → region → city (lists from PlacesSeeder). city_id is a city id or "other" (then city_other is typed). */
+    public ?int $country_id = null;
+
+    public ?int $region_id = null;
+
+    public string $city_id = '';
+
+    public string $city_other = '';
 
     public string $address = '';
 
@@ -76,10 +85,14 @@ class CompanyProfile extends Component
         abort_unless(auth()->user()->hasSellerRole(), 403);
         $seller = auth()->user()->seller;
         $this->notice = session('notice');
+        $this->country_id = $seller?->country_id ?? Country::default()?->id;
         if (! $seller) {
             return;
         }
-        foreach (['phone', 'mobile_phone', 'city', 'address', 'about', 'website', 'telegram', 'brand'] as $field) {
+        $this->region_id = $seller->region_id;
+        $this->city_id = $seller->city_id ? (string) $seller->city_id : ($seller->city_other ? 'other' : '');
+        $this->city_other = (string) $seller->city_other;
+        foreach (['phone', 'mobile_phone', 'address', 'about', 'website', 'telegram', 'brand'] as $field) {
             $this->{$field} = (string) $seller->{$field};
         }
     }
@@ -104,10 +117,35 @@ class CompanyProfile extends Component
             $this->director = $info->director;
             $this->vatPayer = $info->vatPayer;
             $this->address = $this->address !== '' ? $this->address : (string) $info->address;
-            $this->city = $this->city !== '' ? $this->city : (string) $info->city;
+            if ($this->region_id === null) {
+                $this->usePlace(Places::fromRegistry($info->city));
+            }
             $this->found = true;
         } elseif (! $this->registryDown) {
             $this->addError('inn', __('This INN was not found in the business register. Check the number.'));
+        }
+    }
+
+    public function updatedCountryId(): void
+    {
+        $this->reset(['region_id', 'city_id', 'city_other']);
+    }
+
+    /** A new region: its only city (Tashkent city) is picked at once, else the seller picks. */
+    public function updatedRegionId(): void
+    {
+        $cities = Places::cities($this->region_id);
+        $this->city_id = count($cities) === 1 ? (string) array_key_first($cities) : '';
+        $this->city_other = '';
+    }
+
+    /** @param  array{country_id?: int, region_id?: int, city_id?: int}  $place */
+    private function usePlace(array $place): void
+    {
+        if (isset($place['region_id'])) {
+            $this->country_id = $place['country_id'];
+            $this->region_id = $place['region_id'];
+            $this->city_id = isset($place['city_id']) ? (string) $place['city_id'] : '';
         }
     }
 
@@ -183,7 +221,10 @@ class CompanyProfile extends Component
         $data = $this->validate([
             'phone' => ['nullable', $phoneRule($phone)],
             'mobile_phone' => ['required', $phoneRule($mobile)],
-            'city' => ['required', 'string', 'max:80'],
+            'country_id' => ['required', 'integer', Rule::exists('countries', 'id')],
+            'region_id' => ['required', 'integer', Rule::exists('regions', 'id')->where('country_id', $this->country_id)],
+            'city_id' => ['required', $this->city_id === 'other' ? 'in:other' : Rule::exists('cities', 'id')->where('region_id', $this->region_id)],
+            'city_other' => ['required_if:city_id,other', 'nullable', 'string', 'max:80'],
             'address' => ['required', 'string', 'min:5', 'max:255'],
             'about' => ['required', 'string', 'min:20', 'max:2000'],
             'website' => ['nullable', 'url:http,https', 'max:255'],
@@ -191,10 +232,13 @@ class CompanyProfile extends Component
             'telegram' => ['nullable', 'regex:/^[A-Za-z0-9_]{5,32}$/'],
         ], ['telegram.regex' => __('A Telegram username: 5–32 letters, digits or _.')], [
 
-            'mobile_phone' => __('Mobile phone'), 'address' => __('Address'), 'about' => __('About the company'), 'city' => __('City'),
+            'mobile_phone' => __('Mobile phone'), 'address' => __('Address'), 'about' => __('About the company'),
+            'country_id' => __('Country'), 'region_id' => __('Region'), 'city_id' => __('City'), 'city_other' => __('City'),
         ]);
         $data['phone'] = $phone;
         $data['mobile_phone'] = $mobile;
+        $data['city_other'] = $this->city_id === 'other' ? trim((string) $this->city_other) : null;
+        $data['city_id'] = $this->city_id === 'other' ? null : (int) $this->city_id;
         $data = array_map(fn ($v) => $v === '' ? null : $v, $data);
 
         if (! $seller) {
@@ -282,6 +326,9 @@ class CompanyProfile extends Component
         return view('livewire.admin.seller.company-profile', [
             'seller' => auth()->user()->seller?->fresh(['verifier']),
             'registryOn' => app(CompanyRegistry::class)->isConfigured() && ! $this->registryDown,
+            'countries' => Places::countries(),
+            'regions' => Places::regions($this->country_id),
+            'cities' => Places::cities($this->region_id),
         ])
             ->title(__('Company'));
     }

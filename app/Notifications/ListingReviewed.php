@@ -11,7 +11,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-/** Tells the seller's linked staff in Telegram that an item was approved or rejected. */
+/** Tells the seller's linked staff in Telegram that an item was approved or rejected; approved roll goods get a "Box labels PDF" button. */
 class ListingReviewed extends Notification implements ShouldQueue
 {
     use Queueable;
@@ -43,6 +43,10 @@ class ListingReviewed extends Notification implements ShouldQueue
         $url = Locales::route('listings.show', ['slug' => $l->slug]);
         if ($approved && $l->seller->isVerified() && str_starts_with($url, 'https://')) {
             $buttons[] = [['text' => __('Open'), 'url' => $url]];
+        }
+        // Roll goods: the box labels PDF, made on the server and sent here (MakeBoxLabelsPdf → SendBoxLabelsPdf).
+        if ($approved && \App\Support\BoxLabels::applies($l)) {
+            $buttons[] = [['text' => '🏷 '.__('Box labels PDF'), 'callback_data' => 'boxpdf:'.$l->id]];
         }
 
         return ['text' => $text, 'buttons' => $buttons];

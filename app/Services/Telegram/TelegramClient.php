@@ -76,6 +76,35 @@ class TelegramClient
         }
     }
 
+    /**
+     * Send a file: a local path is uploaded (multipart), anything else is a Telegram file_id sent again.
+     * Logged in Monitoring like messages ("📄 file name").
+     *
+     * @return array<string, mixed> the sent message (document.file_id inside)
+     */
+    public function sendDocument(string $chatId, string $file, string $filename, ?string $captionHtml = null, ?array $replyMarkup = null): array
+    {
+        if (! $this->isConfigured()) {
+            throw new RuntimeException('TELEGRAM_BOT_TOKEN is not set.');
+        }
+        $params = array_filter(['chat_id' => $chatId, 'caption' => $captionHtml, 'parse_mode' => $captionHtml ? 'HTML' : null,
+            'reply_markup' => $replyMarkup ? json_encode($replyMarkup) : null], fn ($v) => $v !== null);
+        $http = Http::baseUrl("https://api.telegram.org/bot{$this->token}/")->acceptJson()->timeout(60);
+        $log = '📄 '.$filename.($captionHtml ? ' · '.$captionHtml : '');
+        try {
+            $response = is_file($file)
+                ? $http->attach('document', fopen($file, 'r'), $filename)->post('sendDocument', $params)->throw()
+                : $http->asJson()->post('sendDocument', $params + ['document' => $file])->throw();
+        } catch (RequestException $e) {
+            $this->log($chatId, $log, $e->response->status() === 403 ? 'blocked' : 'failed', null, (string) $e->response->json('description', $e->getMessage()));
+            throw $e;
+        }
+        $result = (array) $response->json('result');
+        $this->log($chatId, $log, 'sent', isset($result['message_id']) ? (int) $result['message_id'] : null);
+
+        return $result;
+    }
+
     /** Forward a message (photo, file, voice…) from one chat to another, as it is. */
     public function forwardMessage(string $toChatId, string $fromChatId, int $messageId): array
     {
