@@ -144,13 +144,14 @@ class CatalogSeeder extends Seeder
                 ]],
                 [['Skaner moduli', 'Scan engine', 'Сканирующий модуль', '扫描引擎'], 'scan_engine', AttributeType::Select, null, false, null, $scanEngine],
             ]],
+            // No category word in names: the Type already says what it is ("Batareya · DT50", 2026-12-18).
             [['Aksessuarlar', 'Accessories', 'Аксессуары', '配件'], null, false, [
                 [['Turi', 'Type', 'Тип', '类型'], 'type', AttributeType::Select, null, true, 1, [
                     ['Bosma kallagi', 'Printhead', 'Печатающая головка', '打印头'], ['Val (platen)', 'Platen roller', 'Прижимной вал', '胶辊'],
                     ['Batareya', 'Battery', 'Аккумулятор', '电池'], ['Zaryad stantsiyasi', 'Charging cradle', 'Зарядная подставка', '充电座'], ['Kabel', 'Cable', 'Кабель', '数据线'],
                 ]],
                 [['Model', 'Model', 'Модель', '型号'], 'model', AttributeType::Text, null, false, 2, []],
-            ]],
+            ], null, ['prefix_in_name' => false]],
         ];
 
         foreach ($catalog as $sort => $row) {

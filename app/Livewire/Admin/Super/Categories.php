@@ -43,6 +43,8 @@ class Categories extends Component
     /** Listings are batches of global items (labels). */
     public bool $uses_items = false;
 
+    public bool $prefix_in_name = true;
+
     /** soliq.uz class code (MXIK) new listings in this category start with. */
     public string $default_class_code = '';
 
@@ -78,6 +80,7 @@ class Categories extends Component
         $this->sale_mode = $category->sale_mode->value;
         $this->requires_subscription = $category->requires_subscription;
         $this->uses_items = $category->uses_items;
+        $this->prefix_in_name = $category->prefix_in_name;
         $this->default_class_code = (string) $category->default_class_code;
         $this->default_package_code = (string) $category->default_package_code;
         $this->translateNotice = null;
@@ -86,7 +89,7 @@ class Categories extends Component
 
     public function cancel(): void
     {
-        $this->reset(['editingId', 'slug', 'parent_id', 'is_primary', 'sale_mode', 'requires_subscription', 'uses_items', 'default_class_code', 'default_package_code', 'is_active', 'sort', 'translateNotice']);
+        $this->reset(['editingId', 'slug', 'parent_id', 'is_primary', 'sale_mode', 'requires_subscription', 'uses_items', 'prefix_in_name', 'default_class_code', 'default_package_code', 'is_active', 'sort', 'translateNotice']);
         $this->mount();
         $this->resetValidation();
     }
@@ -116,6 +119,7 @@ class Categories extends Component
             'sale_mode' => ['required', Rule::enum(SaleMode::class)],
             'requires_subscription' => ['boolean'],
             'uses_items' => ['boolean'],
+            'prefix_in_name' => ['boolean'],
             'is_active' => ['boolean'],
             'sort' => ['integer', 'min:0', 'max:9999'],
             // One level deep: a parent must itself be a top-level category, and a category with children can't become a child.
@@ -128,7 +132,7 @@ class Categories extends Component
         }
 
         $category = $this->editingId ? Category::findOrFail($this->editingId) : new Category;
-        $category->fill(['slug' => $this->slug, 'parent_id' => $this->parent_id ?: null, 'is_primary' => $this->is_primary, 'sale_mode' => $this->sale_mode, 'requires_subscription' => $this->requires_subscription, 'uses_items' => $this->uses_items, 'default_class_code' => $this->default_class_code ?: null, 'default_package_code' => $this->default_package_code ?: null, 'is_active' => $this->is_active, 'sort' => $this->sort]);
+        $category->fill(['slug' => $this->slug, 'parent_id' => $this->parent_id ?: null, 'is_primary' => $this->is_primary, 'sale_mode' => $this->sale_mode, 'requires_subscription' => $this->requires_subscription, 'uses_items' => $this->uses_items, 'prefix_in_name' => $this->prefix_in_name, 'default_class_code' => $this->default_class_code ?: null, 'default_package_code' => $this->default_package_code ?: null, 'is_active' => $this->is_active, 'sort' => $this->sort]);
         $category->setTranslations('name', $this->names);
         $category->setTranslations('listing_prefix', $this->prefixes);
         $category->listing_prefix = trim((string) $category->listing_prefix) ?: null;

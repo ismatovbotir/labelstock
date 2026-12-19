@@ -34,7 +34,7 @@ final class ListingNameBuilder
             ->values()
             ->all();
 
-        $head = trim(($category->t('listing_prefix', $locale) ?: $category->t('name', $locale)).' '.array_shift($parts));
+        $head = trim($category->namePrefix($locale).' '.array_shift($parts));
         $suffix = trim((string) $suffix);
 
         return implode(self::SEPARATOR, array_filter([$head, ...$parts, $suffix !== '' ? $suffix : null]));

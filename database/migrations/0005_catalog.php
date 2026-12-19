@@ -20,6 +20,8 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('listing_prefix')->nullable(); // first word(s) of generated listing names, e.g. "Label"
             $table->json('listing_prefix_i18n')->nullable();
+            // Off = listing names start with the first name part, no category word (accessories: "Battery · DT50", 2026-12-18).
+            $table->boolean('prefix_in_name')->default(true);
             $table->boolean('is_primary')->default(false); // labels = main product
             // stock = surplus lots (labels), sale = regular sale. Sub-categories follow their parent.
             $table->string('sale_mode', 10)->default('sale');

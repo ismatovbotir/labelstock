@@ -20,7 +20,7 @@ class Category extends Model
     /** @var list<string> */
     protected array $translatable = ['name', 'listing_prefix', 'seo_title', 'seo_description', 'seo_intro'];
 
-    protected $fillable = ['parent_id', 'name', 'slug', 'listing_prefix', 'is_primary', 'sale_mode', 'requires_subscription', 'uses_items', 'default_class_code', 'default_package_code', 'is_active', 'sort', 'seo_title', 'seo_description', 'seo_intro'];
+    protected $fillable = ['parent_id', 'name', 'slug', 'listing_prefix', 'prefix_in_name', 'is_primary', 'sale_mode', 'requires_subscription', 'uses_items', 'default_class_code', 'default_package_code', 'is_active', 'sort', 'seo_title', 'seo_description', 'seo_intro'];
 
     protected static function booted(): void
     {
@@ -34,6 +34,7 @@ class Category extends Model
         return [
             'is_primary' => 'boolean',
             'uses_items' => 'boolean',
+            'prefix_in_name' => 'boolean',
             'sale_mode' => SaleMode::class,
             'requires_subscription' => 'boolean',
             'is_active' => 'boolean',
@@ -173,4 +174,11 @@ class Category extends Model
     {
         return 'slug';
     }
+
+    /** The word listing names start with: the prefix, else the category name; '' when switched off. */
+    public function namePrefix(?string $locale = null): string
+    {
+        return $this->prefix_in_name === false ? '' : (string) ($this->t('listing_prefix', $locale) ?: $this->t('name', $locale));
+    }
+
 }

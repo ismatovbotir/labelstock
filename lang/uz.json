@@ -1499,5 +1499,6 @@
     "Peeled: the pattern stays on the surface": "Ko‘chirilganda: naqsh sirtda qoladi",
     "Applied": "Yopishtirilgan",
     "After peeling": "Ko‘chirilgandan keyin",
-    "Trying to peel": "Ko‘chirishga urinish"
+    "Trying to peel": "Ko‘chirishga urinish",
+    "Start listing names with this word (or the category name). Off: names start with the first name part, e.g. “Battery · DT50”.": "E’lon nomlari shu so‘z (yoki kategoriya nomi) bilan boshlansin. O‘chirilsa: nom birinchi qismdan boshlanadi, masalan “Batareya · DT50”."
 }

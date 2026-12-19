@@ -90,7 +90,7 @@
                   // Big line = what tells batches apart: the name without its category prefix ("Label", "Thermal paper"),
                   // plus the next part when that alone has no number (Receipt → Receipt · 57 mm).
                   $parts = explode(' · ', $row->t('name'));
-                  $prefix = $row->category->t('listing_prefix') ?: $row->category->t('name');
+                  $prefix = $row->category->namePrefix();
                   $first = trim(\Illuminate\Support\Str::startsWith($parts[0], $prefix) ? mb_substr($parts[0], mb_strlen($prefix)) : $parts[0]) ?: $parts[0];
                   $rest = array_slice($parts, 1);
                   $big = preg_match('/\d/', $first) || ! $rest ? $first : $first.' · '.array_shift($rest);

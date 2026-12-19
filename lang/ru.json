@@ -1499,5 +1499,6 @@
     "Peeled: the pattern stays on the surface": "После снятия: рисунок остаётся на поверхности",
     "Applied": "Наклеена",
     "After peeling": "После снятия",
-    "Trying to peel": "Попытка снять"
+    "Trying to peel": "Попытка снять",
+    "Start listing names with this word (or the category name). Off: names start with the first name part, e.g. “Battery · DT50”.": "Начинать названия объявлений с этого слова (или названия категории). Выключено: название начинается с первой части, например «Аккумулятор · DT50»."
 }

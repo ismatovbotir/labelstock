@@ -40,6 +40,7 @@
     <div class="pad form-grid">
       <x-admin.i18n-input model="names" :label="__('Name')" required live placeholder="Masalan: TSD terminallar" />
       <x-admin.i18n-input model="prefixes" :label="__('Listing name prefix')" placeholder="Masalan: Etiketka" />
+      <label class="check full"><input type="checkbox" wire:model="prefix_in_name"> {{ __('Start listing names with this word (or the category name). Off: names start with the first name part, e.g. “Battery · DT50”.') }}</label>
       <x-admin.translate-button :notice="$translateNotice" />
       <label class="field full"><span>{{ __('Parent category') }}</span>
         <select class="select" wire:model.live="parent_id">

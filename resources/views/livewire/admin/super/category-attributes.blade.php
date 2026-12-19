@@ -9,7 +9,7 @@
     <div class="name-preview">
       <div class="k">{{ __('Listing name pattern') }} · {{ $category->t('name') }}</div>
       <div class="v">
-        {{ $category->t('listing_prefix') ?: $category->t('name') }}
+        {{ $category->namePrefix() }}
         @foreach ($namePattern as $p)
           {{ $loop->first ? '' : '·' }} [{{ $p->t('name') }}]
         @endforeach

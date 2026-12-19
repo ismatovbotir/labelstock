@@ -1499,5 +1499,6 @@
     "Peeled: the pattern stays on the surface": "揭下后：图案留在表面上",
     "Applied": "已粘贴",
     "After peeling": "揭下后",
-    "Trying to peel": "试图揭下"
+    "Trying to peel": "试图揭下",
+    "Start listing names with this word (or the category name). Off: names start with the first name part, e.g. “Battery · DT50”.": "商品名称以此词（或类目名称）开头。关闭时：名称从第一部分开始，例如“电池 · DT50”。"
 }

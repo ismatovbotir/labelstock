@@ -59,4 +59,11 @@ class SparePartsTest extends AdminTestCase
         $page->call('unlink', PartFit::where('model', 'DT40')->value('id'));
         $this->assertSame(1, $battery->fits()->count());
     }
+
+    public function test_accessory_names_start_with_the_type_not_the_category(): void
+    {
+        $battery = $this->listing('accessories', ['type' => 'Battery', 'model' => 'DT50', 'condition' => 'New']);
+        $this->assertSame('Battery · DT50', $battery->t('name', 'en'));
+        $this->assertStringStartsWith('Scanner', $this->listing('scanners', ['brand' => 'Urovo', 'model' => 'RT40', 'condition' => 'New'])->t('name', 'en'));
+    }
 }
