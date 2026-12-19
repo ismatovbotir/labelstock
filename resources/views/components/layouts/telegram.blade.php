@@ -22,6 +22,7 @@
     var tg = window.Telegram && window.Telegram.WebApp;
     if (!tg || !tg.initData) return;
     tg.ready(); tg.expand();
+    try { tg.setHeaderColor('#15181B'); } catch (e) {} // the ink bar, as in the seller's cabinet
     document.documentElement.dataset.scheme = tg.colorScheme;
     tg.onEvent('themeChanged', function () { document.documentElement.dataset.scheme = tg.colorScheme; });
     var lang = ((tg.initDataUnsafe.user || {}).language_code || '').slice(0, 2);
@@ -47,7 +48,8 @@
 </script>
 @livewireStyles
 </head>
-<body class="tg">
+@php $tgBarRole = ! $shop && \App\Support\TelegramIdentity::known() ? \App\Support\TelegramIdentity::role() : 'guest'; @endphp
+<body @class(['tg', 'has-tgbar' => $tgBarRole !== 'guest'])>
   <header class="tg-head">
     @if ($back)
       <a class="tg-back" href="{{ $back }}" wire:navigate aria-label="{{ __('Back') }}">←</a>
@@ -58,23 +60,24 @@
       <div class="tg-brand"><b>{{ $shop->name }}</b><small>{{ __('on LabelStock') }}</small></div>
     @else
       <x-logo-mark /><div class="tg-brand"><b>Label<span>Stock</span></b><small>{{ __('Surplus labels & equipment') }}</small></div>
-      {{-- Same bot for both: a seller gets their Stock, a registered buyer their requests. --}}
-      @php $tgRole = \App\Support\TelegramIdentity::known() ? \App\Support\TelegramIdentity::role() : 'guest'; @endphp
-      <nav class="tg-me">
-        @if ($tgRole === 'seller')
-          <a @class(['on' => request()->routeIs('tg.seller')]) href="{{ route('tg.seller') }}" wire:navigate>🏷 {{ __('My Stock') }}</a>
-        @endif
-        @if ($tgRole !== 'guest')
-          <a @class(['on' => request()->routeIs('tg.home')]) href="{{ route('tg.home') }}" wire:navigate>🛒 {{ __('Catalog') }}</a>
-        @endif
-        @if ($tgRole === 'buyer')
-          <a @class(['on' => request()->routeIs('tg.requests')]) href="{{ route('tg.requests') }}" wire:navigate>📋 {{ __('My requests') }}</a>
-        @endif
-      </nav>
     @endif
   </header>
 
   {{ $slot }}
+
+  @if ($tgBarRole !== 'guest')
+    {{-- Same tab bar as the seller's cabinet in Telegram: a seller gets their Stock, a registered buyer their requests. --}}
+    <nav class="tgbar" aria-label="LabelStock">
+      <a href="{{ route('tg.home') }}" wire:navigate @class(['on' => request()->routeIs('tg.home', 'tg.listing')])><x-admin.icon name="search" /><span>{{ __('Catalog') }}</span></a>
+      @if ($tgBarRole === 'buyer')
+        <a href="{{ route('tg.requests') }}" wire:navigate @class(['on' => request()->routeIs('tg.requests')])><x-admin.icon name="quote" /><span>{{ __('My requests') }}</span></a>
+      @else
+        <a href="{{ route('tg.seller') }}"><x-admin.icon name="dashboard" /><span>{{ __('My Stock') }}</span></a>
+        <a class="add" href="{{ route('tg.seller', ['to' => 'add']) }}"><x-admin.icon name="plus" /><span>{{ __('Add') }}</span></a>
+        <a href="{{ route('tg.seller', ['to' => 'requests']) }}"><x-admin.icon name="quote" /><span>{{ __('Requests') }}</span></a>
+      @endif
+    </nav>
+  @endif
 
   <script>
     // Telegram's own back button mirrors the in-page one.

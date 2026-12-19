@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
     {
         \App\Support\Monitor::listen();
         // Livewire updates keep the page's URL language (/ru/c/labels stays Russian).
-        \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\UrlLocale::class]);
+        \Livewire\Livewire::addPersistentMiddleware([\App\Http\Middleware\UrlLocale::class, \App\Http\Middleware\TelegramCabinetGuard::class]);
         // "Stock" in bold orange inside Livewire components too (their updates skip the page middleware).
         \Livewire\on('render', fn () => fn (string $html) => \App\Support\StockWord::highlight($html));
         // The cached home page is rebuilt after any change it shows (see HomePageCache).

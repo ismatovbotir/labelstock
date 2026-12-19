@@ -1528,5 +1528,10 @@
     "Accept": "Qabul qilish",
     "Accept · VAT payer": "Qabul qilish · QQS to'lovchi",
     "Accept · no VAT": "Qabul qilish · QQSsiz",
-    "Accepted by :name": "✅ Qabul qildi: :name"
+    "Accepted by :name": "✅ Qabul qildi: :name",
+    "Send PDF to my Telegram": "PDFni Telegramimga yuborish",
+    "No packing given: one box.": "Qadoq ko'rsatilmagan: bitta quti.",
+    "Making the PDF: it comes to your Telegram chat within a minute or two.": "PDF tayyorlanmoqda: bir-ikki daqiqada Telegram chatingizga keladi.",
+    "Connect Telegram first.": "Avval Telegramni ulang.",
+    "Open LabelStock from the bot in Telegram: press “My Stock” there.": "LabelStockni Telegramdagi botdan oching: u yerda «Mening Stockim» tugmasini bosing."
 }

@@ -302,7 +302,8 @@ class TelegramWebhookController extends Controller
             if ($admin) {
                 auth()->setUser($admin); // the admin who confirmed isn't told about it again
             }
-            $done = $seller->verifyByAdmin($admin, $actor, $vat === 'keep' ? null : $vat === 'yes', 'Telegram: '.$actor);
+            $done = \App\Services\AdminAlerts::actingFrom($chatId,
+                fn () => $seller->verifyByAdmin($admin, $actor, $vat === 'keep' ? null : $vat === 'yes', 'Telegram: '.$actor));
 
             $this->telegram->answerCallbackQuery((string) $callback['id'], $done ? '✅ '.__(':seller verified.', ['seller' => $seller->name]) : __('Already verified'));
             $messageId = (int) data_get($callback, 'message.message_id');

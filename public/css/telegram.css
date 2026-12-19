@@ -13,14 +13,14 @@ html[data-scheme="dark"] body.tg { --card: var(--tg-theme-secondary-bg-color, #1
 body.tg a { color: inherit; text-decoration: none; }
 body.tg [x-cloak] { display: none !important; }
 
-.tg-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--sep); }
+.tg-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--ink, #15181b); color: #fff; border-bottom: 1px solid #000; }
 .tg-head .mark { width: 30px; height: 30px; flex: none; color: var(--accent); }
 .tg-logo { width: 32px; height: 32px; border-radius: 8px; object-fit: contain; background: #fff; border: 1px solid var(--sep); }
 .tg-mono { width: 32px; height: 32px; border-radius: 8px; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 13px var(--font-display); }
 .tg-brand { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
 .tg-brand b { font: 800 16px var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tg-brand b span { color: var(--accent); }
-.tg-brand small { font: 500 10.5px var(--font-mono); color: var(--hint); text-transform: uppercase; letter-spacing: .05em; }
+.tg-brand small { font: 500 10.5px var(--font-mono); color: #a9afb6; text-transform: uppercase; letter-spacing: .05em; }
 .tg-back { font-size: 20px; padding: 0 6px 0 0; }
 
 .tg-main { padding: 0 0 24px; }
@@ -158,3 +158,7 @@ body.tg [x-cloak] { display: none !important; }
 .tg-status button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .tg-empty { margin: 0 12px; padding: 24px 12px; text-align: center; color: var(--hint); display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .tg-add { padding: 0 12px; display: flex; flex-direction: column; gap: 12px; }
+
+/* the shared bottom tab bar (app.css .tgbar) keeps its own colours over "body.tg a { color: inherit }" */
+body.tg .tgbar a { color: #a9afb6; }
+body.tg .tgbar a.on { color: #fff; }

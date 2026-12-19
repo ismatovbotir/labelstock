@@ -6,7 +6,6 @@ namespace Tests\Feature\Storefront;
 
 use App\Enums\QuoteStatus;
 use App\Livewire\Storefront\QuoteRequestForm;
-use App\Livewire\Telegram\SellerApp;
 use App\Models\Listing;
 use App\Models\QuoteRequest;
 use App\Models\TelegramUser;
@@ -64,70 +63,62 @@ class TelegramRolesTest extends AdminTestCase
         $this->seller->forceFill(['telegram_chat_id' => '4242'])->save();
 
         $this->postJson(route('tg.session'), ['initData' => 'user=%7B%22id%22%3A4242%7D&hash=forged'])->assertStatus(422);
+        $this->assertGuest();
         $this->postJson(route('tg.session'), ['initData' => $this->initData()])->assertOk()->assertJson(['role' => 'seller', 'changed' => true]);
         $this->get(route('tg.home'))->assertOk()->assertSee(route('tg.seller'), false)->assertSeeText(__('My Stock'));
-        $this->get(route('tg.seller'))->assertOk()->assertSee($this->seller->seller->name);
 
-        // Unlinked: the session no longer opens the Stock.
+        // The seller's cabinet opens in its Telegram mode: bottom tab bar, no sidebar links to the website.
+        $this->get(route('tg.seller'))->assertRedirect(route('admin.dashboard'));
+        $this->get(route('admin.dashboard'))->assertOk()->assertSee('tg-cab', false)->assertSee('class="tgbar"', false)
+            ->assertSee(route('admin.listings.create'), false)->assertSee($this->seller->seller->name);
+        $this->get(route('tg.seller', ['to' => 'add']))->assertRedirect(route('admin.listings.create'));
+
+        // Unlinked: signed out of the cabinet at once, no Stock any more.
         $this->seller->forceFill(['telegram_chat_id' => null])->save();
+        $this->get(route('admin.dashboard'))->assertRedirect(route('tg.home'));
+        $this->assertGuest();
         $this->get(route('tg.seller'))->assertForbidden();
         $this->get(route('tg.home'))->assertOk()->assertDontSee(route('tg.seller'), false);
     }
 
     public function test_a_guest_cannot_open_the_sellers_pages(): void
     {
-        $this->get(route('tg.seller'))->assertForbidden();
+        // No Telegram session yet: the sign-in page (sends the signed initData), never the cabinet.
+        $this->get(route('tg.seller', ['to' => 'add']))->assertOk()->assertSee(json_encode(route('tg.session')), false)
+            ->assertSee(json_encode(route('tg.seller', ['to' => 'add'])), false);
+        $this->assertGuest();
+        $this->get(route('tg.seller', ['to' => ['x']]))->assertOk(); // a malformed link is ignored, not a 500
         $this->get(route('tg.requests'))->assertForbidden();
+
+        // A known Telegram user who is not a seller: forbidden.
+        session(['tg_user' => ['id' => 999, 'username' => null, 'name' => 'X']]);
+        $this->get(route('tg.seller'))->assertForbidden();
+        $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
     }
 
-    public function test_the_seller_extends_batches_switches_stock_and_moves_requests(): void
+    public function test_the_login_page_inside_telegram_goes_back_through_telegram(): void
+    {
+        $this->get(route('login'))->assertOk()->assertSee('__telegram__initParams', false)->assertSee(json_encode(route('tg.seller')), false);
+    }
+
+    public function test_the_website_cabinet_has_no_telegram_mode(): void
+    {
+        $this->actingAs($this->seller)->get(route('admin.dashboard'))->assertOk()->assertDontSee('class="tgbar"', false);
+    }
+
+    public function test_box_labels_in_the_telegram_cabinet_come_to_the_chat(): void
     {
         Notification::fake();
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 3, 'document' => ['file_id' => 'F1']]])]);
         $listing = $this->live();
-        $until = $listing->active_until->copy();
-        $quote = QuoteRequest::forceCreate(['listing_id' => $listing->id, 'seller_id' => $listing->seller_id, 'quantity' => 2, 'buyer_name' => 'Bobur',
-            'buyer_phone' => '+998901112233', 'locale' => 'uz', 'status' => QuoteStatus::New, 'source' => 'website']);
         $this->seller->forceFill(['telegram_chat_id' => '4242'])->save();
-        session(['tg_user' => ['id' => 4242, 'username' => null, 'name' => 'Aziz']]);
+        $this->postJson(route('tg.session'), ['initData' => $this->initData()])->assertOk();
 
-        Livewire::test(SellerApp::class)
-            ->assertSee($listing->t('name'))->assertSee(__('Prolong'))
-            ->call('prolong', $listing->id)->assertSee(__('Prolonged until :date', ['date' => $until->copy()->addMonth()->format('d.m.Y')]))
-            ->call('toggleStock', $listing->id)
-            ->set('tab', 'requests')->assertSee('Bobur')->assertSee('+998901112233')
-            ->call('setStatus', $quote->id, 'agreed');
+        $this->get(route('admin.listings'))->assertOk()->assertSee(__('Send PDF to my Telegram'))->assertSee('tgc-cats', false);
+        $this->post(route('admin.listings.box-labels.telegram', $listing))->assertRedirect();
 
-        $this->assertTrue($listing->fresh()->active_until->isSameDay($until->copy()->addMonth()));
-        $this->assertFalse($listing->fresh()->in_stock);
-        $this->assertSame(QuoteStatus::Agreed, $quote->fresh()->status);
-
-        // Someone else's batch or request: not found.
-        $foreign = Listing::forceCreate(['seller_id' => \App\Models\Seller::factory()->create()->id, 'category_id' => $this->labels->id,
-            'name' => 'X', 'slug' => 'x-foreign', 'status' => 'approved', 'quantity' => 1, 'unit' => 'rolls', 'price' => 1, 'currency' => 'UZS']);
-        Livewire::test(SellerApp::class)->call('toggleStock', $foreign->id)->assertNotFound();
-    }
-
-    public function test_the_seller_adds_items_for_review(): void
-    {
-        Notification::fake();
-        $this->seller->forceFill(['telegram_chat_id' => '4242'])->save();
-        session(['tg_user' => ['id' => 4242, 'username' => null, 'name' => 'Aziz']]);
-        $a = fn (string $code) => $this->labels->attributes->firstWhere('code', $code);
-        $opt = fn (string $code, string $en) => (string) $a($code)->options->first(fn ($o) => str_starts_with($o->t('value', 'en'), $en))->id;
-        $line = ['category' => (string) $this->labels->id,
-            'values' => [$a('size')->id => ['w' => '100', 'h' => '150'], $a('core')->id => (string) $a('core')->options[2]->id,
-                $a('material')->id => (string) $a('material')->options[0]->id, $a('label_color')->id => $opt('label_color', 'White'),
-                $a('adhesive')->id => $opt('adhesive', 'Permanent'), $a('liner')->id => $opt('liner', 'Glassine'), $a('winding')->id => $opt('winding', 'Outside')],
-            'quantity' => '40', 'unit' => 'rolls', 'per_roll' => '', 'per_box' => '', 'price' => '800000', 'note' => ''];
-        $before = Listing::count();
-
-        Livewire::test(SellerApp::class)->set('tab', 'add')
-            ->call('save')->assertHasErrors('lines')
-            ->set('lines', [$line])->call('save')->assertHasNoErrors()->assertSet('tab', 'batches')
-            ->assertSee(__('Added. The new items are sent for review.'));
-
-        $this->assertSame($before + 1, Listing::count());
-        $this->assertSame('pending', Listing::latest('id')->first()->status->value);
+        Http::assertSent(fn ($r) => str_ends_with($r->url(), '/sendDocument') && $r->isMultipart());
+        $this->assertSame('F1', $listing->fresh()->box_labels_file_id);
     }
 
     public function test_a_buyer_registers_in_the_bot_and_requests_in_one_tap(): void

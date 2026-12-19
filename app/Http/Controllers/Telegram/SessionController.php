@@ -37,7 +37,10 @@ class SessionController extends Controller
         TelegramAudience::appOpened(TelegramBot::main(), $user);
         $before = TelegramIdentity::id();
         TelegramIdentity::remember($user);
+        // A seller opens their cabinet in the web app (signed in for this session only); anyone else leaves it.
+        $wasCabinet = \App\Support\TelegramCabinet::active();
+        ($seller = TelegramIdentity::seller()) ? \App\Support\TelegramCabinet::enter($seller) : \App\Support\TelegramCabinet::leave();
 
-        return response()->json(['role' => TelegramIdentity::role(), 'changed' => $before !== (int) $user['id']]);
+        return response()->json(['role' => TelegramIdentity::role(), 'changed' => $before !== (int) $user['id'] || $wasCabinet !== \App\Support\TelegramCabinet::active()]);
     }
 }

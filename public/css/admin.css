@@ -852,3 +852,23 @@ table.merge-table td:nth-child(3), table.merge-table th:nth-child(3), table.merg
 .sp-model small { color: var(--muted); font-family: var(--font-mono); margin-left: 4px; }
 .sp-manual { display: grid; grid-template-columns: 1fr; gap: 8px; }
 @media (min-width: 761px) { .sp-manual { grid-template-columns: 1.1fr 1fr 1fr auto; align-items: center; } }
+
+/* The cabinet in the Telegram web app (TelegramCabinet): no sidebar, a compact ink top bar, category chips, bottom tab bar */
+.tg-cab { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+.tg-cab .side, .tg-cab .side-backdrop { display: none !important; }
+.tg-cab .content { padding: 12px 12px 18px; }
+.tgc-top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--ink); color: #fff; }
+.tgc-top > svg { width: 28px; height: 28px; color: var(--accent); flex: none; }
+.tgc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.tgc-title b { font-family: var(--font-display); font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tgc-title small { color: #a9afb6; font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tgc-catalog { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgba(255, 255, 255, .08); text-decoration: none; font-size: 17px; }
+.tgc-top .help-btn, .tgc-top button { flex: none; }
+.tgc-cats { position: sticky; top: 54px; z-index: 40; display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; background: var(--paper, #f5f4ef);
+  border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.tgc-cats::-webkit-scrollbar { display: none; }
+.tgc-cats a { flex: none; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-2);
+  font-size: 12.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.tgc-cats a span { color: var(--muted); font: 500 11px var(--font-mono); }
+.tgc-cats a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tgc-cats a.on span { color: #c9ced3; }

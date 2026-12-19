@@ -71,7 +71,7 @@ Route::prefix('tg')->name('tg.')->middleware(App\Http\Middleware\TelegramWebAppL
     Route::get('/listings/{slug}', [App\Http\Controllers\Telegram\WebAppController::class, 'listing'])->name('listing');
     // One bot for buyers and sellers (2026-12-18): the app says who opened it, then shows the right pages.
     Route::post('/session', App\Http\Controllers\Telegram\SessionController::class)->middleware('throttle:30,1')->name('session');
-    Route::get('/seller', App\Livewire\Telegram\SellerApp::class)->name('seller');
+    Route::get('/seller', App\Http\Controllers\Telegram\SellerCabinetController::class)->name('seller'); // the cabinet in Telegram mode
     Route::get('/requests', App\Livewire\Telegram\MyRequests::class)->name('requests');
 });
 
@@ -82,7 +82,7 @@ Route::post('/telegram/seller/{seller}/webhook', App\Http\Controllers\Telegram\S
 // Telegram bot updates: a unique address whose key comes from the bot token, echoed in X-Telegram-Bot-Api-Secret-Token.
 Route::post('/telegram/webhook/{key}', TelegramWebhookController::class)->where('key', '[a-f0-9]{40}')->middleware('throttle:120,1')->name('telegram.webhook');
 
-Route::prefix('admin')->name('admin.')->middleware([EnsureAdminPanelUser::class, App\Http\Middleware\EnsureSellerProfileComplete::class])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware([App\Http\Middleware\TelegramCabinetGuard::class, EnsureAdminPanelUser::class, App\Http\Middleware\EnsureSellerProfileComplete::class])->group(function () {
     Route::get('/', Admin\Dashboard::class)->name('dashboard');
     Route::post('/switch-role/{role}', DemoRoleController::class)->name('switch-role');
 
@@ -117,6 +117,8 @@ Route::prefix('admin')->name('admin.')->middleware([EnsureAdminPanelUser::class,
         Route::get('/listings/create', Admin\Seller\ListingForm::class)->name('listings.create');
         Route::get('/listings/{listing}/edit', Admin\Seller\ListingForm::class)->name('listings.edit');
         Route::get('/listings/{listing}/box-labels', App\Http\Controllers\Admin\Seller\BoxLabelsController::class)->name('listings.box-labels');
+        Route::post('/listings/{listing}/box-labels/telegram', App\Http\Controllers\Admin\Seller\BoxLabelsToTelegramController::class)
+            ->middleware('throttle:20,1')->name('listings.box-labels.telegram'); // the cabinet in Telegram: the PDF comes to the chat
         Route::get('/quotes', Admin\Seller\QuoteRequests::class)->name('quotes');
         Route::get('/welcome', Admin\Seller\Welcome::class)->name('welcome');
     });

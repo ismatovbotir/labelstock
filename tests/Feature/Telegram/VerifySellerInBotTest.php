@@ -17,7 +17,7 @@ class VerifySellerInBotTest extends AdminTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.telegram.bot_token' => '987654321:AAHlabelStockMainBotToken_tests_xyz', 'services.telegram.admin_ids' => ['700']]);
+        config(['services.telegram.bot_token' => '987654321:AAHlabelStockMainBotToken_tests_xyz', 'services.telegram.admin_ids' => ['700', '701']]);
     }
 
     private function newSeller(array $attrs = []): Seller
@@ -67,7 +67,10 @@ class VerifySellerInBotTest extends AdminTestCase
         $this->assertNotNull($seller->verified_at);
         $this->assertSame('Telegram: Botir', $seller->verification_note);
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/editMessageText') && str_contains($r['text'], 'Botir') && $r['reply_markup'] === ['inline_keyboard' => []]);
-        Notification::assertSentOnDemand(AdminAlert::class, fn (AdminAlert $n) => $n->event === 'seller_verified');
+        // The admin who pressed Accept (700, from .env) isn't told about their own action; another admin is.
+        Notification::assertSentOnDemand(AdminAlert::class, fn (AdminAlert $n, $ch, $to) => $n->event === 'seller_verified' && $to->routes['telegram'] === '701');
+
+        Notification::assertSentOnDemandTimes(AdminAlert::class, 3); // pending → 700 and 701, verified → 701 only
 
         // A second press changes nothing.
         $this->press("seller:verify:{$seller->id}:yes")->assertOk();

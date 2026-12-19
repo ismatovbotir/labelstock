@@ -1,10 +1,23 @@
+@php $tgApp = \App\Support\TelegramCabinet::active(); /* the cabinet opened from the Telegram web app */ @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1{{ $tgApp ? ', viewport-fit=cover' : '' }}">
+@if ($tgApp)
+<meta name="robots" content="noindex,nofollow">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+  // Telegram mode: full height, Telegram's light/dark scheme, the ink header like the admin sidebar.
+  (function () {
+    var tg = window.Telegram && window.Telegram.WebApp; if (!tg || !tg.initData) return;
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor('#15181B'); tg.setBackgroundColor('#F5F4EF'); } catch (e) {}
+  })();
+</script>
+@endif
 <title>{{ isset($title) ? $title.' · ' : '' }}LabelStock {{ __('admin') }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +27,7 @@
 @livewireStyles
 <script src="{{ asset('js/shape-editor.js') }}?v={{ filemtime(public_path('js/shape-editor.js')) }}"></script>
 </head>
-<body>
+<body @class(['tg-cab' => $tgApp])>
 @php
     $isSuper = $adminUser?->isSuperAdmin();
     $roleClass = $isSuper ? '' : 'seller';
@@ -152,6 +165,23 @@
   </aside>
 
   <main class="main">
+    @if ($tgApp)
+      {{-- Telegram mode: a compact ink bar; the sections are in the bottom tab bar. --}}
+      <div class="tgc-top">
+        <x-logo-mark />
+        <div class="tgc-title"><b>{{ $title ?? __('Dashboard') }}</b><small>{{ $adminUser?->seller?->name }}</small></div>
+        <a class="tgc-catalog" href="{{ route('tg.home') }}" aria-label="{{ __('Catalog') }}">🛒</a>
+        <x-admin.help />
+      </div>
+      @if (request()->routeIs('admin.listings', 'admin.categories.show'))
+        <nav class="tgc-cats" aria-label="{{ __('Categories') }}">
+          <a href="{{ route('admin.listings') }}" wire:navigate @class(['on' => request()->routeIs('admin.listings')])>{{ __('All') }} <span>{{ $myListingsCount }}</span></a>
+          @foreach ($sidebarCategories as $cat)
+            <a href="{{ route('admin.categories.show', $cat) }}" wire:navigate @class(['on' => request()->route('category')?->is($cat)])>{{ $cat->t('name') }}@if ($cat->listings_count) <span>{{ $cat->listings_count }}</span>@endif</a>
+          @endforeach
+        </nav>
+      @endif
+    @else
     <div class="admin-topbar">
       <button type="button" class="admin-burger" x-on:click="nav = true" x-bind:aria-expanded="nav" aria-controls="admin-menu" aria-label="{{ __('Menu') }}"><i></i><i></i><i></i></button>
       <h1>{{ $title ?? __('Dashboard') }}</h1>
@@ -165,6 +195,7 @@
       @unless ($isSuper)<x-admin.help />@endunless
       <span class="role-chip {{ $roleClass }}">{{ $isSuper ? __('Super admin') : __('Seller') }}</span>
     </div>
+    @endif
     <div class="content">
       @if (session('status'))
         <div class="flash">{{ session('status') }}</div>
@@ -173,6 +204,29 @@
     </div>
   </main>
 </div>
+@if ($tgApp)
+  {{-- The cabinet's sections, as in the sidebar. --}}
+  <nav class="tgbar" aria-label="{{ __('My Stock') }}">
+    <a href="{{ route('admin.dashboard') }}" wire:navigate @class(['on' => request()->routeIs('admin.dashboard', 'admin.welcome')])><x-admin.icon name="dashboard" /><span>{{ __('Dashboard') }}</span></a>
+    <a href="{{ route('admin.listings') }}" wire:navigate @class(['on' => request()->routeIs('admin.listings', 'admin.listings.edit', 'admin.categories.show')])><x-admin.icon name="list" /><span>{{ __('Batches') }}</span></a>
+    <a href="{{ route('admin.listings.create') }}" wire:navigate @class(['add', 'on' => request()->routeIs('admin.listings.create')])><x-admin.icon name="plus" /><span>{{ __('Add') }}</span></a>
+    <a href="{{ route('admin.quotes') }}" wire:navigate @class(['on' => request()->routeIs('admin.quotes')])><x-admin.icon name="quote" /><span>{{ __('Requests') }}</span>@if ($newQuotesCount)<i>{{ $newQuotesCount }}</i>@endif</a>
+    <a href="{{ route('admin.company') }}" wire:navigate @class(['on' => request()->routeIs('admin.company')])><x-admin.icon name="store" /><span>{{ __('Company') }}</span></a>
+  </nav>
+  <script>
+    // Telegram's back button on pages below a tab (edit form, a category).
+    (function () {
+      function sync() {
+        var tg = window.Telegram && window.Telegram.WebApp; if (!tg || !tg.initData) return;
+        var root = !!document.querySelector('.tgbar a.on') && !/\/(edit|categories\/)/.test(location.pathname);
+        tg.BackButton.offClick(window.__tgcBack || function () {});
+        window.__tgcBack = function () { history.length > 1 ? history.back() : location.assign(@json(route('admin.dashboard'))); };
+        if (root) { tg.BackButton.hide(); } else { tg.BackButton.onClick(window.__tgcBack); tg.BackButton.show(); }
+      }
+      document.addEventListener('livewire:navigated', sync); sync();
+    })();
+  </script>
+@endif
 @livewireScripts
 </body>
 </html>
