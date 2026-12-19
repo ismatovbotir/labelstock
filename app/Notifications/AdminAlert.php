@@ -51,6 +51,7 @@ class AdminAlert extends Notification implements ShouldQueue
         public readonly array $params = [],
         public readonly ?string $url = null,
         public readonly array $translate = [],
+        public readonly ?int $sellerId = null, // seller_pending: the company's card and the "Confirm" buttons
     ) {}
 
     /** @return list<class-string> */
@@ -74,6 +75,12 @@ class AdminAlert extends Notification implements ShouldQueue
             $buttons[] = [['text' => __('Open in admin panel'), 'url' => $this->url]];
         }
 
-        return ['text' => $icon.' '.__(e($template), $params), 'buttons' => $buttons];
+        $text = $icon.' '.__(e($template), $params);
+        if ($this->event === 'seller_pending' && $this->sellerId && $seller = \App\Models\Seller::find($this->sellerId)) {
+            $text .= "\n\n".\App\Support\SellerCard::telegram($seller);
+            $buttons = [...\App\Support\SellerCard::buttons($seller), ...$buttons];
+        }
+
+        return ['text' => $text, 'buttons' => $buttons];
     }
 }

@@ -128,6 +128,19 @@ class TelegramClient
         $this->call('answerCallbackQuery', array_filter(['callback_query_id' => $callbackQueryId, 'text' => $text]));
     }
 
+    /** Replace a sent message's text (HTML) and buttons (empty array removes them). */
+    public function editMessageText(string $chatId, int $messageId, string $html, array $inlineKeyboard = []): void
+    {
+        $this->call('editMessageText', [
+            'chat_id' => $chatId,
+            'message_id' => $messageId,
+            'text' => $html,
+            'parse_mode' => 'HTML',
+            'link_preview_options' => ['is_disabled' => true],
+            'reply_markup' => ['inline_keyboard' => $inlineKeyboard],
+        ]);
+    }
+
     /** Replace a sent message's buttons (empty array removes them). */
     public function editReplyMarkup(string $chatId, int $messageId, array $inlineKeyboard): void
     {

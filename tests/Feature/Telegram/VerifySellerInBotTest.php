@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Telegram;
+
+use App\Models\Seller;
+use App\Notifications\AdminAlert;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Tests\Feature\Admin\AdminTestCase;
+
+/** A new company's alert in Telegram shows its details and a "Confirm" button that verifies it from the bot. */
+class VerifySellerInBotTest extends AdminTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['services.telegram.bot_token' => '987654321:AAHlabelStockMainBotToken_tests_xyz', 'services.telegram.admin_ids' => ['700']]);
+    }
+
+    private function newSeller(array $attrs = []): Seller
+    {
+        Notification::fake();
+
+        return Seller::factory()->create($attrs + ['status' => 'pending', 'name' => 'Yangi Etiket MCHJ', 'inn' => '305111222',
+            'mobile_phone' => '+998901112233', 'address' => 'Chilonzor 9', 'about' => 'We print thermal labels.', 'vat_payer' => null]);
+    }
+
+    private function press(string $data, int $from = 700)
+    {
+        return $this->postJson(\App\Support\TelegramWebhook::path(), ['update_id' => 1, 'callback_query' => ['id' => 'cb', 'from' => ['id' => $from, 'first_name' => 'Botir'],
+            'data' => $data, 'message' => ['message_id' => 12, 'chat' => ['id' => $from]]]],
+            ['X-Telegram-Bot-Api-Secret-Token' => \App\Support\TelegramWebhook::key()]);
+    }
+
+    public function test_the_alert_shows_the_company_and_confirm_buttons(): void
+    {
+        $seller = $this->newSeller();
+        Notification::assertSentOnDemand(AdminAlert::class, function (AdminAlert $n) use ($seller) {
+            $msg = $n->toTelegram(new \stdClass);
+            $data = collect($msg['buttons'])->flatten(1)->pluck('callback_data');
+
+            return $n->sellerId === $seller->id
+                && str_contains($msg['text'], '305111222') && str_contains($msg['text'], '+998901112233') && str_contains($msg['text'], 'We print thermal labels.')
+                && $data->contains("seller:verify:{$seller->id}:yes") && $data->contains("seller:verify:{$seller->id}:no");
+        });
+
+        // VAT known from the register: one button. Already verified by hippo.uz before the alert went out: none.
+        $seller->forceFill(['vat_payer' => true])->save();
+        $this->assertSame(["seller:verify:{$seller->id}:keep"], collect(\App\Support\SellerCard::buttons($seller))->flatten(1)->pluck('callback_data')->all());
+        $seller->forceFill(['status' => 'verified'])->save();
+        $this->assertSame([], \App\Support\SellerCard::buttons($seller));
+    }
+
+    public function test_an_admin_confirms_the_company_from_the_bot(): void
+    {
+        $seller = $this->newSeller();
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => true])]);
+
+        $this->press("seller:verify:{$seller->id}:no")->assertOk();
+
+        $seller->refresh();
+        $this->assertSame('verified', $seller->status);
+        $this->assertFalse($seller->vat_payer);
+        $this->assertNotNull($seller->verified_at);
+        $this->assertSame('Telegram: Botir', $seller->verification_note);
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/editMessageText') && str_contains($r['text'], 'Botir') && $r['reply_markup'] === ['inline_keyboard' => []]);
+        Notification::assertSentOnDemand(AdminAlert::class, fn (AdminAlert $n) => $n->event === 'seller_verified');
+
+        // A second press changes nothing.
+        $this->press("seller:verify:{$seller->id}:yes")->assertOk();
+        $this->assertFalse($seller->fresh()->vat_payer);
+    }
+
+    public function test_a_linked_super_admin_is_recorded_as_the_verifier(): void
+    {
+        $seller = $this->newSeller(['vat_payer' => true]);
+        $this->super->forceFill(['telegram_chat_id' => '800'])->save();
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => true])]);
+
+        $this->press("seller:verify:{$seller->id}:keep", 800)->assertOk();
+
+        $this->assertSame($this->super->id, $seller->fresh()->verified_by);
+        $this->assertTrue($seller->fresh()->vat_payer);
+    }
+
+    public function test_others_cannot_confirm(): void
+    {
+        $seller = $this->newSeller();
+        Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => true])]);
+
+        $this->press("seller:verify:{$seller->id}:yes", 999)->assertOk();
+
+        $this->assertSame('pending', $seller->fresh()->status);
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/answerCallbackQuery'));
+        Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/editMessageText'));
+    }
+}

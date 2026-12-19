@@ -1510,5 +1510,20 @@
     "Box labels PDF": "Этикетки на коробки PDF",
     "Making the PDF: it comes here within a minute or two.": "Готовим PDF: он придёт сюда через минуту-две.",
     "Box labels are for labels, thermal paper and ribbons.": "Этикетки на коробки — для этикеток, термобумаги и риббонов.",
-    "The box labels PDF could not be made. Try again later, or print them from your cabinet.": "Не удалось сделать PDF этикеток на коробки. Попробуйте позже или распечатайте их в кабинете."
+    "The box labels PDF could not be made. Try again later, or print them from your cabinet.": "Не удалось сделать PDF этикеток на коробки. Попробуйте позже или распечатайте их в кабинете.",
+    "unknown": "неизвестно",
+    "Location": "Местоположение",
+    "Login": "Логин",
+    "Signed up": "Регистрация",
+    "Quick sell": "Быстрая продажа",
+    "Cabinet sign-up": "Регистрация в кабинете",
+    "Already verified": "Уже подтверждена",
+    "Confirm the company": "Подтвердить компанию",
+    "Confirm · VAT payer": "Подтвердить · плательщик НДС",
+    "Confirm · no VAT": "Подтвердить · без НДС",
+    "This company no longer exists.": "Этой компании больше нет.",
+    "Only LabelStock admins can do this.": "Это могут только админы LabelStock.",
+    ":seller verified.": ":seller подтверждена.",
+    "Confirmed by :name": "✅ Подтвердил(а): :name",
+    "VAT status unknown": "статус НДС неизвестен"
 }

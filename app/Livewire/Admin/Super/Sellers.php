@@ -89,18 +89,7 @@ class Sellers extends Component
             'note' => ['nullable', 'string', 'max:500'],
         ], ['inn.regex' => __('INN has 9 digits (PINFL: 14).')], ['inn' => __('INN'), 'vat' => __('VAT status')]);
 
-        $seller->forceFill([
-            'inn' => $data['inn'],
-            'vat_payer' => $data['vat'] === 'yes',
-            'status' => 'verified',
-            'verified_at' => now(),
-            'verified_by' => auth()->id(),
-            'verification_note' => $data['note'] ?: null,
-        ])->save();
-
-        app(AdminAlerts::class)->send('seller_verified', [
-            'seller' => $seller->name, 'inn' => $seller->inn, 'actor' => AdminAlerts::actor(),
-        ], route('admin.sellers'), ['vat' => $seller->vat_payer ? 'VAT payer' : 'not a VAT payer']);
+        $seller->verifyByAdmin(auth()->user(), AdminAlerts::actor(), $data['vat'] === 'yes', $data['note'] ?: null, $data['inn']);
 
         $this->notice = __(':seller verified: :vat.', ['seller' => $seller->name, 'vat' => $seller->vat_payer ? __('VAT payer') : __('not a VAT payer')]);
         $this->cancelCheck();

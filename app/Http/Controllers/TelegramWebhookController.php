@@ -244,6 +244,13 @@ class TelegramWebhookController extends Controller
             }
         }
 
+        // "Confirm" under a new seller alert (admins only): verifies the company, the message shows who did it.
+        if (preg_match('~^seller:verify:(\d+):(keep|yes|no)$~', $data, $m)) {
+            $this->verifySeller($callback, $chatId, $user, (int) $m[1], $m[2]);
+
+            return;
+        }
+
         // "Box labels PDF" under an approval message: queued, made on the server, sent here within a minute or two.
         if (preg_match('~^boxpdf:(\d+)$~', $data, $m) && $user?->isSeller()
             && $listing = Listing::where('seller_id', $user->seller_id)->find((int) $m[1])) {
@@ -280,6 +287,34 @@ class TelegramWebhookController extends Controller
         }
 
         $this->telegram->answerCallbackQuery((string) data_get($callback, 'id'));
+    }
+
+    private function verifySeller(array $callback, string $chatId, ?User $user, int $sellerId, string $vat): void
+    {
+        $this->inChatLocale($chatId, $user, function () use ($callback, $chatId, $user, $sellerId, $vat) {
+            $seller = \App\Models\Seller::find($sellerId);
+            if (! self::isAdmin($callback, $user) || ! $seller) {
+                $this->telegram->answerCallbackQuery((string) $callback['id'], ! $seller ? __('This company no longer exists.') : __('Only LabelStock admins can do this.'));
+
+                return;
+            }
+            $admin = $user?->role === \App\Enums\Role::SuperAdmin ? $user : null;
+            $actor = $admin?->name ?? trim(data_get($callback, 'from.first_name', '').' '.data_get($callback, 'from.last_name', '')) ?: 'Telegram admin';
+            if ($admin) {
+                auth()->setUser($admin); // the admin who confirmed isn't told about it again
+            }
+            $done = $seller->verifyByAdmin($admin, $actor, $vat === 'keep' ? null : $vat === 'yes', 'Telegram: '.$actor);
+
+            $this->telegram->answerCallbackQuery((string) $callback['id'], $done ? '✅ '.__(':seller verified.', ['seller' => $seller->name]) : __('Already verified'));
+            $messageId = (int) data_get($callback, 'message.message_id');
+            $text = '🏢 '.e(__('New seller waiting for verification: :seller', ['seller' => $seller->name]))."\n\n".\App\Support\SellerCard::telegram($seller->fresh())
+                .($done ? "\n\n".e(__('Confirmed by :name', ['name' => $actor])) : '');
+            try {
+                $this->telegram->editMessageText($chatId, $messageId, $text);
+            } catch (\Throwable) {
+                $this->telegram->editReplyMarkup($chatId, $messageId, []);
+            }
+        });
     }
 
     /** The user's language, else the one picked in the bot before linking. */

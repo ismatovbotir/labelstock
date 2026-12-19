@@ -29,6 +29,31 @@ class Seller extends Model
         ])->save();
     }
 
+    /**
+     * The super admin accepts the company (admin panel or the "Confirm" button in Telegram): verified now, by whom, with the VAT
+     * status (null keeps the known one). Other admins are told. Returns false when it was already verified.
+     */
+    public function verifyByAdmin(?User $admin, string $actor, ?bool $vatPayer = null, ?string $note = null, ?string $inn = null): bool
+    {
+        if ($this->status === 'verified') {
+            return false;
+        }
+        $this->forceFill([
+            'inn' => $inn ?? $this->inn,
+            'vat_payer' => $vatPayer ?? $this->vat_payer,
+            'status' => 'verified',
+            'verified_at' => now(),
+            'verified_by' => $admin?->id,
+            'verification_note' => $note,
+        ])->save();
+
+        app(\App\Services\AdminAlerts::class)->send('seller_verified', [
+            'seller' => $this->name, 'inn' => (string) $this->inn, 'actor' => $actor,
+        ], route('admin.sellers'), ['vat' => $this->vat_payer === null ? 'VAT status unknown' : ($this->vat_payer ? 'VAT payer' : 'not a VAT payer')]);
+
+        return true;
+    }
+
     protected function casts(): array
     {
         return [
@@ -58,7 +83,8 @@ class Seller extends Model
             && \App\Jobs\RefreshTelegramCatalog::after($seller->id));
         static::created(function (Seller $seller): void {
             if ($seller->status === 'pending') {
-                app(\App\Services\AdminAlerts::class)->send('seller_pending', ['seller' => $seller->name], route('admin.sellers'));
+                // With the company's details and a "Confirm" button (App\Support\SellerCard), built when it is sent.
+                app(\App\Services\AdminAlerts::class)->send('seller_pending', ['seller' => $seller->name], route('admin.sellers'), sellerId: $seller->id);
             }
         });
 

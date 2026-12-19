@@ -1510,5 +1510,20 @@
     "Box labels PDF": "Quti yorliqlari PDF",
     "Making the PDF: it comes here within a minute or two.": "PDF tayyorlanmoqda: bir-ikki daqiqada shu yerga keladi.",
     "Box labels are for labels, thermal paper and ribbons.": "Quti yorliqlari etiketkalar, termo qog'oz va ribbonlar uchun.",
-    "The box labels PDF could not be made. Try again later, or print them from your cabinet.": "Quti yorliqlari PDF tayyorlanmadi. Keyinroq qayta urinib ko'ring yoki kabinetdan chop eting."
+    "The box labels PDF could not be made. Try again later, or print them from your cabinet.": "Quti yorliqlari PDF tayyorlanmadi. Keyinroq qayta urinib ko'ring yoki kabinetdan chop eting.",
+    "unknown": "noma'lum",
+    "Location": "Joylashuv",
+    "Login": "Login",
+    "Signed up": "Ro'yxatdan o'tdi",
+    "Quick sell": "Tezkor sotuv",
+    "Cabinet sign-up": "Kabinet orqali ro'yxatdan o'tish",
+    "Already verified": "Allaqachon tasdiqlangan",
+    "Confirm the company": "Kompaniyani tasdiqlash",
+    "Confirm · VAT payer": "Tasdiqlash · QQS to'lovchi",
+    "Confirm · no VAT": "Tasdiqlash · QQSsiz",
+    "This company no longer exists.": "Bu kompaniya endi mavjud emas.",
+    "Only LabelStock admins can do this.": "Buni faqat LabelStock adminlari qila oladi.",
+    ":seller verified.": ":seller tasdiqlandi.",
+    "Confirmed by :name": "✅ Tasdiqladi: :name",
+    "VAT status unknown": "QQS holati noma'lum"
 }

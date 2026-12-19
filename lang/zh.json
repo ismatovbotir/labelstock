@@ -1510,5 +1510,20 @@
     "Box labels PDF": "箱标 PDF",
     "Making the PDF: it comes here within a minute or two.": "正在生成 PDF：一两分钟内发送到这里。",
     "Box labels are for labels, thermal paper and ribbons.": "箱标适用于标签、热敏纸和碳带。",
-    "The box labels PDF could not be made. Try again later, or print them from your cabinet.": "箱标 PDF 生成失败。请稍后再试，或在后台打印。"
+    "The box labels PDF could not be made. Try again later, or print them from your cabinet.": "箱标 PDF 生成失败。请稍后再试，或在后台打印。",
+    "unknown": "未知",
+    "Location": "所在地",
+    "Login": "登录账号",
+    "Signed up": "注册",
+    "Quick sell": "快速出售",
+    "Cabinet sign-up": "后台注册",
+    "Already verified": "已验证",
+    "Confirm the company": "确认公司",
+    "Confirm · VAT payer": "确认 · 增值税纳税人",
+    "Confirm · no VAT": "确认 · 非增值税",
+    "This company no longer exists.": "该公司已不存在。",
+    "Only LabelStock admins can do this.": "只有 LabelStock 管理员可以操作。",
+    ":seller verified.": ":seller 已验证。",
+    "Confirmed by :name": "✅ 确认人：:name",
+    "VAT status unknown": "增值税状态未知"
 }

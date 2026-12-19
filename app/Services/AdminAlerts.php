@@ -20,7 +20,7 @@ final class AdminAlerts
      * @param  array<string, string|int|float>  $params
      * @param  array<string, string>  $translate
      */
-    public function send(string $event, array $params = [], ?string $url = null, array $translate = []): void
+    public function send(string $event, array $params = [], ?string $url = null, array $translate = [], ?int $sellerId = null): void
     {
         $admins = User::query()
             ->where('role', Role::SuperAdmin->value)
@@ -28,7 +28,7 @@ final class AdminAlerts
             ->when(auth()->id(), fn ($q, $id) => $q->whereKeyNot($id))
             ->get();
 
-        $alert = new AdminAlert($event, $params, $url, $translate);
+        $alert = new AdminAlert($event, $params, $url, $translate, $sellerId);
         if ($admins->isNotEmpty()) {
             Notification::send($admins, $alert);
         }
