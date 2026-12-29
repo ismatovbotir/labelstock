@@ -31,7 +31,7 @@
         <p>{{ __('Set in the server\'s .env file. Empty ones are left out of the pages.') }}</p></div></div>
       <table class="adm">
         <tbody>
-          @foreach (['google_verification' => __('Google Search Console code'), 'yandex_verification' => __('Yandex Webmaster code'), 'google_analytics' => __('Google Analytics id'), 'yandex_metrica' => __('Yandex Metrica counter')] as $key => $label)
+          @foreach (['google_verification' => __('Google Search Console code'), 'yandex_verification' => __('Yandex Webmaster code'), 'google_analytics' => __('Google Analytics id'), 'google_tag_manager' => __('Google Tag Manager container'), 'yandex_metrica' => __('Yandex Metrica counter')] as $key => $label)
             <tr><td><b>{{ $label }}</b><br><small class="mono hint">{{ $keys[$key]['env'] }}</small></td>
               <td class="mono" style="word-break:break-all">{{ $keys[$key]['value'] !== '' ? $keys[$key]['value'] : '—' }}</td>
               <td>@if ($keys[$key]['valid'])✓ {{ __('In use') }}@elseif ($keys[$key]['value'] !== '')<span class="err">{{ __('Wrong format, not used') }}</span>@else<span class="muted">{{ __('Not set') }}</span>@endif</td></tr>

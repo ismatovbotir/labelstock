@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
  * SEO settings the super admin edits (Tools → SEO, 2026-12-17). Stored in `settings`:
  *  - seo.pages: own title / description per key page and language (empty = the automatic text of that language);
  *  - seo.site: default share picture.
- * Google / Yandex verification codes, the Google Analytics and Yandex Metrica ids come from .env (config services.seo),
+ * Google / Yandex verification codes, the Google Analytics, Tag Manager and Yandex Metrica ids come from .env (config services.seo),
  * never from the database (2026-12-29).
  * Category SEO lives on the categories table (seo_title, seo_description, seo_intro).
  */
@@ -25,6 +25,7 @@ final class SeoSettings
         'google_verification' => ['GOOGLE_SITE_VERIFICATION', '/^[A-Za-z0-9_\-]{10,100}$/'],
         'yandex_verification' => ['YANDEX_SITE_VERIFICATION', '/^[A-Za-z0-9]{8,64}$/'],
         'google_analytics' => ['GOOGLE_ANALYTICS_ID', '/^G-[A-Z0-9]{4,15}$/'],
+        'google_tag_manager' => ['GOOGLE_TAG_MANAGER_ID', '/^GTM-[A-Z0-9]{4,12}$/'],
         'yandex_metrica' => ['YANDEX_METRICA_ID', '/^\d{5,12}$/'],
     ];
 

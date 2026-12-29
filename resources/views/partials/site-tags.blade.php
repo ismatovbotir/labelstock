@@ -8,6 +8,10 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id={{ $site['google_analytics'] }}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ $site['google_analytics'] }}');</script>
 @endif
+@if ($site['google_tag_manager'] !== '')
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id={{ $site['google_tag_manager'] }}"></script>
+@endif
 @if ($site['yandex_metrica'] !== '')
 <script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym({{ $site['yandex_metrica'] }},'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true});</script>
 @endif

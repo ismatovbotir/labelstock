@@ -46,16 +46,16 @@ class SeoAndHomeCacheTest extends AdminTestCase
     public function test_google_and_yandex_keys_come_from_env_and_never_from_the_database(): void
     {
         config(['services.seo' => ['google_verification' => 'AbC_123-xyz987654', 'yandex_verification' => null,
-            'google_analytics' => 'G-AB12CD34', 'yandex_metrica' => "1');alert(1)//"]]);
+            'google_analytics' => 'G-AB12CD34', 'google_tag_manager' => 'GTM-AB12CD3', 'yandex_metrica' => "1');alert(1)//"]]);
         \App\Models\Setting::put('seo.site', ['yandex_verification' => 'fromdatabase1', 'og_image' => '']);
 
         $this->get('/')->assertSee('<meta name="google-site-verification" content="AbC_123-xyz987654">', false)
-            ->assertSee('gtag/js?id=G-AB12CD34', false)
+            ->assertSee('gtag/js?id=G-AB12CD34', false)->assertSee('gtm.js?id=GTM-AB12CD3', false)
             ->assertDontSee('fromdatabase1')->assertDontSee('alert(1)', false)->assertDontSee('mc.yandex.ru', false);
 
         $this->actingAs($this->super);
         Livewire::test(SeoManager::class)->set('tab', 'site')
-            ->assertSee('GOOGLE_ANALYTICS_ID')->assertSee('G-AB12CD34')->assertSee(__('Wrong format, not used'))->assertSee(__('Not set'))
+            ->assertSee('GOOGLE_ANALYTICS_ID')->assertSee('G-AB12CD34')->assertSee('GOOGLE_TAG_MANAGER_ID')->assertSee(__('Wrong format, not used'))->assertSee(__('Not set'))
             ->call('saveSite')->assertHasNoErrors();
         $this->assertSame(['og_image' => ''], \App\Models\Setting::get('seo.site')); // old keys are gone
     }

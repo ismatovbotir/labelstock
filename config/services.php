@@ -38,6 +38,7 @@ return [
         'google_verification' => env('GOOGLE_SITE_VERIFICATION'),
         'yandex_verification' => env('YANDEX_SITE_VERIFICATION'),
         'google_analytics' => env('GOOGLE_ANALYTICS_ID'),
+        'google_tag_manager' => env('GOOGLE_TAG_MANAGER_ID'),
         'yandex_metrica' => env('YANDEX_METRICA_ID'),
     ],
 
