@@ -1,5 +1,5 @@
 <main class="container auth-page auth-narrow">
-  <form class="auth-card" wire:submit="resetPassword" novalidate>
+  <form class="auth-card ym-hide-content" wire:submit="resetPassword" novalidate>
     <h1>{{ __('New password') }}</h1>
     <label class="field"><span>{{ __('Email') }}</span>
       <input class="input" wire:model="email" type="email" autocomplete="email">

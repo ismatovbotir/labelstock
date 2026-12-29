@@ -33,7 +33,7 @@ return [
     ],
 
     // Search console verification and analytics on every public page (App\Support\SeoSettings::keys()). Empty = left out.
-    // After a change: php artisan config:cache (if used) and storefront:warm-home --force.
+    // After a change: php artisan config:cache (if used); the home page copy is rebuilt by itself.
     'seo' => [
         'google_verification' => env('GOOGLE_SITE_VERIFICATION'),
         'yandex_verification' => env('YANDEX_SITE_VERIFICATION'),

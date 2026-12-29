@@ -9,7 +9,7 @@
     </ol>
   </div>
 
-  <form class="auth-card" wire:submit="register" novalidate>
+  <form class="auth-card ym-hide-content" wire:submit="register" novalidate>
     <h2>{{ __('Language') }}</h2>
     <div class="lang-pick" role="radiogroup" aria-label="{{ __('Language') }}">
       @foreach (config('labelstock.locales') as $code => $langName)

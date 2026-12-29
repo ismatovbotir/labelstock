@@ -1,5 +1,5 @@
 <main class="container auth-page auth-narrow">
-  <form class="auth-card" wire:submit="login" novalidate>
+  <form class="auth-card ym-hide-content" wire:submit="login" novalidate>
     <h1>{{ __('Sign in') }}</h1>
     @if (session('status'))<div class="notice ok">{{ session('status') }}</div>@endif
     <label class="field"><span>{{ __('Email') }}</span>

@@ -24,7 +24,7 @@
     </div>
   </div>
   @elseif ($step === 2)
-  <form class="tcard sell-form" wire:submit="submit" novalidate>
+  <form class="tcard sell-form ym-hide-content" wire:submit="submit" novalidate>
     <section>
       <p class="hint step-sum">{{ trans_choice(':count item in the list|:count items in the list', count($lines), ['count' => count($lines)]) }} ·
         <button type="button" class="link-btn" wire:click="back">{{ __('change') }}</button></p>
@@ -65,7 +65,7 @@
     </div>
   </form>
   @else
-  <div class="tcard sell-form sell-done" @unless ($telegramLinked) wire:poll.4s="checkTelegram" @endunless>
+  <div class="tcard sell-form sell-done ym-hide-content" @unless ($telegramLinked) wire:poll.4s="checkTelegram" @endunless>
     <section>
       <h2><span class="n">✓</span> {{ __('Sent for review') }}</h2>
       <p>{{ __('We check the company and each item, usually within one working day. Your private link to follow the offer (we emailed it too):') }}</p>

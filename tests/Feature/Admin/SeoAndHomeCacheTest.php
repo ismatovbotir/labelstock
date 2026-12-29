@@ -81,6 +81,28 @@ class SeoAndHomeCacheTest extends AdminTestCase
         $this->actingAs($this->seller)->get('/en')->assertHeaderMissing('X-Page-Cache');
     }
 
+    public function test_a_changed_key_rebuilds_the_home_page_copy(): void
+    {
+        config(['services.seo.yandex_verification' => null, 'services.seo.yandex_metrica' => null]);
+        $this->get('/')->assertHeader('X-Page-Cache', 'miss');
+        $this->get('/')->assertHeader('X-Page-Cache', 'hit')->assertDontSee('yandex-verification', false);
+
+        config(['services.seo.yandex_verification' => 'abcdef0123456789', 'services.seo.yandex_metrica' => '12345678']);
+        $this->get('/')->assertHeader('X-Page-Cache', 'miss')->assertSee('content="abcdef0123456789"', false)
+            ->assertSee('ym(12345678', false)->assertSee('webvisor:true', false);
+        $this->get('/')->assertHeader('X-Page-Cache', 'hit')->assertSee('ym(12345678', false);
+    }
+
+    public function test_pages_with_a_secret_link_load_no_analytics(): void
+    {
+        config(['services.seo.google_analytics' => 'G-AB12CD34', 'services.seo.google_tag_manager' => 'GTM-AB12CD3',
+            'services.seo.yandex_metrica' => '12345678']);
+        $this->get(route('password.reset', 'secret-token'))->assertOk()->assertSee('content="no-referrer"', false)
+            ->assertDontSee('googletagmanager.com', false)->assertDontSee('mc.yandex.ru', false);
+        $this->get('/login')->assertOk()->assertSee('mc.yandex.ru', false)->assertSee('ym-hide-content', false)
+            ->assertDontSee('no-referrer', false);
+    }
+
     public function test_warm_command_builds_every_language(): void
     {
         $this->artisan('storefront:warm-home')->assertSuccessful();

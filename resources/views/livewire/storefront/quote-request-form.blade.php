@@ -3,7 +3,7 @@
     <div class="sent"><b>{{ __('Request sent') }}</b>{{ __('The seller will contact you by phone soon.') }}</div>
   @else
     {{-- Inside Telegram: send the signed web app data and prefill the name. --}}
-    <form class="quote-form" wire:submit="submit" x-data x-init="
+    <form class="quote-form ym-hide-content" wire:submit="submit" x-data x-init="
       const tg = window.Telegram && window.Telegram.WebApp;
       if (tg && tg.initData) {
         $wire.tgInitData = tg.initData;

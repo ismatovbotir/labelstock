@@ -3,7 +3,7 @@
   @if ($sent)
     <div class="sent"><b>{{ __('Thank you!') }}</b>{{ __('Your feedback went to the seller. They may call you back.') }}</div>
   @else
-    <form class="quote-form fb-form" wire:submit="submit">
+    <form class="quote-form fb-form ym-hide-content" wire:submit="submit">
       <div class="field"><span>{{ __('How is this batch?') }}</span>
         <div class="fb-stars" role="radiogroup" aria-label="{{ __('Rating') }}">
           @for ($i = 1; $i <= 5; $i++)
