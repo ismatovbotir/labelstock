@@ -23,6 +23,7 @@ final class ListingPresenter
 
         $form = $listing->formValues();
         $other = $listing->otherTexts();
+        $fanfold = SupplyForm::listingIsFanfold($listing);
         // Labels, paper, ribbons: no producer chosen → the company's own brand.
         $brandCode = \App\Support\Brands::codeFor($listing->category);
         $brandAttr = $brandCode ? $listing->category->fieldAttributes()->firstWhere('code', $brandCode) : null;
@@ -34,7 +35,7 @@ final class ListingPresenter
             ->sortBy(fn ($v) => [$v->attribute->in_name ? 0 : 1, $v->attribute->in_name ? $v->attribute->name_order : $v->attribute->sort])
             ->map(fn ($v) => [
                 'code' => $v->attribute->code,
-                'label' => $v->attribute->t('name'),
+                'label' => SupplyForm::fieldName($v->attribute, $fanfold),
                 'value' => $other[$v->attribute_id] ?? $this->names->formatValue($v->attribute, $form[$v->attribute_id] ?? null, null, $round),
             ])
             ->filter(fn ($s) => $s['value'] !== null)

@@ -2,7 +2,7 @@
 @php $single = $this->chosenShape?->hasSingleSize(); $round = $this->chosenShape?->isRound(); @endphp
 @php $tag = $a->type->value === 'multiselect' || $a->code === 'label_color_code' ? 'div' : 'label'; @endphp
 <{{ $tag }} @class(['field', 'full' => in_array($a->type->value, ['shape', 'size', 'multiselect'], true)]) wire:key="val-{{ $a->category_id }}-{{ $a->id }}">
-  <span>{{ $a->t('name') }} @if ($a->is_required)<em>*</em>@endif @if ($a->in_name)<span style="color:var(--accent)" title="{{ __('Used in the listing name') }}">★</span>@endif</span>
+  <span>{{ \App\Support\SupplyForm::fieldName($a, $this->isFanfold()) }} @if ($a->is_required)<em>*</em>@endif @if ($a->in_name)<span style="color:var(--accent)" title="{{ __('Used in the listing name') }}">★</span>@endif</span>
   @switch($a->type->value)
     @case('select')
       <select class="select" wire:model.live="values.{{ $a->id }}">

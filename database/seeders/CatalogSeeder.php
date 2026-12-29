@@ -161,6 +161,7 @@ class CatalogSeeder extends Seeder
         // Spec fields for ribbons, printers, PDAs, scanners and accessories (same code updates older databases).
         app(CategorySpecsSeeder::class)->run();
         app(CoreMaterialSeeder::class)->run();
+        app(SupplyFormSeeder::class)->run();
         app(FieldDefaultsSeeder::class)->run();
         app(MaterialProducersSeeder::class)->run();
         app(ItemRolesSeeder::class)->run();

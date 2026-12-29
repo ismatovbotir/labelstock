@@ -40,6 +40,7 @@ class QuickOfferTest extends AdminTestCase
                 $a('label_color')->id => (string) $a('label_color')->options->first(fn ($o) => $o->t('value', 'en') === 'White')->id,
                 $a('adhesive')->id => (string) $a('adhesive')->options->first(fn ($o) => $o->t('value', 'en') === 'Permanent')->id,
                 $a('liner')->id => (string) $a('liner')->options->first(fn ($o) => $o->t('value', 'en') === 'Glassine')->id,
+                $a('supply_form')->id => (string) $a('supply_form')->options[0]->id, // Roll
                 $a('winding')->id => (string) $a('winding')->options->first(fn ($o) => str_starts_with($o->t('value', 'en'), 'Outside'))->id],
             'quantity' => '12', 'unit' => 'rolls', 'per_roll' => '', 'per_box' => '', 'price' => '600000', 'note' => '',
         ];

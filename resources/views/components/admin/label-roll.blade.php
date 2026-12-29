@@ -1,9 +1,13 @@
 {{--
   The label roll seen from the side (mm): core hole, core wall, the wound labels, and a short
   tail coming off the bottom with the labels on the outer (winding out) or inner (in) face.
+  Fan-fold labels get the folded stack instead (x-admin.label-fanfold).
   $roll comes from App\Support\LabelDrawing::roll(); $labelH = label length along the roll.
 --}}
 @props(['roll', 'labelH' => 40])
+@if ($roll['fanfold'] ?? false)
+<x-admin.label-fanfold :roll="$roll" />
+@else
 @php
     $core = $roll['core'] ?: 76;
     $rc = $core / 2;
@@ -71,3 +75,4 @@
   <text class="dim" x="{{ $tailStart + $tail }}" y="{{ $yBottom + ($out ? $t * 2.2 : $t * 1.2) + $font }}" font-size="{{ $font * 0.85 }}" text-anchor="end">
     {{ $out ? __('labels outside') : __('labels inside') }}</text>
 </svg>
+@endif

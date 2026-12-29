@@ -25,7 +25,7 @@
   </div>
   <div class="tg-stock">
     <span><b>{{ number_format($listing->quantity, 0, '.', ' ') }}</b> {{ __($listing->unit) }} {{ __('available') }}</span>
-    @if ($sold = \App\Support\SellTerms::buyerText($listing->sell_by))<span>{{ $sold }}</span>@endif
+    @if ($sold = \App\Support\SellTerms::buyerText($listing))<span>{{ $sold }}</span>@endif
   </div>
 
   <dl class="tg-specs">

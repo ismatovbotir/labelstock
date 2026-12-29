@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
  * height, a notch its step and height, a hole its diameter. They are shown and required only when the parent
  * field has a value, and dropped when it is cleared. Some need one particular option (WHEN): a label colour code
  * only when the label colour is "Colored". Others are dropped for one option (WHEN_NOT): no liner colour on a
- * linerless label.
+ * linerless label, no core or winding on fan-fold labels.
  */
 final class DependentFields
 {
@@ -22,6 +22,7 @@ final class DependentFields
         'hole' => ['hole_diameter'],
         'label_color' => ['label_color_code'],
         'liner' => ['liner_color'],
+        'supply_form' => ['core', 'core_material', 'winding'],
     ];
 
     /** dependent code => the parent option (English name) it needs; others need any value */
@@ -32,6 +33,7 @@ final class DependentFields
     /** dependent code => the parent option (English name) that hides it; any other value or none shows it */
     public const WHEN_NOT = [
         'liner_color' => 'Linerless',
+        'core' => 'Fan-fold', 'core_material' => 'Fan-fold', 'winding' => 'Fan-fold', // labels; other categories have no supply_form
     ];
 
     /** The parent option id this field needs, or null when any value will do. */

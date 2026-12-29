@@ -37,7 +37,7 @@ final class Packing
     {
         $level = fn (string $u) => match (true) {
             in_array($u, self::PIECES, true) => 0,
-            $u === 'rolls' => 1,
+            in_array($u, ['rolls', 'stacks'], true) => 1, // a fan-fold stack takes the roll's place
             in_array($u, ['boxes', 'cases'], true) => 2,
             $u === 'cartons' => 3,
             default => null,
@@ -71,7 +71,7 @@ final class Packing
      */
     public function prices(float $unitPrice, string $unit, int $quantity, array $units, array $own = []): array
     {
-        $rollGoods = in_array('rolls', $units, true);
+        $rollGoods = Units::wound($units) !== null;
         $out = [];
         foreach ($units as $u) {
             if ($u === $unit) {

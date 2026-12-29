@@ -13,7 +13,8 @@ use Illuminate\Support\Collection;
  * Data for the two label drawings, built from a listing's attribute values (by attribute code):
  *
  *  1. labels on the liner: size, labels across, gap, liner width (x-admin.label-layout);
- *  2. the roll seen from the side: core, core wall, outer diameter, winding (x-admin.label-roll).
+ *  2. the roll seen from the side: core, core wall, outer diameter, winding (x-admin.label-roll);
+ *     for fan-fold labels, the folded stack.
  *
  * The outer diameter is an estimate: labels per roll × (label height + feed gap) gives the
  * length of liner, wound with a typical label + liner thickness around the core.
@@ -77,14 +78,15 @@ final class LabelDrawing
         $codeAttr = $fields->firstWhere('code', 'label_color_code');
         $face = self::faceColor($option('label_color'), $codeAttr ? ($values[$codeAttr->id] ?? null) : null);
 
-        $roll = self::roll(
+        $fanfold = SupplyForm::isFanfold($fields, $values);
+        $roll = $fanfold ? self::fanfold($num('labels_per_roll'), $across, $linerWidth, $linerless ? null : $liner) : self::roll(
             self::coreMm($option('core')?->getRawOriginal('value')),
             $num('labels_per_roll'),
             $h, $across, $linerWidth,
             self::winding($option('winding')),
             $linerless ? null : $liner,
         );
-        if ($roll) {
+        if ($roll && ! $fanfold) {
             // Plastic cores are black; cardboard ones keep the cardboard colour.
             $roll['plastic'] = str_contains(mb_strtolower((string) $option('core_material')?->t('value', 'en')), 'plastic');
         }
@@ -95,6 +97,25 @@ final class LabelDrawing
             'roll' => $roll,
             // Security seal (VOID) labels: the seal design, a third picture (2026-12-18).
             'seal' => SealDrawing::build($fields, $values, $w, $h, $round),
+        ];
+    }
+
+    /**
+     * Fan-fold labels: the second picture is a folded stack instead of a roll (x-admin.label-fanfold).
+     *
+     * @return array{fanfold: true, across: int, width: float, perRoll: ?int, caption: string, liner: ?array}
+     */
+    public static function fanfold(?float $perStack, int $across, float $width, ?array $liner = null): array
+    {
+        $count = $perStack !== null && $perStack > 0 ? (int) $perStack : null;
+
+        return [
+            'fanfold' => true, 'across' => $across, 'width' => $width, 'perRoll' => $count, 'liner' => $liner,
+            'caption' => implode(' · ', array_filter([
+                __('Fan-fold stack'),
+                $count ? __(':count labels', ['count' => number_format($count, 0, '.', ' ')]) : null,
+                __('width :w mm', ['w' => self::fmt($width)]),
+            ])),
         ];
     }
 

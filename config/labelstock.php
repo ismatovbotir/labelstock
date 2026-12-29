@@ -87,7 +87,7 @@ return [
     // Units a batch's quantity may be counted in, where narrower than its units (decided 2026-12-15: labels are
     // counted in labels or rolls; boxes stay for packing and box prices).
     'quantity_units' => [
-        'labels' => ['labels', 'rolls'],
+        'labels' => ['labels', 'rolls', 'stacks'], // stacks: fan-fold labels, in place of rolls
     ],
     'units_by_purpose' => [
         'thermal-paper' => [

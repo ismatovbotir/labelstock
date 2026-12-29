@@ -20,14 +20,14 @@ final class SellTerms
     /** @param array<int|string, mixed> $values attribute values (thermal paper units follow its purpose) */
     public static function applies(?Category $category, array $values = []): bool
     {
-        return $category !== null && in_array('rolls', Units::for($category, $values), true);
+        return $category !== null && Units::wound(Units::for($category, $values)) !== null;
     }
 
     /** What the seller picks in the form. */
-    public static function label(string $term): string
+    public static function label(string $term, bool $fanfold = false): string
     {
         return match ($term) {
-            'roll' => __('By the roll'),
+            'roll' => $fanfold ? __('By the stack') : __('By the roll'),
             'box' => __('By the box'),
             'batch' => __('Whole batch only'),
             default => $term,
@@ -41,7 +41,7 @@ final class SellTerms
     public static function requestUnit(\App\Models\Listing $listing): string
     {
         return match ($listing->sell_by) {
-            'roll' => 'rolls',
+            'roll' => SupplyForm::listingIsFanfold($listing) ? 'stacks' : 'rolls',
             'box' => 'boxes',
             'batch' => 'batch',
             default => $listing->unit,
@@ -64,10 +64,10 @@ final class SellTerms
     }
 
     /** What a buyer reads, e.g. "From 1 roll". */
-    public static function buyerText(?string $term): ?string
+    public static function buyerText(\App\Models\Listing $listing): ?string
     {
-        return match ($term) {
-            'roll' => __('From 1 roll'),
+        return match ($listing->sell_by) {
+            'roll' => SupplyForm::listingIsFanfold($listing) ? __('From 1 stack') : __('From 1 roll'),
             'box' => __('From 1 box'),
             'batch' => __('Whole batch only'),
             default => null,

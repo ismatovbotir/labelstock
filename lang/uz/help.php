@@ -22,7 +22,7 @@ return [
 
     'terms' => [
         ['t' => 'Mahsulot (item)', 'p' => 'Etiketka nima ekani: o\'lcham, shakl, material, rang, yelim, podlojka. Mahsulotlar barcha sotuvchilar uchun umumiy. Formaning 1-qadamida mavjud mahsulotni tanlang ("Aynan shu") yoki yangisini tasvirlang.'],
-        ['t' => 'Partiya', 'p' => 'Mahsulotning sizdagi lot: miqdor, vtulka, rulondagi etiketkalar, o\'ram, ishlov, narx. Yangi lot har doim yangi partiya, mahsulot bir xil bo\'lsa ham.'],
+        ['t' => 'Partiya', 'p' => 'Mahsulotning sizdagi lot: miqdor, vtulka, rulondagi etiketkalar, o\'ram, ishlov, narx. Yangi lot har doim yangi partiya, mahsulot bir xil bo\'lsa ham. Etiketka rulonda yoki fan-fold (taxlangan) bo\'ladi: fan-foldda vtulka va o\'ram yo\'q, u taxlamda sanaladi.'],
         ['t' => 'Tekshiruv', 'p' => 'Yangi partiyalar va ulardagi o\'zgarishlarni xaridorlar ko\'rishidan oldin LabelStock tekshiradi: qoralama → tekshiruvda → e\'londa (yoki sabab bilan qaytariladi). Miqdor, narx va mavjudlikni istalgan vaqt qayta tekshiruvsiz o\'zgartirasiz.'],
         ['t' => 'Partiya muddati', 'p' => 'Etiketka va termoqog\'oz tasdiqlangandan keyin 1 oy ko\'rsatiladi. Tugashiga 3 kun qolganda Telegram "Uzaytirish" tugmasi bilan eslatadi; uzaytirish qayta tekshiruvsiz. Uskunalar va ribbonlar muddatsiz.'],
         ['t' => 'Mavjud / Tugagan', 'p' => 'Miqdor 0 — tugagan: partiya ko\'rinib turadi, "Tugagan" belgisi bilan, so\'rov formasisiz. Miqdor qo\'shsangiz, yana mavjud bo\'ladi.'],

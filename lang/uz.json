@@ -1537,5 +1537,15 @@
     "First name": "Ism",
     "Surname": "Familiya",
     "Code in your ERP / 1C": "ERP / 1C dagi kodingiz",
-    "Your own code for this item in your accounting system (1C, ERP…). Only you see it; buyers don't.": "Hisob tizimingizdagi (1C, ERP…) bu tovar kodi. Faqat siz ko'rasiz, xaridorlar ko'rmaydi."
+    "Your own code for this item in your accounting system (1C, ERP…). Only you see it; buyers don't.": "Hisob tizimingizdagi (1C, ERP…) bu tovar kodi. Faqat siz ko'rasiz, xaridorlar ko'rmaydi.",
+    "stacks": "taxlam",
+    "unit.stacks": "taxlam",
+    "Labels per stack": "Taxlamdagi etiketkalar",
+    "stacks per box": "qutida taxlamlar",
+    "Stacks per box": "Qutidagi taxlamlar",
+    "In a stack": "Taxlamda",
+    "By the stack": "Taxlamlab",
+    "From 1 stack": "1 taxlamdan",
+    "Fan-fold stack": "Fan-fold taxlam",
+    "fill stacks per box above for a suggestion": "taklif uchun yuqorida qutidagi taxlamlar sonini kiriting"
 }

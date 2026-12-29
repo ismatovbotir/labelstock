@@ -33,7 +33,23 @@ final class Units
             return array_values($byPurpose)[0]; // until a purpose is picked: the first one's units (receipt rolls)
         }
 
-        return config("labelstock.units.$root") ?? $category->saleMode()->units();
+        $units = config("labelstock.units.$root") ?? $category->saleMode()->units();
+
+        // Fan-fold labels come in stacks, not rolls.
+        return $values !== [] && in_array('rolls', $units, true) && SupplyForm::isFanfold($category->fieldAttributes(), $values)
+            ? array_map(fn ($u) => $u === 'rolls' ? 'stacks' : $u, $units) : $units;
+    }
+
+    /** The wound or folded unit among these: rolls, or stacks (fan-fold); null for goods without either. */
+    public static function wound(array $units): ?string
+    {
+        return in_array('rolls', $units, true) ? 'rolls' : (in_array('stacks', $units, true) ? 'stacks' : null);
+    }
+
+    /** Rolls ↔ stacks when the type changed (roll / fan-fold); any other unit stays. */
+    public static function swapWound(string $unit, array $units): string
+    {
+        return in_array($unit, ['rolls', 'stacks'], true) ? (self::wound($units) ?? $unit) : $unit;
     }
 
     /**
@@ -56,7 +72,7 @@ final class Units
     /** All unit keys, for validating stored values. @return list<string> */
     public static function all(): array
     {
-        return ['labels', 'price_tags', 'tags', 'rolls', 'boxes', 'cartons', 'cases', 'pcs', 'sets'];
+        return ['labels', 'price_tags', 'tags', 'rolls', 'stacks', 'boxes', 'cartons', 'cases', 'pcs', 'sets'];
     }
 
     /** English name of the chosen purpose option (attribute "paper_purpose"), e.g. "Receipt", "Price tag". */

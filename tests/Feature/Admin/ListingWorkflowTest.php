@@ -32,7 +32,7 @@ class ListingWorkflowTest extends AdminTestCase
         $this->assertSame('标签 58×40 mm · 热敏纸 · 3″ (76 mm) · Batch A', $listing->t('name', 'zh'));
         $this->assertSame(ListingStatus::Draft, $listing->status);
         $this->assertSame($this->seller->seller_id, $listing->seller_id);
-        $this->assertCount(13, $listing->values); // + the label defaults: 1 column, 0 gap, white label, permanent, paper core, glassine, white liner, face out, no perforation
+        $this->assertCount(14, $listing->values); // + the label defaults: on a roll, 1 column, 0 gap, white label, permanent, paper core, glassine, white liner, face out, no perforation
     }
 
     public function test_roll_goods_ask_how_the_batch_is_sold_and_buyers_see_it(): void

@@ -138,7 +138,7 @@
     @if ($this->sellsByTerms)
     <label class="field full"><span>{{ __('How you sell') }} <em>*</em></span>
       <select class="select" wire:model.live="sell_by">
-        @foreach (\App\Support\SellTerms::OPTIONS as $t)<option value="{{ $t }}">{{ \App\Support\SellTerms::label($t) }}</option>@endforeach
+        @foreach (\App\Support\SellTerms::OPTIONS as $t)<option value="{{ $t }}">{{ \App\Support\SellTerms::label($t, $this->isFanfold()) }}</option>@endforeach
       </select>
       <small>{{ __('The smallest amount a buyer can take from this batch.') }}</small>
       @error('sell_by') <span class="err">{{ $message }}</span> @enderror</label>
@@ -148,7 +148,7 @@
       @error('description') <span class="err">{{ $message }}</span> @enderror</label>
     <dl class="full step-summary">
       <dt>{{ __('Quantity') }}</dt><dd>{{ is_numeric($quantity) ? number_format((int) $quantity, 0, '.', ' ') : '—' }} {{ __($unit) }}</dd>
-      @if ($this->sellsByTerms)<dt>{{ __('How you sell') }}</dt><dd>{{ \App\Support\SellTerms::label($sell_by) }}</dd>@endif
+      @if ($this->sellsByTerms)<dt>{{ __('How you sell') }}</dt><dd>{{ \App\Support\SellTerms::label($sell_by, $this->isFanfold()) }}</dd>@endif
       <dt>{{ __('Price') }}</dt><dd>{{ (is_numeric($price) ? \App\Support\Packing::money((float) $price, $currency).' '.$currency.' '.__('per :unit', ['unit' => __('unit.'.$unit)]) : '—') }}</dd>
     </dl>
     @php $life = $this->lifetimeInfo($editingListing); @endphp

@@ -209,6 +209,9 @@ class CategoryItems extends Component
     {
         $used = 0;
         foreach ($this->fields as $attribute) {
+            if (! $this->showsField($attribute)) {
+                continue; // hidden by another field (e.g. the core of fan-fold labels)
+            }
             $v = $this->values[$attribute->id] ?? null;
             if (($default = $this->defaultFor($attribute)) !== null && $v == $default) {
                 continue; // a value the form starts with is not something the seller filled in

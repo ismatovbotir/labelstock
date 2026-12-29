@@ -45,9 +45,10 @@ final class BoxLabels
         $packing = Packing::of($listing->loadMissing('values.attribute'));
         $n = fn (int $v) => number_format($v, 0, '.', ' ');
         if ($packing->rollsPerBox) {
-            $piece = collect(Units::for($listing->category, $listing->formValues()))->first(fn ($u) => in_array($u, Packing::PIECES, true));
+            $units = Units::for($listing->category, $listing->formValues());
+            $piece = collect($units)->first(fn ($u) => in_array($u, Packing::PIECES, true));
 
-            return $n($packing->rollsPerBox).' '.__('rolls')
+            return $n($packing->rollsPerBox).' '.__(Units::wound($units) ?? 'rolls')
                 .($packing->perRoll && $piece ? ' × '.$n($packing->perRoll).' '.__($piece) : '');
         }
 
@@ -74,10 +75,11 @@ final class BoxLabels
             return null;
         }
         $n = fn (int|float $v) => number_format($v, 0, '.', ' ');
-        if ($listing->unit === 'rolls' && $packing->perRoll) {
-            $piece = collect(Units::for($listing->category, $listing->formValues()))->first(fn ($u) => in_array($u, Packing::PIECES, true));
+        if (in_array($listing->unit, ['rolls', 'stacks'], true) && $packing->perRoll) {
+            $units = Units::for($listing->category, $listing->formValues());
+            $piece = collect($units)->first(fn ($u) => in_array($u, Packing::PIECES, true));
 
-            return $n($rest).' '.__('rolls').($piece ? ' × '.$n($packing->perRoll).' '.__($piece) : '');
+            return $n($rest).' '.__($listing->unit).($piece ? ' × '.$n($packing->perRoll).' '.__($piece) : '');
         }
 
         return $n($rest).' '.__($listing->unit);

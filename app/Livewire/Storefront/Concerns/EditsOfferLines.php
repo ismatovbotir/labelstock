@@ -134,7 +134,8 @@ trait EditsOfferLines
             $this->draft['values'] = $this->lineDefaults($this->lineCategory($this->draft['category'] ?? null));
         }
         $units = Units::forQuantity($this->lineCategory($this->draft['category'] ?? null), $this->draft['values'] ?? []);
-        if (! in_array($this->draft['unit'] ?? null, $units, true)) {
+        $this->draft['unit'] = Units::swapWound((string) ($this->draft['unit'] ?? ''), $units);
+        if (! in_array($this->draft['unit'], $units, true)) {
             $this->draft['unit'] = $units[0];
         }
     }
@@ -173,7 +174,7 @@ trait EditsOfferLines
             if (! \App\Support\DependentFields::active($fields, $a, $line['values'] ?? [])) {
                 continue;
             }
-            $rules += \App\Support\DependentFields::parentCode($a->code)
+            $rules += \App\Support\DependentFields::parentCode($a->code) && ! \App\Support\DependentFields::hiddenByOption($a->code)
                 ? ["$prefix.values.{$a->id}" => ['required', 'string', 'max:40', 'regex:/^[\pL\pN #.\-\/·]+$/u']] // shown only when needed
                 : $this->quickFieldRules("$prefix.values.{$a->id}", $a);
         }
@@ -210,7 +211,7 @@ trait EditsOfferLines
     protected function attributesFor(string $prefix, array $line): array
     {
         $names = ["$prefix.quantity" => __('Quantity'), "$prefix.price" => __('Price for the whole batch'), "$prefix.unit" => __('Unit'),
-            "$prefix.category" => __('Category'), "$prefix.per_roll" => __('In a roll'), "$prefix.per_box" => __('In a box')];
+            "$prefix.category" => __('Category'), "$prefix.per_roll" => Units::wound(Units::for($this->lineCategory($line['category'] ?? null), $line['values'] ?? [])) === 'stacks' ? __('In a stack') : __('In a roll'), "$prefix.per_box" => __('In a box')];
         foreach (($category = $this->lineCategory($line['category'] ?? null)) ? QuickOffer::quickFields($category) : [] as $a) {
             $names["$prefix.values.{$a->id}"] = $names["$prefix.values.{$a->id}.w"] = $a->t('name');
         }
@@ -244,7 +245,7 @@ trait EditsOfferLines
             'category' => $category?->t('name'),
             'specs' => implode(' · ', array_filter($parts)),
             'amount' => number_format((int) $line['quantity'], 0, '.', ' ').' '.__($line['unit'])
-                .(filled($line['per_roll'] ?? null) ? ' · '.__('In a roll').': '.$line['per_roll'] : '')
+                .(filled($line['per_roll'] ?? null) ? ' · '.(Units::wound(Units::for($category, $line['values'] ?? [])) === 'stacks' ? __('In a stack') : __('In a roll')).': '.$line['per_roll'] : '')
                 .(filled($line['per_box'] ?? null) ? ' · '.__('In a box').': '.$line['per_box'] : ''),
             'price' => $unitPrice ? Packing::money((float) $line['price'], 'UZS').' UZS '.__('for all')
                 .' (≈ '.Packing::money($unitPrice, 'UZS').' '.__('per :unit', ['unit' => __('unit.'.$line['unit'])]).')' : '',

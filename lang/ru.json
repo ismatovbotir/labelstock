@@ -1537,5 +1537,15 @@
     "First name": "Имя",
     "Surname": "Фамилия",
     "Code in your ERP / 1C": "Код в вашей ERP / 1С",
-    "Your own code for this item in your accounting system (1C, ERP…). Only you see it; buyers don't.": "Ваш код этого товара в учётной системе (1С, ERP…). Видите только вы, покупатели — нет."
+    "Your own code for this item in your accounting system (1C, ERP…). Only you see it; buyers don't.": "Ваш код этого товара в учётной системе (1С, ERP…). Видите только вы, покупатели — нет.",
+    "stacks": "стопки",
+    "unit.stacks": "стопку",
+    "Labels per stack": "Этикеток в стопке",
+    "stacks per box": "стопок в коробке",
+    "Stacks per box": "Стопок в коробке",
+    "In a stack": "В стопке",
+    "By the stack": "Стопками",
+    "From 1 stack": "От 1 стопки",
+    "Fan-fold stack": "Стопка fan-fold",
+    "fill stacks per box above for a suggestion": "для подсказки укажите стопок в коробке выше"
 }

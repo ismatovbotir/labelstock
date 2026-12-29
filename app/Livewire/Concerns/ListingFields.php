@@ -105,7 +105,8 @@ trait ListingFields
     {
         $parent = \App\Support\DependentFields::parent($this->fields, $attribute->code);
 
-        return ($parent ?? $attribute)->formStep();
+        // Fields one option hides (core on fan-fold labels, liner colour) keep their own step.
+        return ($parent && ! \App\Support\DependentFields::hiddenByOption($attribute->code) ? $parent : $attribute)->formStep();
     }
 
     /** @return \Illuminate\Support\Collection<int, Attribute> */
@@ -231,6 +232,12 @@ trait ListingFields
         return \App\Support\Units::for($this->category, $this->values);
     }
 
+    /** Fan-fold labels: counted in stacks, no core or winding. Not cached: the values change within a request. */
+    public function isFanfold(): bool
+    {
+        return \App\Support\SupplyForm::isFanfold($this->fields, $this->values);
+    }
+
     /** Units the quantity may be counted in (labels: labels or rolls). @return list<string> */
     #[Computed]
     public function quantityUnits(): array
@@ -238,7 +245,7 @@ trait ListingFields
         $units = \App\Support\Units::forQuantity($this->category, $this->values);
         // An older batch counted in boxes (or sets) keeps that unit when edited (switching it would change the amount).
         if ($this->editingExisting() && ! in_array($this->unit, $units, true) && in_array($this->unit, \App\Support\Units::all(), true)
-            && $this->unit === $this->originalUnit) {
+            && $this->unit === $this->originalUnit && ! in_array($this->unit, ['rolls', 'stacks'], true)) {
             $units[] = $this->unit;
         }
 
@@ -260,7 +267,7 @@ trait ListingFields
         if ($this->singlePrice) {
             return [$this->unit];
         }
-        $perBox = (int) (in_array('rolls', $this->units, true) ? $this->rolls_per_box : $this->pcs_per_box);
+        $perBox = (int) (\App\Support\Units::wound($this->units) ? $this->rolls_per_box : $this->pcs_per_box);
 
         return array_values(array_filter($this->units, fn ($u) => $u === $this->unit || ($u === 'boxes' && $perBox > 1)));
     }
@@ -294,6 +301,11 @@ trait ListingFields
 
     protected function syncUnit(): void
     {
+        // Roll ↔ fan-fold: the quantity and an own price move between rolls and stacks.
+        unset($this->units, $this->quantityUnits, $this->priceUnits);
+        $this->unit = \App\Support\Units::swapWound($this->unit, $this->units);
+        $this->unit_prices = collect($this->unit_prices)
+            ->mapWithKeys(fn ($v, $u) => [\App\Support\Units::swapWound((string) $u, $this->units) => $v])->all();
         if (! in_array($this->unit, $this->quantityUnits, true)) {
             $this->unit = $this->quantityUnits[0];
         }
@@ -312,12 +324,12 @@ trait ListingFields
             return [];
         }
         $units = $this->units;
-        $rolls = in_array('rolls', $units, true);
+        $rolls = \App\Support\Units::wound($units) !== null;
         $piece = collect($units)->first(fn ($u) => in_array($u, ['labels', 'price_tags', 'tags', 'pcs'], true));
 
         return array_filter([
             'pcs_per_roll' => $piece && $rolls && ! $this->fields->contains('code', 'labels_per_roll') ? __(':pieces per roll', ['pieces' => __($piece)]) : null,
-            'rolls_per_box' => $rolls && in_array('boxes', $units, true) ? __('rolls per box') : null,
+            'rolls_per_box' => $rolls && in_array('boxes', $units, true) ? ($this->isFanfold() ? __('stacks per box') : __('rolls per box')) : null,
             'pcs_per_box' => ! $rolls && $piece && in_array('boxes', $units, true) ? __('pieces per box') : null,
             'boxes_per_carton' => in_array('boxes', $units, true) && in_array('cartons', $units, true) ? __('boxes per carton') : null,
         ]);
@@ -370,7 +382,7 @@ trait ListingFields
             return (float) $this->price;
         }
         $packing = $this->enteredPacking();
-        $rollGoods = in_array('rolls', $this->units, true);
+        $rollGoods = \App\Support\Units::wound($this->units) !== null;
         foreach ($this->unit_prices as $u => $v) {
             if ($u !== $this->unit && is_numeric($v) && (float) $v > 0 && ($ratio = $packing->ratio($u, $this->unit, $rollGoods))) {
                 return (float) $v / $ratio; // $ratio batch units in one $u
@@ -390,11 +402,12 @@ trait ListingFields
     public function priceHints(): array
     {
         $packing = $this->enteredPacking();
-        $rollGoods = in_array('rolls', $this->units, true);
+        $rollGoods = \App\Support\Units::wound($this->units) !== null;
         $price = $this->basePrice();
         // 1 000 / 0.5 / 2.25: decimals only below 10, trailing zeros trimmed only after the point.
         $fmt = fn (float $n) => $n < 10 && floor($n) != $n ? rtrim(rtrim(number_format($n, 2, '.', ' '), '0'), '.') : number_format($n, 0, '.', ' ');
-        $perRollLabel = $this->fields->firstWhere('code', 'labels_per_roll')?->t('name') ?? __(':pieces per roll', ['pieces' => __('labels')]);
+        $perRollAttr = $this->fields->firstWhere('code', 'labels_per_roll');
+        $perRollLabel = $perRollAttr ? \App\Support\SupplyForm::fieldName($perRollAttr, $this->isFanfold()) : __(':pieces per roll', ['pieces' => __('labels')]);
         $hints = [];
         foreach ($this->priceUnits as $u) {
             if ($u === $this->unit) {
@@ -412,7 +425,7 @@ trait ListingFields
                 $hints[$u] = match (true) {
                     count(array_intersect($levels, ['labels', 'price_tags', 'tags', 'pcs'])) > 0 && $rollGoods && ! $packing->perRoll => __('fill “:field” (step 2) for a suggestion', ['field' => $perRollLabel]),
                     in_array('cartons', $levels, true) && ! $packing->boxesPerCarton => __('fill boxes per carton above for a suggestion'),
-                    $rollGoods && ! $packing->rollsPerBox => __('fill rolls per box above for a suggestion'),
+                    $rollGoods && ! $packing->rollsPerBox => $this->isFanfold() ? __('fill stacks per box above for a suggestion') : __('fill rolls per box above for a suggestion'),
                     default => __('fill the packing above for a suggestion'),
                 };
 
@@ -757,6 +770,9 @@ trait ListingFields
         if (\App\Support\DependentFields::derived($this->fields, $attribute->code)) {
             return ['nullable', 'numeric']; // set from the label height on save
         }
+        if (! \App\Support\DependentFields::active($this->fields, $attribute, $this->values) && \App\Support\DependentFields::hiddenByOption($attribute->code)) {
+            return ['nullable']; // hidden (core on fan-fold labels): not asked, dropped on save
+        }
         // A black mark's step and height (and the like) are required once the black mark is chosen.
         if (! \App\Support\DependentFields::hiddenByOption($attribute->code)
             && $parent = \App\Support\DependentFields::parent($this->fields, $attribute->code)) {
@@ -795,7 +811,7 @@ trait ListingFields
             'class_code' => __('Class code (MXIK)'), 'package_code' => __('Package code'), 'erp_code' => __('Code in your ERP / 1C'),
         ] + $this->fields
             ->flatMap(fn (Attribute $a) => [
-                "values.{$a->id}" => $a->t('name'),
+                "values.{$a->id}" => \App\Support\SupplyForm::fieldName($a, $this->isFanfold()),
                 "values.{$a->id}.w" => $a->t('name').' ('.__('width').')',
                 "values.{$a->id}.h" => $a->t('name').' ('.__('height').')',
             ])

@@ -23,7 +23,7 @@
         @php $fields = $lineFields[(int) ($line['category'] ?? 0)] ?? collect(); @endphp
         @foreach ($fields as $a)
           @continue (! \App\Support\DependentFields::active($fields, $a, $line['values'] ?? []))
-          @php $key = "draft.values.{$a->id}"; $dependent = \App\Support\DependentFields::parentCode($a->code) !== null; @endphp
+          @php $key = "draft.values.{$a->id}"; $dependent = \App\Support\DependentFields::parentCode($a->code) !== null && ! \App\Support\DependentFields::hiddenByOption($a->code); @endphp
           <div @class(['ol-field', 'ol-wide' => in_array($a->code, ['label_color_code'], true) || $a->type->value === 'shape']) wire:key="df-{{ $line['category'] }}-{{ $a->id }}">
             <span>{{ $a->t('name') }}@if ($a->is_required || $dependent)<em>*</em>@endif</span>
             @if ($a->code === 'label_color_code')
@@ -90,7 +90,7 @@
           @error("draft.quantity")<span class="err">{{ $message }}</span>@enderror
         </div>
         @if ($ask['per_roll'])
-          <label class="ol-field"><span>{{ __('In a roll') }}</span>
+          <label class="ol-field"><span>{{ \App\Support\Units::wound($units) === 'stacks' ? __('In a stack') : __('In a roll') }}</span>
             <div class="input-unit"><input class="input mono" wire:model="draft.per_roll" inputmode="numeric" placeholder="1000"><b>{{ __($ask['per_roll']) }}</b></div>
             @error("draft.per_roll")<span class="err">{{ $message }}</span>@enderror</label>
         @endif

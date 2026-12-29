@@ -23,7 +23,7 @@ return [
 
     'terms' => [
         ['t' => 'Item', 'p' => 'What the label is: size, shape, material, label colour, adhesive, liner. Items are shared by all sellers. In step 1 of the form, pick an existing item ("This is it") or describe a new one.'],
-        ['t' => 'Batch', 'p' => 'Your lot of an item: quantity, core, labels per roll, winding, finishing, price. A new lot is always a new batch, even of the same item.'],
+        ['t' => 'Batch', 'p' => 'Your lot of an item: quantity, core, labels per roll, winding, finishing, price. A new lot is always a new batch, even of the same item. Labels come on a roll or fan-fold (folded in a stack): fan-fold has no core or winding and is counted in stacks.'],
         ['t' => 'Review', 'p' => 'New batches and changes to them are checked by LabelStock before buyers see them: draft → under review → live (or returned with a reason). Quantity, price and stock status can be changed at any time without a new review.'],
         ['t' => 'Batch life', 'p' => 'Labels and thermal paper are shown for 1 month after approval. 3 days before the end, Telegram reminds you with a "Prolong" button; prolonging needs no new review. Equipment and ribbons don\'t expire.'],
         ['t' => 'Available / Out of stock', 'p' => 'Quantity 0 means out of stock: the batch stays visible, marked "Out of stock", without the request form. Add quantity and it is available again.'],

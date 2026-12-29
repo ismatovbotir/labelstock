@@ -123,7 +123,7 @@ final class QuickOffer
     {
         return once(fn () => $category->fieldAttributes()
             ->reject(fn ($a) => $a->type === AttributeType::Multi
-                || (DependentFields::parentCode($a->code) && ! in_array($a->code, self::ALWAYS, true)))
+                || (DependentFields::parentCode($a->code) && ! DependentFields::hiddenByOption($a->code) && ! in_array($a->code, self::ALWAYS, true)))
             ->reject(fn ($a) => $a->code === 'labels_per_roll') // asked as "in a roll" with the quantity
             ->filter(fn ($a) => in_array($a->type, [AttributeType::Shape, AttributeType::Size], true) || $a->in_name || $a->is_required || in_array($a->code, self::ALWAYS, true))
             ->sortBy(fn ($a) => [match ($a->type) { AttributeType::Shape => 0, AttributeType::Size => 1, default => 2 }, $a->in_name ? 0 : 1, $a->in_name ? sprintf('%d-%03d', $a->category_id === $category->id ? 1 : 0, $a->name_order) : sprintf('%05d', $a->sort)])
@@ -149,11 +149,11 @@ final class QuickOffer
     public static function packingQuestions(array $units): array
     {
         $piece = collect($units)->first(fn ($u) => in_array($u, ['labels', 'price_tags', 'tags', 'pcs'], true));
-        $rolls = in_array('rolls', $units, true);
+        $wound = \App\Support\Units::wound($units); // rolls, or stacks (fan-fold)
 
         return [
-            'per_roll' => $rolls && $piece ? $piece : null,
-            'per_box' => in_array('boxes', $units, true) ? ($rolls ? 'rolls' : $piece) : null,
+            'per_roll' => $wound && $piece ? $piece : null,
+            'per_box' => in_array('boxes', $units, true) ? ($wound ?? $piece) : null,
         ];
     }
 
@@ -168,8 +168,8 @@ final class QuickOffer
         return [
             // Labels keep "labels per roll" as an attribute (see lineValues); other roll goods use the column.
             'pcs_per_roll' => $category->fieldAttributes()->contains('code', 'labels_per_roll') ? null : $perRoll,
-            'rolls_per_box' => $q['per_box'] === 'rolls' ? $perBox : null,
-            'pcs_per_box' => $q['per_box'] && $q['per_box'] !== 'rolls' ? $perBox : null,
+            'rolls_per_box' => in_array($q['per_box'], ['rolls', 'stacks'], true) ? $perBox : null,
+            'pcs_per_box' => $q['per_box'] && ! in_array($q['per_box'], ['rolls', 'stacks'], true) ? $perBox : null,
         ];
     }
 

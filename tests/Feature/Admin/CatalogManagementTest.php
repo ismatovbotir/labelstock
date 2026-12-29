@@ -71,7 +71,7 @@ class CatalogManagementTest extends AdminTestCase
             ->call('save')->assertHasNoErrors();
 
         $color = $this->labels->attributes()->where('code', 'rang')->firstOrFail();
-        $this->assertSame(4, $color->name_order);
+        $this->assertSame(5, $color->name_order);
         $this->assertSame(['Oq', 'Sariq'], $color->options->pluck('value')->all());
         $this->assertSame('Белый', $color->options[0]->t('value', 'ru'));
 
@@ -79,7 +79,7 @@ class CatalogManagementTest extends AdminTestCase
             ->call('moveInName', $color->id, -1);
 
         $this->assertSame(
-            ['size', 'material', 'rang', 'core'],
+            ['size', 'material', 'supply_form', 'rang', 'core'],
             $this->labels->nameAttributes()->pluck('code')->all(),
         );
     }

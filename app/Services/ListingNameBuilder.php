@@ -9,6 +9,8 @@ use App\Models\Attribute;
 use App\Models\Category;
 use App\Models\LabelShape;
 use App\Models\Listing;
+use App\Support\DependentFields;
+use App\Support\SupplyForm;
 use Illuminate\Support\Str;
 
 /**
@@ -28,7 +30,12 @@ final class ListingNameBuilder
     {
         $round = $this->chosenShape($category, $values)?->isRound() ?? false;
 
+        $fields = $category->fieldAttributes();
         $parts = $category->nameFieldAttributes()
+            // A field hidden by another one (the core of fan-fold labels) isn't part of the name.
+            ->filter(fn (Attribute $attribute) => DependentFields::active($fields, $attribute, $values))
+            // Labels come on a roll unless the name says fan-fold.
+            ->reject(fn (Attribute $attribute) => $attribute->code === SupplyForm::CODE && ! SupplyForm::isFanfold($fields, $values))
             ->map(fn (Attribute $attribute): ?string => $this->formatValue($attribute, $values[$attribute->id] ?? null, $locale, $round))
             ->filter()
             ->values()

@@ -96,9 +96,9 @@
         @if ($listing->class_code)<tr><td>{{ __('Class code (MXIK)') }}</td><td class="mono">{{ $listing->class_code }}</td></tr>@endif
         @if ($listing->package_code)<tr><td>{{ __('Package code') }}</td><td class="mono">{{ $listing->package_code }}</td></tr>@endif
         <tr><td>{{ __('Quantity') }}</td><td>{{ number_format($listing->quantity, 0, '.', ' ') }} {{ __($listing->unit) }}</td></tr>
-        @if ($sold = \App\Support\SellTerms::buyerText($listing->sell_by))<tr><td>{{ __('Sold') }}</td><td><b>{{ $sold }}</b></td></tr>@endif
+        @if ($sold = \App\Support\SellTerms::buyerText($listing))<tr><td>{{ __('Sold') }}</td><td><b>{{ $sold }}</b></td></tr>@endif
         @if ($listing->pcs_per_roll)<tr><td>{{ __('Pieces per roll') }}</td><td>{{ number_format($listing->pcs_per_roll, 0, '.', ' ') }}</td></tr>@endif
-        @if ($listing->rolls_per_box)<tr><td>{{ __('Rolls per box') }}</td><td>{{ number_format($listing->rolls_per_box, 0, '.', ' ') }}</td></tr>@endif
+        @if ($listing->rolls_per_box)<tr><td>{{ \App\Support\SupplyForm::listingIsFanfold($listing) ? __('Stacks per box') : __('Rolls per box') }}</td><td>{{ number_format($listing->rolls_per_box, 0, '.', ' ') }}</td></tr>@endif
         @if ($listing->pcs_per_box)<tr><td>{{ __('Pieces per box') }}</td><td>{{ number_format($listing->pcs_per_box, 0, '.', ' ') }}</td></tr>@endif
         @if ($listing->boxes_per_carton)<tr><td>{{ __('Boxes per carton') }}</td><td>{{ number_format($listing->boxes_per_carton, 0, '.', ' ') }}</td></tr>@endif
       </table>
