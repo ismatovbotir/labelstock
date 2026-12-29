@@ -22,23 +22,23 @@
           </div>
           <small class="hint">{{ __('Shown when a link to a page without its own picture is shared in Telegram, Facebook and other apps.') }}</small>
           @error('ogImage') <span class="err">{{ $message }}</span> @enderror</div>
-        <label class="field"><span>{{ __('Google Search Console code') }}</span>
-          <input class="input mono" wire:model="site.google_verification" placeholder="google-site-verification">
-          <small class="hint">{{ __('The code from the HTML tag method; pasting the whole tag works too.') }}</small>
-          @error('site.google_verification') <span class="err">{{ $message }}</span> @enderror</label>
-        <label class="field"><span>{{ __('Yandex Webmaster code') }}</span>
-          <input class="input mono" wire:model="site.yandex_verification" placeholder="yandex-verification">
-          <small class="hint">{{ __('The code from the meta tag method; pasting the whole tag works too.') }}</small>
-          @error('site.yandex_verification') <span class="err">{{ $message }}</span> @enderror</label>
-        <label class="field"><span>{{ __('Google Analytics id') }}</span>
-          <input class="input mono" wire:model="site.google_analytics" placeholder="G-XXXXXXXXXX">
-          @error('site.google_analytics') <span class="err">{{ $message }}</span> @enderror</label>
-        <label class="field"><span>{{ __('Yandex Metrica counter') }}</span>
-          <input class="input mono" wire:model="site.yandex_metrica" placeholder="12345678" inputmode="numeric">
-          @error('site.yandex_metrica') <span class="err">{{ $message }}</span> @enderror</label>
         <div class="btn-row full"><button class="btn btn-primary btn-sm" type="submit" wire:loading.attr="disabled">{{ __('Save') }}</button></div>
       </div>
     </form>
+    {{-- Keys live in .env, never in the database: shown here only to check them. --}}
+    <div class="tcard" style="margin-top:14px">
+      <div class="tcard-head"><div><h2>{{ __('Google and Yandex keys') }}</h2>
+        <p>{{ __('Set in the server\'s .env file. Empty ones are left out of the pages.') }}</p></div></div>
+      <table class="adm">
+        <tbody>
+          @foreach (['google_verification' => __('Google Search Console code'), 'yandex_verification' => __('Yandex Webmaster code'), 'google_analytics' => __('Google Analytics id'), 'yandex_metrica' => __('Yandex Metrica counter')] as $key => $label)
+            <tr><td><b>{{ $label }}</b><br><small class="mono hint">{{ $keys[$key]['env'] }}</small></td>
+              <td class="mono" style="word-break:break-all">{{ $keys[$key]['value'] !== '' ? $keys[$key]['value'] : '—' }}</td>
+              <td>@if ($keys[$key]['valid'])✓ {{ __('In use') }}@elseif ($keys[$key]['value'] !== '')<span class="err">{{ __('Wrong format, not used') }}</span>@else<span class="muted">{{ __('Not set') }}</span>@endif</td></tr>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
   @else
     <div @class(['seo-split', 'editing' => $editing !== null])>
       <div class="tcard">

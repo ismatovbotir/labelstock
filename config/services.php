@@ -32,6 +32,15 @@ return [
         'image_quality' => env('OPENAI_IMAGE_QUALITY', 'medium'),
     ],
 
+    // Search console verification and analytics on every public page (App\Support\SeoSettings::keys()). Empty = left out.
+    // After a change: php artisan config:cache (if used) and storefront:warm-home --force.
+    'seo' => [
+        'google_verification' => env('GOOGLE_SITE_VERIFICATION'),
+        'yandex_verification' => env('YANDEX_SITE_VERIFICATION'),
+        'google_analytics' => env('GOOGLE_ANALYTICS_ID'),
+        'yandex_metrica' => env('YANDEX_METRICA_ID'),
+    ],
+
     // Telegram bot: sends new quote requests to sellers. Create the bot with @BotFather.
     // hippo.uz business register (company by INN). Auth: "Authorization: Basic HIPPO_TOKEN" if set, else basic auth with
     // HIPPO_USERNAME + HIPPO_PASSWORD. On when the URL and one of the two is set.

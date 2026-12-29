@@ -1,5 +1,5 @@
-{{-- Search console verification and analytics, set by the super admin (Tools → SEO). Ids are checked on save. --}}
-@php $site = \App\Support\SeoSettings::site(); @endphp
+{{-- Search console verification and analytics, from .env (config services.seo). Values that don't look right are left out. --}}
+@php $site = \App\Support\SeoSettings::keys(); @endphp
 @if ($site['google_verification'] !== '')<meta name="google-site-verification" content="{{ $site['google_verification'] }}">
 @endif
 @if ($site['yandex_verification'] !== '')<meta name="yandex-verification" content="{{ $site['yandex_verification'] }}">

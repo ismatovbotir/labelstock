@@ -1547,5 +1547,10 @@
     "By the stack": "按叠",
     "From 1 stack": "1 叠起售",
     "Fan-fold stack": "折叠标签叠",
-    "fill stacks per box above for a suggestion": "在上方填写每箱叠数以获得建议"
+    "fill stacks per box above for a suggestion": "在上方填写每箱叠数以获得建议",
+    "Google and Yandex keys": "Google 和 Yandex 密钥",
+    "Set in the server's .env file. Empty ones are left out of the pages.": "在服务器的 .env 文件中设置。留空的不会加入页面。",
+    "In use": "使用中",
+    "Wrong format, not used": "格式错误，未使用",
+    "Not set": "未设置"
 }

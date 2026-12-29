@@ -21,7 +21,7 @@ use Livewire\WithFileUploads;
  * Super admin → Tools → SEO (2026-12-17). Three tabs:
  *  - pages: own title / description for the key pages, per language (empty = the automatic text);
  *  - categories: title / description for search results and an intro shown on the category page;
- *  - site: default share picture, Google / Yandex verification, Google Analytics and Yandex Metrica.
+ *  - site: default share picture; the Google / Yandex keys are shown only (they are set in .env).
  */
 #[Layout('components.layouts.admin')]
 class SeoManager extends Component
@@ -41,9 +41,6 @@ class SeoManager extends Component
 
     public array $intro = [];
 
-    /** @var array<string, string> */
-    public array $site = [];
-
     public $ogImage;
 
     public bool $removeOgImage = false;
@@ -54,11 +51,6 @@ class SeoManager extends Component
 
     /** Words the admin wants the texts to aim at (for "Write with Claude"). */
     public string $focus = '';
-
-    public function mount(): void
-    {
-        $this->site = SeoSettings::site();
-    }
 
     public function updatedTab(): void
     {
@@ -236,30 +228,11 @@ class SeoManager extends Component
 
     public function saveSite(): void
     {
-        // A pasted <meta … content="…"> tag works too: keep only the code.
-        foreach (['google_verification', 'yandex_verification'] as $f) {
-            if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', (string) ($this->site[$f] ?? ''), $m)) {
-                $this->site[$f] = $m[1];
-            }
-        }
-        $this->site = array_map(fn ($v) => trim((string) $v), array_intersect_key($this->site, array_flip(SeoSettings::SITE_FIELDS)));
-        $this->site['google_analytics'] = strtoupper($this->site['google_analytics'] ?? '');
-
         $this->validate([
-            'site.google_verification' => ['nullable', 'regex:/^[A-Za-z0-9_\-]{10,100}$/'],
-            'site.yandex_verification' => ['nullable', 'regex:/^[A-Za-z0-9]{8,64}$/'],
-            'site.google_analytics' => ['nullable', 'regex:/^G-[A-Z0-9]{4,15}$/'],
-            'site.yandex_metrica' => ['nullable', 'regex:/^\d{5,12}$/'],
             'ogImage' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
-        ], [
-            'site.google_analytics.regex' => __('A Google Analytics id looks like G-XXXXXXXXXX.'),
-            'site.yandex_metrica.regex' => __('A Yandex Metrica counter is a number.'),
-        ], [
-            'site.google_verification' => __('Google Search Console code'), 'site.yandex_verification' => __('Yandex Webmaster code'),
-            'ogImage' => __('Share picture'),
-        ]);
+        ], [], ['ogImage' => __('Share picture')]);
 
-        $old = SeoSettings::site()['og_image'];
+        $old = SeoSettings::ogImagePath();
         $path = $old;
         if ($this->ogImage) {
             $path = $this->ogImage->store('seo', 'public');
@@ -269,9 +242,8 @@ class SeoManager extends Component
         if ($old !== '' && $old !== $path) {
             Storage::disk('public')->delete($old);
         }
-        $this->site['og_image'] = $path;
 
-        Setting::put('seo.site', $this->site);
+        Setting::put('seo.site', ['og_image' => $path]);
         $this->reset(['ogImage', 'removeOgImage']);
         $this->forgetPageCache();
         $this->notice = __('Saved.');
@@ -338,6 +310,7 @@ class SeoManager extends Component
             'url' => $url,
             'autoTitle' => $autoTitle ?? '',
             'autoDescription' => $autoDescription ?? '',
+            'keys' => SeoSettings::keyStatus(),
             'ogUrl' => $this->ogImage ? $this->ogImage->temporaryUrl() : ($this->removeOgImage ? null : SeoSettings::ogImage()),
         ])->title(__('SEO'));
     }

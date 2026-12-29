@@ -1547,5 +1547,10 @@
     "By the stack": "Taxlamlab",
     "From 1 stack": "1 taxlamdan",
     "Fan-fold stack": "Fan-fold taxlam",
-    "fill stacks per box above for a suggestion": "taklif uchun yuqorida qutidagi taxlamlar sonini kiriting"
+    "fill stacks per box above for a suggestion": "taklif uchun yuqorida qutidagi taxlamlar sonini kiriting",
+    "Google and Yandex keys": "Google va Yandex kalitlari",
+    "Set in the server's .env file. Empty ones are left out of the pages.": "Serverdagi .env faylida yoziladi. Bo'shlari sahifalarga qo'shilmaydi.",
+    "In use": "Ishlatilmoqda",
+    "Wrong format, not used": "Format noto'g'ri, ishlatilmaydi",
+    "Not set": "Kiritilmagan"
 }

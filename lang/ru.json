@@ -1547,5 +1547,10 @@
     "By the stack": "Стопками",
     "From 1 stack": "От 1 стопки",
     "Fan-fold stack": "Стопка fan-fold",
-    "fill stacks per box above for a suggestion": "для подсказки укажите стопок в коробке выше"
+    "fill stacks per box above for a suggestion": "для подсказки укажите стопок в коробке выше",
+    "Google and Yandex keys": "Ключи Google и Яндекс",
+    "Set in the server's .env file. Empty ones are left out of the pages.": "Задаются в файле .env на сервере. Пустые на страницы не попадают.",
+    "In use": "Используется",
+    "Wrong format, not used": "Неверный формат, не используется",
+    "Not set": "Не задан"
 }

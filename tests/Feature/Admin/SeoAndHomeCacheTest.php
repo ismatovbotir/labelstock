@@ -43,19 +43,21 @@ class SeoAndHomeCacheTest extends AdminTestCase
             ->assertSee('Rolls of every size.<br />', false);
     }
 
-    public function test_site_settings_accept_a_pasted_tag_and_check_ids(): void
+    public function test_google_and_yandex_keys_come_from_env_and_never_from_the_database(): void
     {
-        $this->actingAs($this->super);
-        Livewire::test(SeoManager::class)->set('tab', 'site')
-            ->set('site.google_analytics', 'nope')->call('saveSite')->assertHasErrors('site.google_analytics')
-            ->set('site.google_analytics', 'g-ab12cd34')
-            ->set('site.google_verification', '<meta name="google-site-verification" content="AbC_123-xyz987654" />')
-            ->set('site.yandex_metrica', '98765432')
-            ->call('saveSite')->assertHasNoErrors();
-        auth()->logout();
+        config(['services.seo' => ['google_verification' => 'AbC_123-xyz987654', 'yandex_verification' => null,
+            'google_analytics' => 'G-AB12CD34', 'yandex_metrica' => "1');alert(1)//"]]);
+        \App\Models\Setting::put('seo.site', ['yandex_verification' => 'fromdatabase1', 'og_image' => '']);
 
         $this->get('/')->assertSee('<meta name="google-site-verification" content="AbC_123-xyz987654">', false)
-            ->assertSee('gtag/js?id=G-AB12CD34', false)->assertSee("ym(98765432,'init'", false);
+            ->assertSee('gtag/js?id=G-AB12CD34', false)
+            ->assertDontSee('fromdatabase1')->assertDontSee('alert(1)', false)->assertDontSee('mc.yandex.ru', false);
+
+        $this->actingAs($this->super);
+        Livewire::test(SeoManager::class)->set('tab', 'site')
+            ->assertSee('GOOGLE_ANALYTICS_ID')->assertSee('G-AB12CD34')->assertSee(__('Wrong format, not used'))->assertSee(__('Not set'))
+            ->call('saveSite')->assertHasNoErrors();
+        $this->assertSame(['og_image' => ''], \App\Models\Setting::get('seo.site')); // old keys are gone
     }
 
     public function test_sellers_cannot_open_seo(): void
