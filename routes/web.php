@@ -22,9 +22,9 @@ $storefront = function () {
     Route::get('/contacts', [App\Http\Controllers\Storefront\PageController::class, 'contacts'])->name('contacts');
     Route::get('/sell', App\Livewire\Storefront\QuickSell::class)->name('sell');
 };
-Route::middleware(App\Http\Middleware\UrlLocale::class)->group($storefront);
+Route::middleware([App\Http\Middleware\UrlLocale::class, App\Http\Middleware\RecordVisit::class])->group($storefront);
 Route::prefix('{locale}')->where(['locale' => implode('|', App\Support\Locales::prefixed())])
-    ->name('l.')->middleware(App\Http\Middleware\UrlLocale::class)->group($storefront);
+    ->name('l.')->middleware([App\Http\Middleware\UrlLocale::class, App\Http\Middleware\RecordVisit::class])->group($storefront);
 
 // A banner click (counted, then redirected; robots.txt keeps crawlers out).
 Route::get('/b/{banner}', App\Http\Controllers\Storefront\BannerController::class)->middleware('throttle:120,1')->name('banner.go');
@@ -65,7 +65,7 @@ Route::post('/logout', function () {
 
 
 // Telegram web app: the LabelStock app (every listing) and a seller's own app (only theirs).
-Route::prefix('tg')->name('tg.')->middleware(App\Http\Middleware\TelegramWebAppLocale::class)->group(function () {
+Route::prefix('tg')->name('tg.')->middleware([App\Http\Middleware\TelegramWebAppLocale::class, App\Http\Middleware\RecordVisit::class])->group(function () {
     Route::get('/', App\Livewire\Telegram\Catalog::class)->name('home');
     Route::get('/shop/{seller:ulid}', App\Livewire\Telegram\Catalog::class)->name('shop');
     Route::get('/listings/{slug}', [App\Http\Controllers\Telegram\WebAppController::class, 'listing'])->name('listing');
@@ -105,6 +105,7 @@ Route::prefix('admin')->name('admin.')->middleware([App\Http\Middleware\Telegram
         Route::get('/banners', Admin\Super\Banners::class)->name('banners');
         Route::get('/seo', Admin\Super\SeoManager::class)->name('seo');
         Route::get('/bot-ai', Admin\Super\BotAi::class)->name('bot-ai');
+        Route::get('/statistics', Admin\Super\Statistics::class)->name('statistics');
         Route::get('/monitoring', Admin\Super\Monitoring::class)->name('monitoring');
         Route::get('/spare-parts', Admin\Super\SpareParts::class)->name('spare-parts');
     });

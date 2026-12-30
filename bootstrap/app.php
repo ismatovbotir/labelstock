@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->web(append: [SetLocale::class, \App\Http\Middleware\HighlightStockWord::class]);
+        $middleware->web(append: [SetLocale::class, \App\Http\Middleware\HighlightStockWord::class, \App\Http\Middleware\MarkSignedIn::class]);
+        // Plain cookies shared with bootstrap/fast-home.php, which runs before Laravel.
+        $middleware->encryptCookies(except: ['ls_in', 'ls_lang']);
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
         // Telegram authenticates with its secret header, not a CSRF token.

@@ -27,6 +27,8 @@ class WarmHomePage extends Command
             if (Cache::has(HomePageCache::key($locale))) {
                 continue;
             }
+            // Livewire adds its script and styles once per process; without this only the first language would get them.
+            \Livewire\Livewire::flushState();
             $path = $locale === $default ? '/' : '/'.$locale;
             $request = Request::create(rtrim((string) config('app.url'), '/').$path, 'GET');
             $response = $kernel->handle($request);

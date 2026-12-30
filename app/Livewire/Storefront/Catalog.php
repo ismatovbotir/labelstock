@@ -392,8 +392,14 @@ class Catalog extends Component
     {
         $facets = $this->facets();
 
+        $listings = $this->groupItems ? $this->entriesPage() : $this->listingsQuery()->with(self::CARD_RELATIONS)->paginate(self::PER_PAGE);
+        if (trim($this->q) !== '') {
+            $narrowed = $this->category || $this->f || $this->r || $this->stock || $this->company !== '' || trim($this->brand) !== '' || ($this->shopId ?? null);
+            rescue(fn () => \App\Support\Visits::search(request(), $this->q, $narrowed ? null : $listings->total(), $this->groupItems ? 'web' : 'telegram'));
+        }
+
         return [
-            'listings' => $this->groupItems ? $this->entriesPage() : $this->listingsQuery()->with(self::CARD_RELATIONS)->paginate(self::PER_PAGE),
+            'listings' => $listings,
             'facets' => $facets,
             'chips' => $this->chips($facets),
             'subcategories' => $this->subcategories(),

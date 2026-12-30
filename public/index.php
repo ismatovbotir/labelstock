@@ -5,6 +5,14 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// The home page for guests: a ready copy, sent before Laravel starts (see bootstrap/fast-home.php).
+if (! file_exists(__DIR__.'/../storage/framework/down')
+    && ($page = (require __DIR__.'/../bootstrap/fast-home.php')($_SERVER, $_COOKIE, __DIR__.'/../storage/framework/home'))) {
+    array_map(fn (string $header) => header($header), $page['headers']);
+    echo $page['html'];
+    exit;
+}
+
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;

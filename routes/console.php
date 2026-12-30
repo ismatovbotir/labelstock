@@ -17,4 +17,6 @@ Illuminate\Support\Facades\Schedule::command('queue:work --stop-when-empty --max
 Illuminate\Support\Facades\Schedule::command('storefront:warm-home')->everyMinute()->withoutOverlapping();
 // Monitoring (2026-12-18): a heartbeat proves cron runs every minute; sent-message log kept 30 days.
 Illuminate\Support\Facades\Schedule::call(fn () => App\Support\Monitor::heartbeat())->everyMinute()->name('monitor:heartbeat');
-Illuminate\Support\Facades\Schedule::command('model:prune', ['--model' => [App\Models\TelegramMessage::class]])->dailyAt('03:30');
+Illuminate\Support\Facades\Schedule::command('model:prune', ['--model' => [App\Models\TelegramMessage::class, App\Models\PageView::class, App\Models\SiteSearch::class]])->dailyAt('03:30');
+// Visits of the ready-made home page (counted in a file, before Laravel starts) go into the statistics.
+Illuminate\Support\Facades\Schedule::call(fn () => App\Support\Visits::import())->everyMinute()->name('visits:import')->withoutOverlapping();

@@ -32,6 +32,9 @@ return [
         'name' => env('ADMIN_NAME', 'Super Admin'),
     ],
 
+    // Claude Desktop (MCP server `labelstock`, routes/ai.php): the super admin its actions are done as. Default: ADMIN_EMAIL.
+    'mcp_admin_email' => env('MCP_ADMIN_EMAIL', env('ADMIN_EMAIL')),
+
     // Public contacts on /contacts and in the footer (empty ones are hidden). Set in .env.
     'contacts' => [
         'phone' => env('CONTACT_PHONE'),

@@ -108,6 +108,8 @@ class SeoAndHomeCacheTest extends AdminTestCase
         $this->artisan('storefront:warm-home')->assertSuccessful();
         foreach (array_keys(config('labelstock.locales')) as $locale) {
             $this->assertTrue(cache()->has(HomePageCache::key($locale)), $locale);
+            // The menus need Livewire's script in every language, not only the first one built.
+            $this->assertStringContainsString('data-csrf', cache()->get(HomePageCache::key($locale))['html'], $locale);
         }
     }
 

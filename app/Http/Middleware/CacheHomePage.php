@@ -40,10 +40,12 @@ class CacheHomePage
         if ($response->getStatusCode() === 200 && str_starts_with((string) $response->headers->get('Content-Type'), 'text/html')) {
             $html = HighlightStockWord::apply((string) $response->getContent());
             $banners = method_exists($response->original ?? null, 'getData') ? ($response->original->getData()['banners'] ?? collect()) : collect();
-            Cache::put($key, [
+            $copy = [
                 'html' => str_replace(csrf_token(), HomePageCache::TOKEN, $html),
                 'banners' => collect($banners)->map(fn ($b) => $b->getKey())->values()->all(),
-            ], HomePageCache::TTL);
+            ];
+            Cache::put($key, $copy, HomePageCache::TTL);
+            HomePageCache::writeCopy(app()->getLocale(), $copy['html'], $copy['banners']);
             $original = $response->original ?? null;
             $response->setContent($html);
             if ($original !== null) {

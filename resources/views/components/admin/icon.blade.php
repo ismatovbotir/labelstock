@@ -17,6 +17,7 @@ $paths = [
     'params' => '<path d="M4 6h3M11 6h9M4 12h9M17 12h3M4 18h5M13 18h7"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/>',
     'quote' => '<path d="M21 12a8 8 0 1 0-3.1 6.3L21 19z"/><path d="M9.5 10.5a2.5 2.5 0 0 1 4.9.7c0 1.6-2.4 2-2.4 3.1"/>',
     'image' => '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+    'chart' => '<path d="M4 20V11M10 20V4M16 20v-6M3 20h18"/>',
     'folder' => '<path d="M3 6h6l2 2h10v11H3z"/>',
 ];
 @endphp
